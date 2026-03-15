@@ -1,58 +1,39 @@
-import { useState, useRef } from "react";
+import React, { useRef } from "react";
+import { Link, ViewTransitions } from "manicjs";
+import { useFiles } from "../FileContext";
 import DropZone from "../components/DropZone";
 import FilePreviewPanel from "../components/FilePreviewPanel";
 
 type PanelMode = "preview" | "catalog" | null;
 
-export default function Home() {
-  const [files, setFiles] = useState<File[]>([]);
-  const [panelMode, setPanelMode] = useState<PanelMode>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+export default function Compress() {
+  const { files, addFiles, removeFile, previews } = useFiles();
+  const [panelMode, setPanelMode] = React.useState<PanelMode>(null);
+  const [activeIndex, setActiveIndex] = React.useState(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const previews = files.map((file) => ({
-    file,
-    url: URL.createObjectURL(file),
-  }));
-
-  const handleFiles = (fileList: FileList) => {
-    const newFiles = Array.from(fileList);
-    setFiles((prev) => [...prev, ...newFiles]);
-  };
-
   const handleRemoveFile = (index: number) => {
-    setFiles((prev) => {
-      const next = prev.filter((_, i) => i !== index);
-      if (next.length === 0) setPanelMode(null);
-      else if (activeIndex >= next.length) setActiveIndex(next.length - 1);
-      return next;
-    });
-  };
-
-  const handleConvert = () => {
-    if (files.length === 0) return;
-    console.log("Converting files...", files);
-  };
-
-  const handleCompress = () => {
-    if (files.length === 0) return;
-    console.log("Compressing files...", files);
+    removeFile(index);
+    if (files.length - 1 === 0) setPanelMode(null);
+    else if (activeIndex >= files.length - 1) setActiveIndex(files.length - 2);
   };
 
   return (
     <main className="md:py-14 relative md:px-24 py-6 px-12 bg-orange min-h-screen flex items-center justify-center text-foreground">
       <div className="flex flex-col gap-0 absolute bottom-20 left-20">
-        <h1 className="headfont text-9xl">comprzz</h1>
-        <p className="text-3xl max-w-150">
+        <ViewTransitions.h1 name="logo" className="headfont text-9xl">
+          compress
+        </ViewTransitions.h1>
+        <ViewTransitions.p name="description" className="text-3xl max-w-150">
           compress your files to any extent locally in your device
-        </p>
+        </ViewTransitions.p>
       </div>
 
       <div className="absolute top-20 right-20 flex flex-col gap-4">
         <DropZone
           files={files}
           previews={previews}
-          onFiles={handleFiles}
+          onFiles={(fileList) => addFiles(Array.from(fileList))}
           onRemoveFile={handleRemoveFile}
           onPreview={(i) => {
             setActiveIndex(i);
@@ -63,19 +44,16 @@ export default function Home() {
 
         {files.length > 0 && (
           <div className="flex gap-3 justify-end pr-4">
-            <button
-              type="button"
-              onClick={handleConvert}
-              className="px-12 py-5 bg-accent border-4 border-black text-black font-bold rounded-full transition-all duration-250 ease-out text-xl"
-              title="Convert files"
+            <Link
+              to="/"
+              className="px-12 py-5 bg-accent border-4 border-black text-black font-bold rounded-full transition-all duration-250 ease-out text-xl cursor-pointer"
             >
               Convert
-            </button>
+            </Link>
             <button
               type="button"
-              onClick={handleCompress}
-              className="px-12 py-5 bg-white border-4 border-black text-black font-bold rounded-full  transition-all duration-250 ease-out text-xl"
-              title="Compress files"
+              onClick={() => console.log("Compressing files...", files)}
+              className="px-12 py-5 bg-white border-4 border-black text-black font-bold rounded-full  transition-all duration-250 ease-out text-xl cursor-pointer"
             >
               Compress
             </button>
@@ -89,7 +67,7 @@ export default function Home() {
         multiple
         className="hidden"
         onChange={(e) => {
-          if (e.target.files) handleFiles(e.target.files);
+          if (e.target.files) addFiles(Array.from(e.target.files));
         }}
       />
 
@@ -103,6 +81,7 @@ export default function Home() {
           onRemoveFile={handleRemoveFile}
           onClose={() => setPanelMode(null)}
           onAddFiles={() => fileInputRef.current?.click()}
+          overlayClassName="dotted-noise-orange"
         />
       )}
     </main>

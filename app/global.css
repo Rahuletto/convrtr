@@ -80,6 +80,20 @@ body {
     animation-name: fade-in;
 }
 
+::view-transition-old(logo),
+::view-transition-new(logo) {
+    animation-duration: 0.4s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::view-transition-old(logo) {
+    animation-name: logo-out;
+}
+
+::view-transition-new(logo) {
+    animation-name: logo-in;
+}
+
 @keyframes fade-out {
     from {
         opacity: 1;
@@ -95,6 +109,28 @@ body {
     }
     to {
         opacity: 1;
+    }
+}
+
+@keyframes logo-out {
+    from {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.95) translateY(-10px);
+    }
+}
+
+@keyframes logo-in {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
     }
 }
 
@@ -170,6 +206,7 @@ code {
         transform: translateY(0);
     }
 }
+
 .dotted-noise {
     background-image: radial-gradient(
         var(--theme-foreground) 1px,
@@ -181,5 +218,15 @@ code {
         var(--theme-background) 85%,
         transparent
     );
+    backdrop-filter: blur(2px);
+}
+
+.dotted-noise-orange {
+    background-image: radial-gradient(
+        var(--theme-foreground) 1px,
+        transparent 1px
+    );
+    background-size: 6px 6px;
+    background-color: color-mix(in srgb, var(--theme-orange) 85%, transparent);
     backdrop-filter: blur(2px);
 }

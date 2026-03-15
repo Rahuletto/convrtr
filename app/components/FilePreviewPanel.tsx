@@ -23,6 +23,7 @@ interface FilePreviewPanelProps {
   onClose: () => void;
   onRemoveFile: (index: number) => void;
   onAddFiles?: () => void;
+  overlayClassName?: string;
 }
 
 const btnClass =
@@ -37,6 +38,7 @@ export default function FilePreviewPanel({
   onClose,
   onRemoveFile,
   onAddFiles,
+  overlayClassName,
 }: FilePreviewPanelProps) {
   const goPrev = useCallback(() => {
     onChangeIndex(activeIndex > 0 ? activeIndex - 1 : previews.length - 1);
@@ -60,7 +62,7 @@ export default function FilePreviewPanel({
 
   return (
     <div
-      className="dotted-noise fixed inset-0 z-50 flex items-center justify-center animate-[fadeIn_0.2s_ease-out]"
+      className={`${overlayClassName || "dotted-noise"} fixed inset-0 z-50 flex items-center justify-center animate-[fadeIn_0.2s_ease-out]`}
       onClick={onClose}
     >
       <div
