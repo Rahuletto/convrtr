@@ -56,7 +56,7 @@ export default function DropZone({
         onClick={files.length === 0 ? handleClick : undefined}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
-        className={`rounded-full ${files.length > 0 ? "p-10" : "px-48 py-20 cursor-pointer"} absolute top-20 right-20 bg-white border-8 border-black border-dashed flex items-center justify-center flex-col gap-4`}
+        className={`rounded-full ${files.length > 0 ? "p-10" : "px-48 py-20 cursor-pointer"} bg-white border-8 border-black border-dashed flex items-center justify-center flex-col gap-4`}
       >
         {files.length === 0 ? (
           <>
