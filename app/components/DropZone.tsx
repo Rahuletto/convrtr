@@ -1,5 +1,6 @@
 import { useRef, type ChangeEvent, type DragEvent } from "react";
 import { GiFiles } from "react-icons/gi";
+import { IoTrash, IoAdd } from "react-icons/io5";
 
 interface FilePreview {
   file: File;
@@ -12,6 +13,7 @@ interface DropZoneProps {
   onFiles: (fileList: FileList) => void;
   onPreview: (index: number) => void;
   onCatalog: () => void;
+  onRemoveFile: (index: number) => void;
 }
 
 export default function DropZone({
@@ -20,6 +22,7 @@ export default function DropZone({
   onFiles,
   onPreview,
   onCatalog,
+  onRemoveFile,
 }: DropZoneProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -64,30 +67,58 @@ export default function DropZone({
         ) : (
           <div className="flex items-center">
             {previews.slice(0, 4).map((f, i) => (
-              <img
+              <div
                 key={i}
-                src={f.url}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onPreview(i);
-                }}
-                className="w-64 h-64 rounded-full object-cover border-4 border-white -ml-36 first:ml-0 cursor-pointer transition-transform duration-250 ease-out hover:-translate-y-4"
-              />
+                className="relative group hover:-translate-y-4 hover:z-3 cursor-pointer transition-transform duration-250 ease-out -ml-36 first:ml-0 border-4 border-white rounded-full"
+              >
+                <img
+                  src={f.url}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onPreview(i);
+                  }}
+                  className="w-64 h-64 rounded-full object-cover"
+                  alt={f.file.name}
+                />
+                <button
+                  type="button"
+                  onClick={() => onRemoveFile(i)}
+                  className={
+                    "absolute top-1/2 group-hover:opacity-100 opacity-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 p-4 rounded-full bg-white hover:bg-red cursor-pointer transition-all duration-250 ease-out"
+                  }
+                  title="Delete file"
+                >
+                  <IoTrash size={32} />
+                </button>
+              </div>
             ))}
 
-            {files.length > 4 && (
+            {files.length > 4 ? (
               <div
                 onClick={(e) => {
                   e.stopPropagation();
                   onCatalog();
                 }}
-                className="w-64 h-64 rounded-full bg-blue flex flex-col items-center justify-center -ml-36 border-4 border-white cursor-pointer transition-transform duration-250 ease-out hover:-translate-y-4"
+                className="w-64 h-64 z-2 rounded-full bg-blue flex flex-col items-center justify-center -ml-36 border-4 border-white cursor-pointer transition-transform duration-250 ease-out hover:-translate-y-4"
               >
                 <span className="text-7xl font-bold headfont">
                   +{files.length - 4}
                 </span>
                 <span className="text-lg headfont">more files</span>
               </div>
+            ) : (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleClick();
+                }}
+                className="w-64 h-64 z-2 rounded-full bg-white border-8 border-black flex flex-col items-center justify-center -ml-36 cursor-pointer transition-transform duration-250 ease-out hover:-translate-y-4 hover:border-foreground"
+                title="Add more files"
+              >
+                <IoAdd size={64} className="text-foreground" />
+                <span className="text-2xl headfont">add files</span>
+              </button>
             )}
           </div>
         )}

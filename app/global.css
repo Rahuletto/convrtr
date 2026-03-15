@@ -16,6 +16,7 @@
     --color-pink: var(--theme-pink);
     --color-purple: var(--theme-purple);
     --color-blue: var(--theme-blue);
+    --color-red: var(--theme-red);
     --color-white: var(--theme-white);
 
     --color-background: var(--theme-background);
@@ -27,6 +28,7 @@
     --theme-background: #def471;
     --theme-accent: #def471;
     --theme-pink: #ffb3ef;
+    --theme-red: #ff4848;
     --theme-purple: #9fa0d4;
     --theme-blue: #9ddef1;
     --theme-white: #e9e9de;

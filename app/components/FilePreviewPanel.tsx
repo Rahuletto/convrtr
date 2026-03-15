@@ -1,5 +1,11 @@
 import { useCallback, useEffect } from "react";
-import { IoChevronBack, IoChevronForward, IoGrid } from "react-icons/io5";
+import {
+  IoChevronBack,
+  IoChevronForward,
+  IoGrid,
+  IoTrash,
+  IoAdd,
+} from "react-icons/io5";
 
 interface FilePreview {
   file: File;
@@ -15,6 +21,8 @@ interface FilePreviewPanelProps {
   onChangeIndex: (index: number) => void;
   onChangeMode: (mode: PanelMode) => void;
   onClose: () => void;
+  onRemoveFile: (index: number) => void;
+  onAddFiles?: () => void;
 }
 
 const btnClass =
@@ -27,6 +35,8 @@ export default function FilePreviewPanel({
   onChangeIndex,
   onChangeMode,
   onClose,
+  onRemoveFile,
+  onAddFiles,
 }: FilePreviewPanelProps) {
   const goPrev = useCallback(() => {
     onChangeIndex(activeIndex > 0 ? activeIndex - 1 : previews.length - 1);
@@ -57,29 +67,36 @@ export default function FilePreviewPanel({
         className="absolute bottom-12 flex items-center justify-center"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 bg-white rounded-full p-2">
-          {mode === "preview" && (
-            <>
-              <button onClick={goPrev} className={btnClass}>
-                <IoChevronBack size={20} />
-              </button>
-              <span className="text-xl">
-                {activeIndex + 1} / {previews.length}
-              </span>
-              <button onClick={goNext} className={btnClass}>
-                <IoChevronForward size={20} />
-              </button>
-              <div className="w-px h-6 bg-foreground/50" />
-              <button
-                onClick={() => onChangeMode("catalog")}
-                className={btnClass}
-                title="View all"
-              >
-                <IoGrid size={20} />
-              </button>
-            </>
-          )}
-        </div>
+        {mode === "preview" && (
+          <div className="flex items-center gap-3 bg-white rounded-full p-2">
+            <button type="button" onClick={goPrev} className={btnClass}>
+              <IoChevronBack size={20} />
+            </button>
+            <span className="text-xl">
+              {activeIndex + 1} / {previews.length}
+            </span>
+            <button type="button" onClick={goNext} className={btnClass}>
+              <IoChevronForward size={20} />
+            </button>
+            <div className="w-px h-6 bg-foreground/50" />
+            <button
+              type="button"
+              onClick={() => onChangeMode("catalog")}
+              className={btnClass}
+              title="View all"
+            >
+              <IoGrid size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onRemoveFile(activeIndex)}
+              className={btnClass + " hover:bg-red hover:text-black!"}
+              title="Delete file"
+            >
+              <IoTrash size={20} />
+            </button>
+          </div>
+        )}
       </div>
       <div
         className="bg-white text-foreground border-4 border-foreground rounded-3xl p-4 w-[90vw] max-w-[1200px] max-h-[90vh] flex flex-col animate-[slideUp_0.25s_ease-out]"
@@ -104,8 +121,19 @@ export default function FilePreviewPanel({
                   onChangeIndex(i);
                   onChangeMode("preview");
                 }}
-                className="p-2 rounded-xl border-2 border-transparent cursor-pointer transition-all duration-200 ease-out hover:border-foreground"
+                className="relative group p-2 rounded-xl border-2 border-transparent cursor-pointer transition-all duration-200 ease-out hover:border-foreground"
               >
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemoveFile(i);
+                  }}
+                  className="absolute top-3 right-3 hover:bg-red cursor-pointer transition-all duration-250 ease-out hover:text-black! p-2 rounded-full bg-foreground text-white flex items-center justify-center opacity-0 group-hover:opacity-100"
+                  title="Delete file"
+                >
+                  <IoTrash size={20} />
+                </button>
                 <img
                   src={f.url}
                   alt={f.file.name}
@@ -114,6 +142,17 @@ export default function FilePreviewPanel({
                 <p className="text-sm mt-2 truncate">{f.file.name}</p>
               </div>
             ))}
+            {onAddFiles && (
+              <button
+                type="button"
+                onClick={onAddFiles}
+                className="p-2 rounded-xl border-4 hover:border-solid border-dashed border-foreground flex flex-col items-center justify-center cursor-pointer transition-all duration-200 ease-out"
+                title="Add more files"
+              >
+                <IoAdd size={48} className="text-foreground" />
+                <p className="text-xl mt-2 headfont">add files</p>
+              </button>
+            )}
           </div>
         )}
       </div>

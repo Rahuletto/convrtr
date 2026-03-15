@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import DropZone from "../components/DropZone";
 import FilePreviewPanel from "../components/FilePreviewPanel";
 
@@ -8,6 +8,7 @@ export default function Home() {
   const [files, setFiles] = useState<File[]>([]);
   const [panelMode, setPanelMode] = useState<PanelMode>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const previews = files.map((file) => ({
     file,
@@ -17,6 +18,15 @@ export default function Home() {
   const handleFiles = (fileList: FileList) => {
     const newFiles = Array.from(fileList);
     setFiles((prev) => [...prev, ...newFiles]);
+  };
+
+  const handleRemoveFile = (index: number) => {
+    setFiles((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      if (next.length === 0) setPanelMode(null);
+      else if (activeIndex >= next.length) setActiveIndex(next.length - 1);
+      return next;
+    });
   };
 
   return (
@@ -32,11 +42,22 @@ export default function Home() {
         files={files}
         previews={previews}
         onFiles={handleFiles}
+        onRemoveFile={handleRemoveFile}
         onPreview={(i) => {
           setActiveIndex(i);
           setPanelMode("preview");
         }}
         onCatalog={() => setPanelMode("catalog")}
+      />
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files) handleFiles(e.target.files);
+        }}
       />
 
       {panelMode && (
@@ -46,7 +67,9 @@ export default function Home() {
           activeIndex={activeIndex}
           onChangeIndex={setActiveIndex}
           onChangeMode={setPanelMode}
+          onRemoveFile={handleRemoveFile}
           onClose={() => setPanelMode(null)}
+          onAddFiles={() => fileInputRef.current?.click()}
         />
       )}
     </main>
