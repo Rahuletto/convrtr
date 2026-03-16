@@ -91,7 +91,11 @@ export default function ReadyLayout({
                     </span>{" "}
                   </div>
                   <p className="text-sm text-foreground/50">
-                    {(file.size / 1024).toFixed(1)} KB
+                    {file.size < 1024 * 1024
+                      ? `${(file.size / 1024).toFixed(1)} KB`
+                      : file.size < 1024 * 1024 * 1024
+                        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+                        : `${(file.size / (1024 * 1024 * 1024)).toFixed(1)} GB`}
                   </p>
                 </div>
                 <button

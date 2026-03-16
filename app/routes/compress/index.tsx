@@ -22,7 +22,7 @@ export default function Compress() {
     <main className="md:py-14 relative md:px-24 py-6 px-12 bg-orange min-h-screen flex items-center justify-center text-foreground">
       <div className="flex flex-col gap-0 absolute bottom-20 left-20">
         <ViewTransitions.h1 name="logo" className="headfont text-9xl">
-          compress
+          comprzr
         </ViewTransitions.h1>
         <ViewTransitions.p name="description" className="text-3xl max-w-150">
           compress your files to any extent locally in your device

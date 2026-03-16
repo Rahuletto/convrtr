@@ -5,7 +5,7 @@ export default function CompressReady() {
   return (
     <>
       <ReadyLayout
-        title="compress"
+        title="comprzr"
         description="compress your files to any extent locally in your device"
         bgColor="bg-orange"
         backTo="/compress"
