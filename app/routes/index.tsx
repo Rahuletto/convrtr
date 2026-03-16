@@ -1,8 +1,8 @@
 import React, { useRef } from "react";
 import { Link, ViewTransitions } from "manicjs";
-import { useFiles } from "../FileContext";
-import DropZone from "../components/DropZone";
-import FilePreviewPanel from "../components/FilePreviewPanel";
+import { useFiles } from "@/FileContext";
+import DropZone from "@/components/DropZone";
+import FilePreviewPanel from "@/components/FilePreviewPanel";
 
 type PanelMode = "preview" | "catalog" | null;
 
@@ -25,7 +25,7 @@ export default function Home() {
           convrtr
         </ViewTransitions.h1>
         <ViewTransitions.p name="description" className="text-3xl max-w-150">
-          convert your files from anything to anything but all done locally
+          convert your files from anything to everything but all done locally
         </ViewTransitions.p>
       </div>
 
@@ -45,14 +45,14 @@ export default function Home() {
         {files.length > 0 && (
           <div className="flex gap-3 justify-end pr-4">
             <Link
-              to="/compress"
+              to="/compress/ready"
               className="px-12 py-5 cursor-pointer bg-orange border-4 border-black text-black font-bold rounded-full transition-all duration-250 ease-out text-xl"
             >
               Compress
             </Link>
             <Link
-              to="/"
-              className="px-12 py-5 cursor-pointer bg-white border-4 border-black text-black font-bold rounded-full transition-all duration-250 ease-out text-xl"
+              to="/convert/ready"
+              className="px-12 py-5 cursor-pointer bg-offwhite border-4 border-black text-black font-bold rounded-full transition-all duration-250 ease-out text-xl"
             >
               Convert
             </Link>

@@ -27,7 +27,7 @@ interface FilePreviewPanelProps {
 }
 
 const btnClass =
-  "w-10 h-10 rounded-full border-2 border-foreground flex items-center justify-center bg-transparent cursor-pointer transition-all duration-150 hover:bg-foreground hover:text-white";
+  "w-10 h-10 rounded-full border-2 border-foreground flex items-center justify-center bg-transparent cursor-pointer transition-all duration-150 hover:bg-foreground hover:text-offwhite";
 
 export default function FilePreviewPanel({
   mode,
@@ -70,7 +70,7 @@ export default function FilePreviewPanel({
         onClick={(e) => e.stopPropagation()}
       >
         {mode === "preview" && (
-          <div className="flex items-center gap-3 bg-white rounded-full p-2">
+          <div className="flex items-center gap-3 bg-offwhite rounded-full p-2">
             <button type="button" onClick={goPrev} className={btnClass}>
               <IoChevronBack size={20} />
             </button>
@@ -101,7 +101,7 @@ export default function FilePreviewPanel({
         )}
       </div>
       <div
-        className="bg-white text-foreground border-4 border-foreground rounded-3xl p-4 w-[90vw] max-w-[1200px] max-h-[90vh] flex flex-col animate-[slideUp_0.25s_ease-out]"
+        className="bg-offwhite text-foreground border-4 border-foreground rounded-3xl p-4 w-[90vw] max-w-[1200px] max-h-[90vh] flex flex-col animate-[slideUp_0.25s_ease-out]"
         onClick={(e) => e.stopPropagation()}
       >
         {mode === "preview" && previews[activeIndex] && (
@@ -131,7 +131,7 @@ export default function FilePreviewPanel({
                     e.stopPropagation();
                     onRemoveFile(i);
                   }}
-                  className="absolute top-3 right-3 hover:bg-red cursor-pointer transition-all duration-250 ease-out hover:text-black! p-2 rounded-full bg-foreground text-white flex items-center justify-center opacity-0 group-hover:opacity-100"
+                  className="absolute top-3 right-3 hover:bg-red cursor-pointer transition-all duration-250 ease-out hover:text-black! p-2 rounded-full bg-foreground text-offwhite flex items-center justify-center opacity-0 group-hover:opacity-100"
                   title="Delete file"
                 >
                   <IoTrash size={20} />

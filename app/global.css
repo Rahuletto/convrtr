@@ -17,7 +17,7 @@
     --color-purple: var(--theme-purple);
     --color-blue: var(--theme-blue);
     --color-red: var(--theme-red);
-    --color-white: var(--theme-white);
+    --color-offwhite: var(--theme-offwhite);
 
     --color-background: var(--theme-background);
     --color-foreground: var(--theme-foreground);
@@ -31,7 +31,7 @@
     --theme-red: #ff4848;
     --theme-purple: #9fa0d4;
     --theme-blue: #9ddef1;
-    --theme-white: #e9e9de;
+    --theme-offwhite: #e9e9de;
     --theme-foreground: #0e0e0e;
 
     font-family:
@@ -71,15 +71,21 @@ body {
     animation-duration: 0.25s;
     animation-timing-function: ease-out;
 }
-
+/*
 ::view-transition-old(root) {
     animation-name: fade-out;
 }
 
 ::view-transition-new(root) {
     animation-name: fade-in;
-}
-
+}*/
+/*
+::view-transition-old(dropzone),
+::view-transition-new(dropzone) {
+    animation-duration: 0.4s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}*/
+/*
 ::view-transition-old(logo),
 ::view-transition-new(logo) {
     animation-duration: 0.4s;
@@ -92,7 +98,7 @@ body {
 
 ::view-transition-new(logo) {
     animation-name: logo-in;
-}
+}*/
 
 @keyframes fade-out {
     from {
@@ -111,7 +117,7 @@ body {
         opacity: 1;
     }
 }
-
+/*
 @keyframes logo-out {
     from {
         opacity: 1;
@@ -132,7 +138,7 @@ body {
         opacity: 1;
         transform: scale(1) translateY(0);
     }
-}
+}*/
 
 .border-box {
     border: 2px solid var(--theme-foreground);

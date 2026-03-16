@@ -1,4 +1,5 @@
 import { useRef, type ChangeEvent, type DragEvent } from "react";
+import { ViewTransitions } from "manicjs";
 import { GiFiles } from "react-icons/gi";
 import { IoTrash, IoAdd } from "react-icons/io5";
 
@@ -52,11 +53,12 @@ export default function DropZone({
         className="hidden"
         onChange={handleChange}
       />
-      <div
+      <ViewTransitions.div
+        name="dropzone"
         onClick={files.length === 0 ? handleClick : undefined}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
-        className={`rounded-full ${files.length > 0 ? "p-10" : "px-48 py-20 cursor-pointer"} bg-white border-8 border-black border-dashed flex items-center justify-center flex-col gap-4`}
+        className={`rounded-full ${files.length > 0 ? "p-10" : "px-48 py-20 cursor-pointer"} bg-offwhite border-8 border-black border-dashed flex items-center justify-center flex-col gap-4`}
       >
         {files.length === 0 ? (
           <>
@@ -69,7 +71,7 @@ export default function DropZone({
             {previews.slice(0, 4).map((f, i) => (
               <div
                 key={i}
-                className="relative group hover:-translate-y-4 hover:z-3 cursor-pointer transition-transform duration-250 ease-out -ml-36 first:ml-0 border-4 border-white rounded-full"
+                className="relative group hover:-translate-y-4 hover:z-3 cursor-pointer transition-transform duration-250 ease-out -ml-36 first:ml-0 border-4 border-offwhite rounded-full"
               >
                 <img
                   src={f.url}
@@ -84,7 +86,7 @@ export default function DropZone({
                   type="button"
                   onClick={() => onRemoveFile(i)}
                   className={
-                    "absolute top-1/2 group-hover:opacity-100 opacity-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 p-4 rounded-full bg-white hover:bg-red cursor-pointer transition-all duration-250 ease-out"
+                    "absolute top-1/2 group-hover:opacity-100 opacity-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 p-4 rounded-full bg-offwhite hover:bg-red cursor-pointer transition-all duration-250 ease-out"
                   }
                   title="Delete file"
                 >
@@ -99,7 +101,7 @@ export default function DropZone({
                   e.stopPropagation();
                   onCatalog();
                 }}
-                className="w-64 h-64 z-2 rounded-full bg-blue flex flex-col items-center justify-center -ml-36 border-4 border-white cursor-pointer transition-transform duration-250 ease-out hover:-translate-y-4"
+                className="w-64 h-64 z-2 rounded-full bg-blue flex flex-col items-center justify-center -ml-36 border-4 border-offwhite cursor-pointer transition-transform duration-250 ease-out hover:-translate-y-4"
               >
                 <span className="text-7xl font-bold headfont">
                   +{files.length - 4}
@@ -113,7 +115,7 @@ export default function DropZone({
                   e.stopPropagation();
                   handleClick();
                 }}
-                className="w-64 h-64 z-2 rounded-full bg-white border-8 border-black flex flex-col items-center justify-center -ml-36 cursor-pointer transition-transform duration-250 ease-out hover:-translate-y-4 hover:border-foreground"
+                className="w-64 h-64 z-2 rounded-full bg-offwhite border-8 border-black flex flex-col items-center justify-center -ml-36 cursor-pointer transition-transform duration-250 ease-out hover:-translate-y-4 hover:border-foreground"
                 title="Add more files"
               >
                 <IoAdd size={64} className="text-foreground" />
@@ -122,7 +124,7 @@ export default function DropZone({
             )}
           </div>
         )}
-      </div>
+      </ViewTransitions.div>
     </>
   );
 }
