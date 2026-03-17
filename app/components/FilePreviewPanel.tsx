@@ -13,7 +13,7 @@ import {
 } from "react-icons/io5";
 import AudioPlayer from "@/components/AudioPlayer";
 import VideoThumbnail from "@/components/VideoThumbnail";
-import { getFileKind, type FileKind } from "@/components/fileKind";
+import { getFileKind, type FileKind } from "@/utils/fileKind";
 
 interface FilePreview {
   file: File;
@@ -182,7 +182,9 @@ export default function FilePreviewPanel({
   }, [mode, goPrev, goNext, onClose]);
 
   const activePreview = previews[activeIndex];
-  const activeKind = activePreview ? getFileKind(activePreview.file) : "unsupported";
+  const activeKind = activePreview
+    ? getFileKind(activePreview.file)
+    : "unsupported";
 
   function renderPreview() {
     if (!activePreview) return null;
@@ -209,10 +211,7 @@ export default function FilePreviewPanel({
 
       case "audio":
         return (
-          <AudioPlayer
-            src={activePreview.url}
-            name={activePreview.file.name}
-          />
+          <AudioPlayer src={activePreview.url} name={activePreview.file.name} />
         );
 
       case "csv":

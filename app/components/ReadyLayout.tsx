@@ -10,7 +10,8 @@ import {
   IoDocumentText,
 } from "react-icons/io5";
 import VideoThumbnail from "@/components/VideoThumbnail";
-import { getFileKind } from "@/components/fileKind";
+import { getFileKind } from "@/utils/fileKind";
+import { getFileKindColor } from "@/utils/fileKindColor";
 
 interface ReadyLayoutProps {
   title: string;
@@ -106,13 +107,33 @@ export default function ReadyLayout({
                     );
                   }
                   const icon =
-                    kind === "audio" ? <IoMusicalNotes size={20} className="text-foreground/60" /> :
-                    kind === "pdf" ? <IoDocument size={20} className="text-foreground/60" /> :
-                    kind === "text" ? <IoDocumentText size={20} className="text-foreground/60" /> :
-                    kind === "csv" ? <IoDocumentOutline size={20} className="text-foreground/60" /> :
-                    <IoDocumentOutline size={20} className="text-foreground/60" />;
+                    kind === "audio" ? (
+                      <IoMusicalNotes
+                        size={20}
+                        className="text-foreground/60"
+                      />
+                    ) : kind === "pdf" ? (
+                      <IoDocument size={20} className="text-foreground/60" />
+                    ) : kind === "text" ? (
+                      <IoDocumentText
+                        size={20}
+                        className="text-foreground/60"
+                      />
+                    ) : kind === "csv" ? (
+                      <IoDocumentOutline
+                        size={20}
+                        className="text-foreground/60"
+                      />
+                    ) : (
+                      <IoDocumentOutline
+                        size={20}
+                        className="text-foreground/60"
+                      />
+                    );
                   return (
-                    <div className="w-24 h-14 rounded-full bg-foreground/10 border border-black flex items-center justify-center">
+                    <div
+                      className={`w-24 h-14 rounded-full border ${getFileKindColor(kind)} border-black flex items-center justify-center`}
+                    >
                       {icon}
                     </div>
                   );

@@ -9,8 +9,11 @@ import {
   IoDocumentOutline,
   IoDocumentText,
 } from "react-icons/io5";
+import { BsTable } from "react-icons/bs";
+
 import VideoThumbnail from "@/components/VideoThumbnail";
-import { getFileKind } from "@/components/fileKind";
+import { getFileKind } from "@/utils/fileKind";
+import { getFileKindColor } from "@/utils/fileKindColor";
 
 interface FilePreview {
   file: File;
@@ -102,13 +105,37 @@ export default function DropZone({
                       iconSize={40}
                     />
                   ) : (
-                    <div className="w-64 h-64 rounded-full bg-foreground/10 flex flex-col items-center justify-center gap-2">
-                      {kind === "audio" && <IoMusicalNotes size={48} className="text-foreground/60" />}
-                      {kind === "pdf" && <IoDocument size={48} className="text-foreground/60" />}
-                      {kind === "csv" && <IoDocumentOutline size={48} className="text-foreground/60" />}
-                      {kind === "text" && <IoDocumentText size={48} className="text-foreground/60" />}
-                      {kind === "unsupported" && <IoDocumentOutline size={48} className="text-foreground/60" />}
-                      <span className="text-sm text-foreground/60 max-w-32 truncate px-4">{f.file.name}</span>
+                    <div
+                      className={`w-64 h-64 rounded-full ${getFileKindColor(kind)} flex flex-col-reverse items-center justify-between py-8`}
+                    >
+                      {kind === "audio" && (
+                        <IoMusicalNotes
+                          size={48}
+                          className="text-foreground/60"
+                        />
+                      )}
+                      {kind === "pdf" && (
+                        <IoDocument size={48} className="text-foreground/60" />
+                      )}
+                      {kind === "csv" && (
+                        <BsTable size={48} className="text-foreground/60" />
+                      )}
+                      {kind === "text" && (
+                        <IoDocumentText
+                          size={48}
+                          className="text-foreground/60"
+                        />
+                      )}
+                      {kind === "unsupported" ||
+                        (kind === "heic" && (
+                          <IoDocumentOutline
+                            size={48}
+                            className="text-foreground/60"
+                          />
+                        ))}
+                      <span className="text-sm text-foreground/60 max-w-32 truncate px-4 pt-4">
+                        {f.file.name}
+                      </span>
                     </div>
                   )}
                   <button
