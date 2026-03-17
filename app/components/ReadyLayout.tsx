@@ -2,7 +2,15 @@ import { useState, useEffect, type ReactNode } from "react";
 import { ViewTransitions, navigate } from "manicjs";
 import { Link } from "manicjs";
 import { useFiles } from "@/FileContext";
-import { IoTrash } from "react-icons/io5";
+import {
+  IoTrash,
+  IoMusicalNotes,
+  IoDocument,
+  IoDocumentOutline,
+  IoDocumentText,
+} from "react-icons/io5";
+import VideoThumbnail from "@/components/VideoThumbnail";
+import { getFileKind } from "@/components/fileKind";
 
 interface ReadyLayoutProps {
   title: string;
@@ -76,11 +84,39 @@ export default function ReadyLayout({
                 key={i}
                 className="flex items-center gap-6 p-3 pr-5 rounded-full border-3 border-transparent hover:border-black transition-all duration-150 group"
               >
-                <img
-                  src={previews[i]?.url}
-                  alt={file.name}
-                  className="w-24 h-14 rounded-full object-cover border border-black"
-                />
+                {(() => {
+                  const kind = getFileKind(file);
+                  if (kind === "image") {
+                    return (
+                      <img
+                        src={previews[i]?.url}
+                        alt={file.name}
+                        className="w-24 h-14 rounded-full object-cover border border-black"
+                      />
+                    );
+                  }
+                  if (kind === "video") {
+                    return (
+                      <VideoThumbnail
+                        src={previews[i]?.url}
+                        alt={file.name}
+                        className="w-24 h-14 rounded-full overflow-hidden border border-black"
+                        iconSize={16}
+                      />
+                    );
+                  }
+                  const icon =
+                    kind === "audio" ? <IoMusicalNotes size={20} className="text-foreground/60" /> :
+                    kind === "pdf" ? <IoDocument size={20} className="text-foreground/60" /> :
+                    kind === "text" ? <IoDocumentText size={20} className="text-foreground/60" /> :
+                    kind === "csv" ? <IoDocumentOutline size={20} className="text-foreground/60" /> :
+                    <IoDocumentOutline size={20} className="text-foreground/60" />;
+                  return (
+                    <div className="w-24 h-14 rounded-full bg-foreground/10 border border-black flex items-center justify-center">
+                      {icon}
+                    </div>
+                  );
+                })()}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 min-w-0">
                     <p className="font-bold text-base truncate max-w-80">

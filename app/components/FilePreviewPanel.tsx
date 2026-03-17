@@ -7,11 +7,13 @@ import {
   IoAdd,
   IoDocumentOutline,
   IoMusicalNotes,
-  IoVideocam,
   IoDocument,
   IoDocumentText,
+  IoImage,
 } from "react-icons/io5";
 import AudioPlayer from "@/components/AudioPlayer";
+import VideoThumbnail from "@/components/VideoThumbnail";
+import { getFileKind, type FileKind } from "@/components/fileKind";
 
 interface FilePreview {
   file: File;
@@ -32,48 +34,18 @@ interface FilePreviewPanelProps {
   overlayClassName?: string;
 }
 
-type FileKind = "image" | "video" | "audio" | "csv" | "pdf" | "text" | "unsupported";
-
-function getFileKind(file: File): FileKind {
-  const mime = file.type;
-  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-
-  if (mime.startsWith("image/")) return "image";
-  if (mime.startsWith("video/")) return "video";
-  if (mime.startsWith("audio/")) return "audio";
-  if (mime === "application/pdf" || ext === "pdf") return "pdf";
-  if (mime === "text/csv" || ext === "csv") return "csv";
-
-  const officeExts = [
-    "doc", "docx", "xls", "xlsx", "ppt", "pptx",
-    "odt", "ods", "odp", "rtf",
-  ];
-  if (officeExts.includes(ext)) return "unsupported";
-
-  const textExts = [
-    "txt", "md", "markdown", "log", "json", "xml", "yaml", "yml",
-    "toml", "ini", "cfg", "conf", "sh", "bash", "zsh",
-    "js", "ts", "jsx", "tsx", "css", "html", "htm", "svg",
-    "py", "rb", "go", "rs", "java", "c", "cpp", "h", "hpp",
-    "env", "gitignore", "editorconfig",
-  ];
-  if (mime.startsWith("text/") || textExts.includes(ext)) return "text";
-
-  return "unsupported";
-}
-
 function getCatalogIcon(kind: FileKind) {
   switch (kind) {
     case "audio":
       return <IoMusicalNotes size={40} className="text-foreground/60" />;
-    case "video":
-      return <IoVideocam size={40} className="text-foreground/60" />;
     case "pdf":
       return <IoDocument size={40} className="text-foreground/60" />;
     case "csv":
       return <IoDocumentOutline size={40} className="text-foreground/60" />;
     case "text":
       return <IoDocumentText size={40} className="text-foreground/60" />;
+    case "heic":
+      return <IoImage size={40} className="text-foreground/60" />;
     default:
       return <IoDocumentOutline size={40} className="text-foreground/60" />;
   }
@@ -230,10 +202,9 @@ export default function FilePreviewPanel({
           <video
             key={activePreview.url}
             controls
-            className="max-h-[75vh] max-w-full rounded-lg"
-          >
-            <source src={activePreview.url} type={activePreview.file.type} />
-          </video>
+            src={activePreview.url}
+            className="max-h-[75vh] w-full rounded-lg"
+          />
         );
 
       case "audio":
@@ -259,6 +230,15 @@ export default function FilePreviewPanel({
       case "text":
         return <TextPreview url={activePreview.url} />;
 
+      case "heic":
+        return (
+          <div className="flex flex-col items-center gap-4 py-16">
+            <IoImage size={64} className="text-foreground/40" />
+            <p className="text-xl font-bold">Cannot preview raw image files</p>
+            <p className="text-foreground/60">{activePreview.file.name}</p>
+          </div>
+        );
+
       case "unsupported":
         return (
           <div className="flex flex-col items-center gap-4 py-16">
@@ -283,9 +263,12 @@ export default function FilePreviewPanel({
     }
     if (kind === "video") {
       return (
-        <div className="w-full h-40 rounded-lg bg-foreground/10 flex items-center justify-center">
-          <IoVideocam size={40} className="text-foreground/60" />
-        </div>
+        <VideoThumbnail
+          src={f.url}
+          alt={f.file.name}
+          className="w-full h-40 rounded-lg overflow-hidden"
+          iconSize={28}
+        />
       );
     }
     return (
@@ -362,7 +345,7 @@ export default function FilePreviewPanel({
                     e.stopPropagation();
                     onRemoveFile(i);
                   }}
-                  className="absolute top-3 right-3 hover:bg-red cursor-pointer transition-all duration-250 ease-out hover:text-black! p-2 rounded-full bg-foreground text-offwhite flex items-center justify-center opacity-0 group-hover:opacity-100"
+                  className="absolute top-3 right-3 z-10 hover:bg-red cursor-pointer transition-all duration-250 ease-out hover:text-black! p-2 rounded-full bg-foreground text-offwhite flex items-center justify-center opacity-0 group-hover:opacity-100"
                   title="Delete file"
                 >
                   <IoTrash size={20} />

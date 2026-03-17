@@ -1,7 +1,16 @@
 import { useRef, type ChangeEvent, type DragEvent } from "react";
 import { ViewTransitions } from "manicjs";
 import { GiFiles } from "react-icons/gi";
-import { IoTrash, IoAdd } from "react-icons/io5";
+import {
+  IoTrash,
+  IoAdd,
+  IoMusicalNotes,
+  IoDocument,
+  IoDocumentOutline,
+  IoDocumentText,
+} from "react-icons/io5";
+import VideoThumbnail from "@/components/VideoThumbnail";
+import { getFileKind } from "@/components/fileKind";
 
 interface FilePreview {
   file: File;
@@ -68,32 +77,54 @@ export default function DropZone({
           </>
         ) : (
           <div className="flex items-center">
-            {previews.slice(0, 4).map((f, i) => (
-              <div
-                key={i}
-                className="relative group hover:-translate-y-4 hover:z-3 cursor-pointer transition-transform duration-250 ease-out -ml-36 first:ml-0 border-4 border-offwhite rounded-full"
-              >
-                <img
-                  src={f.url}
+            {previews.slice(0, 4).map((f, i) => {
+              const kind = getFileKind(f.file);
+              return (
+                <div
+                  key={i}
+                  className="relative group hover:-translate-y-4 hover:z-3 cursor-pointer transition-transform duration-250 ease-out -ml-36 first:ml-0 border-4 border-offwhite rounded-full"
                   onClick={(e) => {
                     e.stopPropagation();
                     onPreview(i);
                   }}
-                  className="w-64 h-64 rounded-full object-cover"
-                  alt={f.file.name}
-                />
-                <button
-                  type="button"
-                  onClick={() => onRemoveFile(i)}
-                  className={
-                    "absolute top-1/2 group-hover:opacity-100 opacity-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 p-4 rounded-full bg-offwhite hover:bg-red cursor-pointer transition-all duration-250 ease-out"
-                  }
-                  title="Delete file"
                 >
-                  <IoTrash size={32} />
-                </button>
-              </div>
-            ))}
+                  {kind === "image" ? (
+                    <img
+                      src={f.url}
+                      className="w-64 h-64 rounded-full object-cover"
+                      alt={f.file.name}
+                    />
+                  ) : kind === "video" ? (
+                    <VideoThumbnail
+                      src={f.url}
+                      alt={f.file.name}
+                      className="w-64 h-64 rounded-full overflow-hidden"
+                      iconSize={40}
+                    />
+                  ) : (
+                    <div className="w-64 h-64 rounded-full bg-foreground/10 flex flex-col items-center justify-center gap-2">
+                      {kind === "audio" && <IoMusicalNotes size={48} className="text-foreground/60" />}
+                      {kind === "pdf" && <IoDocument size={48} className="text-foreground/60" />}
+                      {kind === "csv" && <IoDocumentOutline size={48} className="text-foreground/60" />}
+                      {kind === "text" && <IoDocumentText size={48} className="text-foreground/60" />}
+                      {kind === "unsupported" && <IoDocumentOutline size={48} className="text-foreground/60" />}
+                      <span className="text-sm text-foreground/60 max-w-32 truncate px-4">{f.file.name}</span>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemoveFile(i);
+                    }}
+                    className="absolute top-1/2 group-hover:opacity-100 opacity-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 p-4 rounded-full bg-offwhite hover:bg-red cursor-pointer transition-all duration-250 ease-out"
+                    title="Delete file"
+                  >
+                    <IoTrash size={32} />
+                  </button>
+                </div>
+              );
+            })}
 
             {files.length > 4 ? (
               <div
