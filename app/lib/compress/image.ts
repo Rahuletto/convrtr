@@ -6,6 +6,47 @@ function extFromFile(file: File): string {
   return m ? m[1].toLowerCase() : "jpg";
 }
 
+function extFromFilename(file: File): string {
+  const m = file.name.match(/\.([^.]+)$/i);
+  if (!m) return extFromFile(file);
+  const e = m[1].toLowerCase();
+  if (
+    e === "jpeg" ||
+    e === "jpg" ||
+    e === "png" ||
+    e === "webp" ||
+    e === "gif"
+  ) {
+    return e;
+  }
+  return extFromFile(file);
+}
+
+function jpegExtForFilename(file: File): "jpeg" | "jpg" {
+  const e = extFromFilename(file);
+  return e === "jpeg" ? "jpeg" : "jpg";
+}
+
+let oxipngModule: Promise<typeof import("@jsquash/oxipng")> | null = null;
+
+async function tryOxipng(
+  pngBytes: ArrayBuffer,
+  scale: number,
+): Promise<ArrayBuffer | null> {
+  try {
+    oxipngModule ??= import("@jsquash/oxipng");
+    const { default: optimise } = await oxipngModule;
+    const oxLevel = Math.max(1, Math.min(6, Math.round(7 - scale * 6)));
+    return await optimise(pngBytes, {
+      level: oxLevel,
+      interlace: false,
+      optimiseAlpha: true,
+    });
+  } catch {
+    return null;
+  }
+}
+
 async function encodeJpegOrWebpUnderBudget(
   canvas: HTMLCanvasElement,
   mime: "image/jpeg" | "image/webp",
@@ -66,18 +107,42 @@ export async function compressRasterImage(
     ctx.drawImage(img, 0, 0, w, h);
     const startQuality = Math.min(1, Math.max(0.08, 0.5 + scale * 0.5));
     const budget = byteBudget ?? file.size;
-    const origExt = extFromFile(file);
+    const origExt = extFromFilename(file);
 
     if (file.type === "image/png") {
-      const blob = await new Promise<Blob | null>((resolve) =>
+      if (scale < 0.5) {
+        const webp = await encodeJpegOrWebpUnderBudget(
+          canvas,
+          "image/webp",
+          startQuality,
+          budget,
+        );
+        if (webp) return { blob: webp, ext: "webp" };
+        const jpeg = await encodeJpegOrWebpUnderBudget(
+          canvas,
+          "image/jpeg",
+          startQuality,
+          budget,
+        );
+        if (jpeg) return { blob: jpeg, ext: "jpg" };
+      }
+      const canvasPng = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob((b) => resolve(b), "image/png"),
       );
-      const out = blob ?? new Blob();
-      if (out.size <= budget) {
-        return { blob: out, ext: "png" };
+      const raw = canvasPng ?? new Blob();
+      let best = raw;
+      if (raw.size > 0) {
+        const ox = await tryOxipng(await raw.arrayBuffer(), scale);
+        if (ox && ox.byteLength < best.size) {
+          best = new Blob([ox], { type: "image/png" });
+        }
+      }
+      if (best.size <= budget) {
+        return { blob: best, ext: "png" };
       }
       return { blob: file, ext: origExt };
     }
+
     if (file.type === "image/webp") {
       const out = await encodeJpegOrWebpUnderBudget(
         canvas,
@@ -88,13 +153,28 @@ export async function compressRasterImage(
       if (out) return { blob: out, ext: "webp" };
       return { blob: file, ext: origExt };
     }
-    const out = await encodeJpegOrWebpUnderBudget(
-      canvas,
-      "image/jpeg",
-      startQuality,
-      budget,
-    );
-    if (out) return { blob: out, ext: "jpg" };
+
+    if (file.type === "image/gif") {
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), "image/gif"),
+      );
+      if (blob && blob.size <= budget) {
+        return { blob, ext: "gif" };
+      }
+      return { blob: file, ext: origExt };
+    }
+
+    if (file.type === "image/jpeg" || file.type === "image/jpg") {
+      const out = await encodeJpegOrWebpUnderBudget(
+        canvas,
+        "image/jpeg",
+        startQuality,
+        budget,
+      );
+      if (out) return { blob: out, ext: jpegExtForFilename(file) };
+      return { blob: file, ext: origExt };
+    }
+
     return { blob: file, ext: origExt };
   } finally {
     URL.revokeObjectURL(url);
@@ -106,5 +186,5 @@ export function compressedImageFilename(
   ext: string,
 ): string {
   const base = originalName.replace(/\.[^/.]+$/, "");
-  return `${base}_compressed.${ext}`;
+  return `${base}_comprzd.${ext}`;
 }

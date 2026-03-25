@@ -1,5 +1,4 @@
 export const COMPRESSIBLE_ACCEPT = [
-  // Images
   "image/jpeg",
   "image/png",
   "image/webp",
@@ -11,7 +10,6 @@ export const COMPRESSIBLE_ACCEPT = [
   ".heic",
   ".heif",
   ".nef",
-  // Video
   "video/mp4",
   "video/webm",
   "video/quicktime",
@@ -19,7 +17,6 @@ export const COMPRESSIBLE_ACCEPT = [
   "video/x-matroska",
   "video/ogg",
   "video/3gpp",
-  // Audio
   "audio/mpeg",
   "audio/wav",
   "audio/ogg",
@@ -27,7 +24,6 @@ export const COMPRESSIBLE_ACCEPT = [
   "audio/flac",
   "audio/webm",
   "audio/x-m4a",
-  // Office documents (ZIP-based only)
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -40,6 +36,5 @@ export const COMPRESSIBLE_ACCEPT = [
   ".odt",
   ".ods",
   ".odp",
-  // PDF
   "application/pdf",
 ].join(",");
