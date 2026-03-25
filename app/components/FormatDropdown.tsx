@@ -1,6 +1,8 @@
 import { useState, useRef } from "react";
 import { IoChevronDown } from "react-icons/io5";
 import DropdownPortal from "@/components/DropdownPortal";
+import { DropdownSectionTitle } from "@/components/DropdownSectionTitle";
+import { DROPDOWN_PANEL_BASE, DROPDOWN_TRIGGER_HOVER } from "@/components/dropdownShared";
 
 const FORMAT_CATEGORIES: Record<string, string[]> = {
   image: [
@@ -115,7 +117,7 @@ export default function FormatDropdown({
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(!open)}
-        className={`flex items-center gap-2 ${s.trigger} bg-offwhite border-black rounded-full font-bold cursor-pointer hover:bg-foreground hover:text-offwhite transition-all duration-150 ease-out`}
+        className={`flex items-center gap-2 ${s.trigger} bg-offwhite border-black rounded-full font-bold cursor-pointer transition-all duration-150 ease-out ${DROPDOWN_TRIGGER_HOVER}`}
       >
         {value || label}
         <IoChevronDown
@@ -130,13 +132,11 @@ export default function FormatDropdown({
         triggerRef={triggerRef}
         align={s.align}
         prefer={s.prefer}
-        className={`bg-offwhite ${s.panel} border-black rounded-2xl overflow-y-auto animate-[fadeIn_0.15s_ease-out]`}
+        className={`${DROPDOWN_PANEL_BASE} ${s.panel} overflow-y-auto`}
       >
         {categories.map((cat) => (
           <div key={cat}>
-            <p className="text-xs font-bold uppercase tracking-wider text-foreground/50 px-2 pt-2 pb-1">
-              {CATEGORY_LABELS[cat]}
-            </p>
+            <DropdownSectionTitle>{CATEGORY_LABELS[cat]}</DropdownSectionTitle>
             <div className={`flex flex-wrap ${s.pillGap} px-1 pb-2`}>
               {FORMAT_CATEGORIES[cat].map((fmt) => (
                 <button

@@ -44,6 +44,8 @@ function getCatalogIcon(kind: FileKind) {
       return <IoDocumentOutline size={40} className="text-foreground/60" />;
     case "text":
       return <IoDocumentText size={40} className="text-foreground/60" />;
+    case "office":
+      return <IoDocument size={40} className="text-foreground/60" />;
     case "heic":
       return <IoImage size={40} className="text-foreground/60" />;
     default:
@@ -238,6 +240,7 @@ export default function FilePreviewPanel({
           </div>
         );
 
+      case "office":
       case "unsupported":
         return (
           <div className="flex flex-col items-center gap-4 py-16">

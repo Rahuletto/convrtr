@@ -5,10 +5,28 @@ export type FileKind =
   | "pdf"
   | "csv"
   | "text"
+  | "office"
   | "unsupported"
   | "heic";
 
-export const getFileKindColor = (kind: FileKind): string => {
+function officeColor(filename: string): string {
+  const ext = filename.split(".").pop()?.toLowerCase() ?? "";
+  switch (ext) {
+    case "docx":
+    case "odt":
+      return "bg-blue";
+    case "xlsx":
+    case "ods":
+      return "bg-green";
+    case "pptx":
+    case "odp":
+      return "bg-orange";
+    default:
+      return "bg-orange";
+  }
+}
+
+export const getFileKindColor = (kind: FileKind, filename?: string): string => {
   switch (kind) {
     case "audio":
       return "bg-purple";
@@ -18,6 +36,8 @@ export const getFileKindColor = (kind: FileKind): string => {
       return "bg-green";
     case "text":
       return "bg-blue";
+    case "office":
+      return officeColor(filename ?? "");
     default:
       return "bg-orange";
   }

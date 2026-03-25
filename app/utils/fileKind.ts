@@ -1,4 +1,4 @@
-export type FileKind = "image" | "heic" | "video" | "audio" | "csv" | "pdf" | "text" | "unsupported";
+export type FileKind = "image" | "heic" | "video" | "audio" | "csv" | "pdf" | "text" | "office" | "unsupported";
 
 export function getFileKind(file: File): FileKind {
   const mime = file.type;
@@ -12,10 +12,10 @@ export function getFileKind(file: File): FileKind {
   if (mime === "text/csv" || ext === "csv") return "csv";
 
   const officeExts = [
-    "doc", "docx", "xls", "xlsx", "ppt", "pptx",
-    "odt", "ods", "odp", "rtf",
+    "docx", "xlsx", "pptx",
+    "odt", "ods", "odp",
   ];
-  if (officeExts.includes(ext)) return "unsupported";
+  if (officeExts.includes(ext)) return "office";
 
   const textExts = [
     "txt", "md", "markdown", "log", "json", "xml", "yaml", "yml",

@@ -3,6 +3,7 @@ import { Link, ViewTransitions } from "manicjs";
 import { useFiles } from "@/FileContext";
 import DropZone from "@/components/DropZone";
 import FilePreviewPanel from "@/components/FilePreviewPanel";
+import { COMPRESSIBLE_ACCEPT } from "@/lib/compress/accept";
 
 type PanelMode = "preview" | "catalog" | null;
 
@@ -40,19 +41,20 @@ export default function Compress() {
             setPanelMode("preview");
           }}
           onCatalog={() => setPanelMode("catalog")}
+          accept={COMPRESSIBLE_ACCEPT}
         />
 
         {files.length > 0 && (
           <div className="flex gap-3 justify-end pr-4">
             <Link
               to="/convert/ready"
-              className="px-12 py-5 bg-accent border-4 border-black text-black font-bold rounded-full transition-all duration-250 ease-out text-xl cursor-pointer"
+              className="px-12 py-5 bg-accent border-4 border-black text-black font-bold rounded-full transition-all duration-150 ease-out text-xl cursor-pointer hover:scale-[1.02] active:scale-[0.97]"
             >
               Convert
             </Link>
             <Link
               to="/compress/ready"
-              className="px-12 py-5 bg-offwhite border-4 border-black text-black font-bold rounded-full transition-all duration-250 ease-out text-xl cursor-pointer"
+              className="px-12 py-5 bg-offwhite border-4 border-black text-black font-bold rounded-full transition-all duration-150 ease-out text-xl cursor-pointer hover:scale-[1.02] active:scale-[0.97]"
             >
               Compress
             </Link>
@@ -65,6 +67,7 @@ export default function Compress() {
         type="file"
         multiple
         className="hidden"
+        accept={COMPRESSIBLE_ACCEPT}
         onChange={(e) => {
           if (e.target.files) addFiles(Array.from(e.target.files));
         }}

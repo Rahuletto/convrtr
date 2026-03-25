@@ -27,6 +27,7 @@ interface DropZoneProps {
   onPreview: (index: number) => void;
   onCatalog: () => void;
   onRemoveFile: (index: number) => void;
+  accept?: string;
 }
 
 export default function DropZone({
@@ -36,6 +37,7 @@ export default function DropZone({
   onPreview,
   onCatalog,
   onRemoveFile,
+  accept,
 }: DropZoneProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -63,6 +65,7 @@ export default function DropZone({
         type="file"
         multiple
         className="hidden"
+        accept={accept}
         onChange={handleChange}
       />
       <ViewTransitions.div
@@ -106,7 +109,7 @@ export default function DropZone({
                     />
                   ) : (
                     <div
-                      className={`w-64 h-64 rounded-full ${getFileKindColor(kind)} flex flex-col-reverse items-center justify-between py-8`}
+                      className={`w-64 h-64 rounded-full ${getFileKindColor(kind, f.file.name)} flex flex-col-reverse items-center justify-between py-8`}
                     >
                       {kind === "audio" && (
                         <IoMusicalNotes
@@ -122,6 +125,12 @@ export default function DropZone({
                       )}
                       {kind === "text" && (
                         <IoDocumentText
+                          size={48}
+                          className="text-foreground/60"
+                        />
+                      )}
+                      {kind === "office" && (
+                        <IoDocument
                           size={48}
                           className="text-foreground/60"
                         />

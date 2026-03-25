@@ -6,14 +6,20 @@
   "scripts": {
     "dev": "manic dev",
     "build": "manic build",
-    "start": "manic start"
+    "start": "manic start",
+    "postinstall": "mkdir -p assets/ffmpeg && cp node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm assets/ffmpeg/"
   },
   "dependencies": {
     "@elysiajs/static": "^1.4.7",
     "@elysiajs/swagger": "^1.3.1",
+    "@ffmpeg/core": "^0.12.10",
     "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
     "elysia": "latest",
+    "fflate": "^0.8.2",
+    "heic2any": "^0.0.4",
     "manicjs": "latest",
+    "pdf-lib": "^1.17.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-icons": "^5.6.0",

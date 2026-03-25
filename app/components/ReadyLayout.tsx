@@ -1,7 +1,9 @@
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { ViewTransitions, navigate } from "manicjs";
 import { Link } from "manicjs";
 import { useFiles } from "@/FileContext";
+import { motion } from "framer-motion";
+
 import {
   IoTrash,
   IoMusicalNotes,
@@ -12,6 +14,7 @@ import {
 import VideoThumbnail from "@/components/VideoThumbnail";
 import { getFileKind } from "@/utils/fileKind";
 import { getFileKindColor } from "@/utils/fileKindColor";
+import { DEFAULT_COMPRESSION_LEVEL } from "@/components/CompressDropdown";
 
 interface ReadyLayoutProps {
   title: string;
@@ -19,7 +22,13 @@ interface ReadyLayoutProps {
   bgColor: string;
   backTo: string;
   actionLabel: string;
-  onAction: (files: File[], formats: Record<number, string>) => void;
+  onAction: (
+    files: File[],
+    formats: Record<number, string>,
+  ) => void | Promise<void>;
+  actionDisabled?: boolean;
+  processing?: boolean;
+  fileProgress?: Record<number, number>;
   renderItemDropdown: (props: {
     value: string;
     onChange: (v: string) => void;
@@ -30,6 +39,32 @@ interface ReadyLayoutProps {
   }) => ReactNode;
 }
 
+function ThumbnailShell({
+  processing,
+  progress,
+  children,
+}: {
+  processing: boolean;
+  progress: number;
+  children: ReactNode;
+}) {
+  const pct = Math.min(1, progress) * 100;
+
+  return (
+    <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-full border border-black">
+      {children}
+      {processing && (
+        <div
+          className="pointer-events-none absolute inset-0 bg-black/50 backdrop-blur-[3px] transition-[clip-path] duration-300 ease-out"
+          style={{
+            clipPath: `inset(0 0 0 ${pct}%)`,
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 export default function ReadyLayout({
   title,
   description,
@@ -37,15 +72,31 @@ export default function ReadyLayout({
   backTo,
   actionLabel,
   onAction,
+  actionDisabled = false,
+  processing = false,
+  fileProgress,
   renderItemDropdown,
   renderGlobalDropdown,
 }: ReadyLayoutProps) {
   const { files, previews, removeFile } = useFiles();
   const [formats, setFormats] = useState<Record<number, string>>({});
-  const [globalValue, setGlobalValue] = useState("");
+  const [globalValue, setGlobalValue] = useState(DEFAULT_COMPRESSION_LEVEL);
+  const globalValueRef = useRef(globalValue);
+  globalValueRef.current = globalValue;
 
   useEffect(() => {
     if (files.length === 0) navigate(backTo);
+  }, [files.length]);
+
+  useEffect(() => {
+    setFormats((prev) => {
+      const next: Record<number, string> = {};
+      const fallback = globalValueRef.current || DEFAULT_COMPRESSION_LEVEL;
+      for (let i = 0; i < files.length; i++) {
+        next[i] = prev[i] ?? fallback;
+      }
+      return next;
+    });
   }, [files.length]);
 
   const setFormat = (index: number, fmt: string) => {
@@ -76,7 +127,15 @@ export default function ReadyLayout({
 
       <ViewTransitions.div
         name="dropzone"
-        className="flex-1 bg-offwhite border-8 border-black border-dashed rounded-[64px] p-6 flex flex-col min-h-0"
+        className="flex-1 bg-offwhite border-8 border-black border-dashed rounded-[64px] p-6 flex flex-col min-h-0 transition-[transform,box-shadow] duration-500 ease-out"
+        style={
+          processing
+            ? {
+                transform: "scale(0.9)",
+                boxShadow: "0px 0px 0px 40px rgba(0, 0, 0, 0.5)",
+              }
+            : undefined
+        }
       >
         <div className="flex-1 overflow-y-auto overflow-x-visible min-h-0">
           <div className="flex flex-col gap-3">
@@ -87,23 +146,28 @@ export default function ReadyLayout({
               >
                 {(() => {
                   const kind = getFileKind(file);
+                  const prog = processing ? (fileProgress?.[i] ?? 0) : 0;
                   if (kind === "image") {
                     return (
-                      <img
-                        src={previews[i]?.url}
-                        alt={file.name}
-                        className="w-24 h-14 rounded-full object-cover border border-black"
-                      />
+                      <ThumbnailShell processing={processing} progress={prog}>
+                        <img
+                          src={previews[i]?.url}
+                          alt={file.name}
+                          className="h-full w-full object-cover"
+                        />
+                      </ThumbnailShell>
                     );
                   }
                   if (kind === "video") {
                     return (
-                      <VideoThumbnail
-                        src={previews[i]?.url}
-                        alt={file.name}
-                        className="w-24 h-14 rounded-full overflow-hidden border border-black"
-                        iconSize={16}
-                      />
+                      <ThumbnailShell processing={processing} progress={prog}>
+                        <VideoThumbnail
+                          src={previews[i]?.url}
+                          alt={file.name}
+                          className="h-full w-full overflow-hidden"
+                          iconSize={16}
+                        />
+                      </ThumbnailShell>
                     );
                   }
                   const icon =
@@ -131,11 +195,13 @@ export default function ReadyLayout({
                       />
                     );
                   return (
-                    <div
-                      className={`w-24 h-14 rounded-full border ${getFileKindColor(kind)} border-black flex items-center justify-center`}
-                    >
-                      {icon}
-                    </div>
+                    <ThumbnailShell processing={processing} progress={prog}>
+                      <div
+                        className={`flex h-full w-full items-center justify-center ${getFileKindColor(kind, file.name)}`}
+                      >
+                        {icon}
+                      </div>
+                    </ThumbnailShell>
                   );
                 })()}
                 <div className="flex-1 min-w-0">
@@ -155,41 +221,100 @@ export default function ReadyLayout({
                         : `${(file.size / (1024 * 1024 * 1024)).toFixed(1)} GB`}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => removeFile(i)}
-                  className="p-2 rounded-full opacity-0 group-hover:opacity-100 hover:bg-red cursor-pointer transition-all duration-150"
-                  title="Remove"
-                >
-                  <IoTrash size={20} />
-                </button>
-                {renderItemDropdown({
-                  value: formats[i] || "",
-                  onChange: (fmt) => setFormat(i, fmt),
-                })}
+                {!processing && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => removeFile(i)}
+                      className="p-2 rounded-full opacity-0 group-hover:opacity-100 hover:bg-red cursor-pointer transition-all duration-150"
+                      title="Remove"
+                    >
+                      <IoTrash size={20} />
+                    </button>
+                    {renderItemDropdown({
+                      value: formats[i] || DEFAULT_COMPRESSION_LEVEL,
+                      onChange: (fmt) => setFormat(i, fmt),
+                    })}
+                  </>
+                )}
               </div>
             ))}
           </div>
         </div>
       </ViewTransitions.div>
 
-      <div className="flex items-center justify-between mt-6">
-        {renderGlobalDropdown({ value: globalValue, onChange: handleApplyAll })}
-        <div className="flex gap-3">
+      <div className="mt-6 flex min-h-[48px] items-center justify-center relative">
+        <div
+          className={`transition-all duration-500 ease-out ${processing ? "hidden opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"}`}
+        >
+          {renderGlobalDropdown({
+            value: globalValue,
+            onChange: handleApplyAll,
+          })}
+        </div>
+
+        <div className="flex-1" />
+
+        <div
+          className={`transition-all duration-500 ease-out ${processing ? "hidden opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"}`}
+        >
           <Link
             to={backTo}
-            className="px-10 py-4 bg-offwhite border-4 border-black text-black font-bold rounded-full transition-all duration-250 ease-out text-lg cursor-pointer"
+            className="cursor-pointer rounded-full border-4 border-black bg-offwhite px-10 py-4 text-lg font-bold text-black transition-all duration-150 ease-out hover:scale-[1.02] active:scale-[0.97]"
           >
             Back
           </Link>
+        </div>
+
+        <motion.div
+          initial={{ width: "fit-content" }}
+          animate={{ width: processing ? "100%" : "fit-content" }}
+          className={`transition-all duration-500  w-fit ml-3 inset-x-0`}
+        >
           <button
             type="button"
-            onClick={() => onAction(files, formats)}
-            className="px-10 py-4 bg-foreground border-4 border-black text-offwhite font-bold rounded-full transition-all duration-250 ease-out text-lg cursor-pointer"
+            disabled={actionDisabled}
+            onClick={() => !processing && onAction(files, formats)}
+            className={`w-full rounded-full border-4 border-black font-bold transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] overflow-hidden relative ${
+              processing
+                ? "h-8 border-3 bg-offwhite cursor-default"
+                : "bg-foreground px-10 py-4 text-lg text-offwhite cursor-pointer hover:scale-[1.02] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+            }`}
           >
-            {actionLabel}
+            <span
+              className={`transition-opacity duration-300 ${processing ? "opacity-0" : "opacity-100"}`}
+            >
+              {actionLabel}
+            </span>
+            {processing && (
+              <>
+                <div
+                  className="absolute inset-0 bg-foreground transition-[width] duration-300 ease-out"
+                  style={{
+                    width: `${(() => {
+                      if (!fileProgress || files.length === 0) return 0;
+                      const total = files.reduce(
+                        (sum, _, i) => sum + (fileProgress[i] ?? 0),
+                        0,
+                      );
+                      return (total / files.length) * 100;
+                    })()}%`,
+                  }}
+                />
+                <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-foreground mix-blend-difference">
+                  {(() => {
+                    if (!fileProgress || files.length === 0) return "0%";
+                    const total = files.reduce(
+                      (sum, _, i) => sum + (fileProgress[i] ?? 0),
+                      0,
+                    );
+                    return `${Math.round((total / files.length) * 100)}%`;
+                  })()}
+                </span>
+              </>
+            )}
           </button>
-        </div>
+        </motion.div>
       </div>
     </main>
   );

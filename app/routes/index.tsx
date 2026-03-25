@@ -46,13 +46,13 @@ export default function Home() {
           <div className="flex gap-3 justify-end pr-4">
             <Link
               to="/compress/ready"
-              className="px-12 py-5 cursor-pointer bg-orange border-4 border-black text-black font-bold rounded-full transition-all duration-250 ease-out text-xl"
+              className="px-12 py-5 cursor-pointer bg-orange border-4 border-black text-black font-bold rounded-full transition-all duration-150 ease-out text-xl hover:scale-[1.02] active:scale-[0.97]"
             >
               Compress
             </Link>
             <Link
               to="/convert/ready"
-              className="px-12 py-5 cursor-pointer bg-offwhite border-4 border-black text-black font-bold rounded-full transition-all duration-250 ease-out text-xl"
+              className="px-12 py-5 cursor-pointer bg-offwhite border-4 border-black text-black font-bold rounded-full transition-all duration-150 ease-out text-xl hover:scale-[1.02] active:scale-[0.97]"
             >
               Convert
             </Link>
