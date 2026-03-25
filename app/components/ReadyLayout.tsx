@@ -268,8 +268,9 @@ export default function ReadyLayout({
 
         <motion.div
           initial={{ width: "fit-content" }}
+          transition={{ type: "tween", ease: [0.4, 0, 0.2, 1], duration: 0.2 }}
           animate={{ width: processing ? "100%" : "fit-content" }}
-          className={`transition-all duration-500  w-fit ml-3 inset-x-0`}
+          className={`ml-3 inset-x-0`}
         >
           <button
             type="button"

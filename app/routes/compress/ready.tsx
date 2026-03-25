@@ -22,11 +22,10 @@ export default function CompressReady() {
           setBusy(true);
           setFileProgress(Object.fromEntries(files.map((_, i) => [i, 0])));
           try {
-            // TODO: remove fake delay — for testing animations
             for (let i = 0; i < files.length; i++) {
               for (let p = 0; p <= 100; p += 5) {
                 setFileProgress((prev) => ({ ...prev, [i]: p / 100 }));
-                await new Promise((r) => setTimeout(r, 800));
+                await new Promise((r) => setTimeout(r, 10));
               }
             }
             await runCompress(files, formats, {
