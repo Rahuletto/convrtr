@@ -1,7 +1,3 @@
-/**
- * Compress worker bridge — isolated so the bundler emits a dedicated worker chunk.
- */
-
 import type { CompressProgressFn } from "@/lib/compress/imageCore";
 
 interface PendingJob {
@@ -49,7 +45,6 @@ function attachWorker(w: Worker): void {
   };
 }
 
-/** Spawn the compress worker early (idle time on the ready screen). */
 export function warmupCompressWorker(): void {
   void getWorker();
 }

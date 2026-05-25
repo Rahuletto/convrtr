@@ -23,7 +23,7 @@ export function ConvertLanding() {
   return (
     <>
       <ConvertBodyTheme />
-    <main className="md:py-14 relative md:px-24 py-6 px-12 bg-green min-h-screen flex items-center justify-center text-foreground">
+      <main className="md:py-14 relative md:px-24 py-6 px-12 bg-green min-h-screen flex items-center justify-center text-foreground">
       <div className="flex flex-col gap-0 absolute bottom-20 left-20">
         <ViewTransitions.h1 name="logo" className="headfont text-9xl">
           convrtr
@@ -90,7 +90,7 @@ export function ConvertLanding() {
         />
       )}
 
-    </main>
+      </main>
     </>
   );
 }

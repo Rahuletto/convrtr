@@ -1,8 +1,3 @@
-/**
- * Static capability map: which target ids the engine can currently produce
- * for a given source kind. Keep this in sync with formats.ts and runConvert.ts.
- */
-
 import { FORMATS, type FormatSpec, type Matter } from "@/lib/convert/formats";
 
 // Image targets (raster + vector + raw)
@@ -47,7 +42,6 @@ const DATA_TARGETS: ReadonlySet<string> = new Set([
   "json", "csv", "html", "md", "txt", "xml", "yaml", "toml",
 ]);
 
-/** Return all FormatSpecs the engine can produce from a given source. */
 export function targetsFor(source: FormatSpec): FormatSpec[] {
   const allow = (id: string) => FORMATS.find((f) => f.id === id);
   
@@ -95,7 +89,6 @@ export function targetsFor(source: FormatSpec): FormatSpec[] {
   return [];
 }
 
-/** Return the unique matters available as targets across given sources. */
 export function targetMatters(sources: FormatSpec[]): Matter[] {
   const set = new Set<Matter>();
   for (const s of sources) {

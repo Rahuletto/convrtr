@@ -1,13 +1,6 @@
-/**
- * Raster ops: jSquash WASM resize + PNG/BMP encode.
- */
-
 import type { RasterIR } from "@/lib/convert/ir";
 import { rasterToImageData } from "@/lib/convert/ir";
-import {
-  isAggressiveLossyScale,
-  isExhaustiveEffort,
-} from "@/lib/compress/effort";
+import { isAggressiveLossyScale } from "@/lib/compress/effort";
 import {
   ensureMagicKernel,
   ensureOxipng,
@@ -26,8 +19,7 @@ export async function resizeImageData(
   if (source.width === w && source.height === h) return source;
 
   await ensureResize();
-  const useMagic =
-    isExhaustiveEffort() && !fastResize;
+  const useMagic = !fastResize;
   if (useMagic) {
     await ensureMagicKernel();
   }

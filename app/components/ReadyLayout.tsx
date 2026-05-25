@@ -49,6 +49,7 @@ interface ReadyLayoutProps {
     value: string;
     onChange: (v: string) => void;
   }) => ReactNode;
+  defaultSelection?: string;
 }
 
 const THUMB_BLUR_PHASE = 0.22;
@@ -101,6 +102,7 @@ export default function ReadyLayout({
   fileProgress,
   renderItemDropdown,
   renderGlobalDropdown,
+  defaultSelection = DEFAULT_COMPRESSION_LEVEL,
 }: ReadyLayoutProps) {
   const { files, previews, removeFile } = useFiles();
   const hasAnyCompressDone =
@@ -121,7 +123,7 @@ export default function ReadyLayout({
   })();
 
   const [formats, setFormats] = useState<Record<number, string>>({});
-  const [globalValue, setGlobalValue] = useState(DEFAULT_COMPRESSION_LEVEL);
+  const [globalValue, setGlobalValue] = useState(defaultSelection);
   const globalValueRef = useRef(globalValue);
   globalValueRef.current = globalValue;
 
@@ -164,7 +166,7 @@ export default function ReadyLayout({
   useEffect(() => {
     setFormats((prev) => {
       const next: Record<number, string> = {};
-      const fallback = globalValueRef.current || DEFAULT_COMPRESSION_LEVEL;
+      const fallback = globalValueRef.current || defaultSelection;
       for (let i = 0; i < files.length; i++) {
         next[i] = prev[i] ?? fallback;
       }
@@ -320,7 +322,7 @@ export default function ReadyLayout({
                         <IoTrash size={20} />
                       </button>
                       {renderItemDropdown({
-                        value: formats[i] || DEFAULT_COMPRESSION_LEVEL,
+                        value: formats[i] || defaultSelection,
                         onChange: (fmt) => setFormat(i, fmt),
                       })}
                     </>

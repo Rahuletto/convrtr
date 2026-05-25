@@ -1,7 +1,3 @@
-/**
- * Off-main-thread lossy encode (MozJPEG / WebP / AVIF WASM).
- */
-
 import {
   avifOptions,
   mozjpegOptions,

@@ -1,7 +1,3 @@
-/**
- * Worker pool for parallel WASM encodes (non-blocking init).
- */
-
 import {
   avifOptions,
   mozjpegOptions,

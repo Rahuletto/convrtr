@@ -1,4 +1,3 @@
-/** Target output size from original bytes and compression strength (0.1–1). */
 export function targetByteBudget(originalSize: number, scale: number): number {
   const s = Math.min(1, Math.max(0.1, scale));
   const ratio = 0.06 + s * 0.86;
@@ -13,7 +12,6 @@ export function pickSmallestBlob(candidates: Blob[]): Blob {
   return best;
 }
 
-/** Lossless paths must never return a larger file than the input. */
 export function pickSmallestOrOriginal(
   candidates: Blob[],
   original: Blob,

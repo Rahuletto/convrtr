@@ -1,10 +1,4 @@
-/**
- * Client-side conversion runner.
- * Handles all conversions locally without any API calls.
- */
-
 import type { FormatSpec } from "./formats";
-import type { ConvertResult } from "./runConvert";
 
 export interface ConvertResult {
   blob: Blob;

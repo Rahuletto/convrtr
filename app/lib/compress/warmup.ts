@@ -1,8 +1,3 @@
-/**
- * Preload WASM + worker while the user is on the compress ready screen
- * so clicking Compress does not hitch the main thread.
- */
-
 import { warmupEncodePool } from "@/lib/compress/encodePool";
 import { warmupCompressWorker } from "@/lib/compress/compressWorkerClient";
 import {
@@ -24,9 +19,7 @@ export function warmupCompressPipeline(): void {
     ensurePngDec(),
     ensureWebpEnc(),
     ensureResize(),
-  ]).catch(() => {
-    /* dev without postinstall — compress will retry on demand */
-  });
+  ]).catch(() => {});
 
   void import("@/lib/compress/imageCore");
 }

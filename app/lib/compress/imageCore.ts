@@ -1,7 +1,3 @@
-/**
- * Image compression core (runs on main thread or inside compress worker).
- */
-
 import {
   pickSmallestOrOriginal,
   targetByteBudget,
@@ -34,7 +30,6 @@ import {
   encodePngLossless,
   resizeRaster,
 } from "@/lib/wasm/raster";
-import { isExhaustiveEffort } from "@/lib/compress/effort";
 
 export type CompressProgressFn = (ratio: number) => void;
 
@@ -177,9 +172,11 @@ export async function encodeRasterIrToJpeg(
   const { default: encode } = await import("@jsquash/jpeg/encode");
   const imgData = rasterToImageData(page);
   const baseQ = Math.round(Math.min(86, Math.max(18, (0.3 + scale * 0.52) * 100)));
-  const qualities = isExhaustiveEffort()
-    ? [baseQ, Math.round(baseQ * 0.72), Math.round(baseQ * 0.5)]
-    : [baseQ];
+  const qualities = [
+    baseQ,
+    Math.round(baseQ * 0.72),
+    Math.round(baseQ * 0.5),
+  ];
 
   let smallest: Uint8Array | null = null;
   for (const q of qualities) {

@@ -1,5 +1,3 @@
-/** Keep the main thread responsive during heavy WASM / GPU work. */
-
 export function yieldToMain(): Promise<void> {
   return new Promise((resolve) => {
     const sched = globalThis as typeof globalThis & {

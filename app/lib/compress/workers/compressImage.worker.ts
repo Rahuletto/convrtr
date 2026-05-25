@@ -1,7 +1,3 @@
-/**
- * Full image compress job — keeps UI thread free.
- */
-
 import {
   compressRasterImageCore,
   compressRasterImageLosslessCore,

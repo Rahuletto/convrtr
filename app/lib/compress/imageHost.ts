@@ -1,7 +1,3 @@
-/**
- * Runs image compression off the main thread when the compress worker loads.
- */
-
 import type { CompressProgressFn } from "@/lib/compress/imageCore";
 import { deferToUiPaint } from "@/lib/compress/deferUi";
 

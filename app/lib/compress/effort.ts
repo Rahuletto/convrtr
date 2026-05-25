@@ -1,16 +1,9 @@
-/** Maximum compression effort without melting the browser main thread. */
-
 import type { LossyFormat } from "@/lib/compress/encodeOptions";
-
-export function isExhaustiveEffort(): boolean {
-  return true;
-}
 
 export function isAggressiveLossyScale(scale: number): boolean {
   return scale <= 0.55;
 }
 
-/** Quality steps for lossy image encodes (percent), high → low. */
 export function lossyQualityLadder(scale: number, fileSize = 0): number[] {
   if (isAggressiveLossyScale(scale)) {
     const top = Math.round(Math.min(68, Math.max(18, (0.28 + scale * 0.42) * 100)));
@@ -39,7 +32,6 @@ export function lossyQualityLadder(scale: number, fileSize = 0): number[] {
   );
 }
 
-/** Coarse qualities tried first per format. */
 export function coarseQualitySamples(ladder: number[]): number[] {
   if (ladder.length <= 4) return ladder;
   const mid = ladder[Math.floor(ladder.length / 2)];
@@ -47,7 +39,6 @@ export function coarseQualitySamples(ladder: number[]): number[] {
   return [...new Set([ladder[0], mid, low])];
 }
 
-/** AVIF only when encode workers are ready (slow on main thread). */
 export function lossyFormatsForPixels(
   pixels: number,
   poolReady = false,
@@ -59,7 +50,6 @@ export function lossyFormatsForPixels(
   return ["webp", "avif", "jpg"];
 }
 
-/** Extra resize factors (fewer steps for small files). */
 export function extraResizeScales(scale: number, fileSize = 0): number[] {
   if (scale >= 0.98) return [scale];
   if (fileSize > 0 && fileSize < 1_000_000) {
@@ -72,7 +62,6 @@ export function extraResizeScales(scale: number, fileSize = 0): number[] {
   );
 }
 
-/** PDF raster passes at decreasing render scales. */
 export function pdfRasterScales(scale: number): number[] {
   if (scale >= 0.98) return [];
   const steps = [scale, scale * 0.72, scale * 0.5];
