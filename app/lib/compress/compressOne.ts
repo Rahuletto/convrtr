@@ -14,6 +14,7 @@ import {
   compressedOfficeFilename,
 } from "@/lib/compress/officeCompress";
 import { parseCompressionScale } from "@/lib/compress/level";
+import { targetByteBudget } from "@/lib/compress/budget";
 
 export interface CompressOneResult {
   blob: Blob;
@@ -43,7 +44,8 @@ export async function compressOne(
       const { blob: out, ext } = await compressRasterImage(
         jpegFile,
         scale,
-        file.size,
+        targetByteBudget(file.size, scale),
+        onProgress,
       );
       return {
         blob: out,
@@ -55,7 +57,12 @@ export async function compressOne(
   }
 
   if (kind === "image") {
-    const { blob, ext } = await compressRasterImage(file, scale);
+    const { blob, ext } = await compressRasterImage(
+      file,
+      scale,
+      targetByteBudget(file.size, scale),
+      onProgress,
+    );
     return {
       blob,
       filename: compressedImageFilename(file.name, ext),

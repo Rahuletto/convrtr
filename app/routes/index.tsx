@@ -1,87 +1,12 @@
-import React, { useRef } from "react";
-import { Link, ViewTransitions } from "manicjs";
-import { useFiles } from "@/FileContext";
-import DropZone from "@/components/DropZone";
-import FilePreviewPanel from "@/components/FilePreviewPanel";
-
-type PanelMode = "preview" | "catalog" | null;
+import { useLayoutEffect } from "react";
+import { navigate } from "manicjs";
+import { ConvertBodyTheme } from "@/components/ConvertBodyTheme";
 
 export default function Home() {
-  const { files, addFiles, removeFile, previews } = useFiles();
-  const [panelMode, setPanelMode] = React.useState<PanelMode>(null);
-  const [activeIndex, setActiveIndex] = React.useState(0);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  useLayoutEffect(() => {
+    document.body.style.backgroundColor = "var(--theme-green)";
+    navigate("/convert", { replace: true });
+  }, []);
 
-  const handleRemoveFile = (index: number) => {
-    removeFile(index);
-    if (files.length - 1 === 0) setPanelMode(null);
-    else if (activeIndex >= files.length - 1) setActiveIndex(files.length - 2);
-  };
-
-  return (
-    <main className="md:py-14 relative md:px-24 py-6 px-12 bg-background min-h-screen flex items-center justify-center text-foreground">
-      <div className="flex flex-col gap-0 absolute bottom-20 left-20">
-        <ViewTransitions.h1 name="logo" className="headfont text-9xl">
-          convrtr
-        </ViewTransitions.h1>
-        <ViewTransitions.p name="description" className="text-3xl max-w-150">
-          convert your files from anything to everything but all done locally
-        </ViewTransitions.p>
-      </div>
-
-      <div className="absolute top-20 right-20 flex flex-col gap-4">
-        <DropZone
-          files={files}
-          previews={previews}
-          onFiles={(fileList) => addFiles(Array.from(fileList))}
-          onRemoveFile={handleRemoveFile}
-          onPreview={(i) => {
-            setActiveIndex(i);
-            setPanelMode("preview");
-          }}
-          onCatalog={() => setPanelMode("catalog")}
-        />
-
-        {files.length > 0 && (
-          <div className="flex gap-3 justify-end pr-4">
-            <Link
-              to="/compress/ready"
-              className="px-12 py-5 cursor-pointer bg-orange border-4 border-black text-black font-bold rounded-full transition-all duration-150 ease-out text-xl hover:scale-[1.02] active:scale-[0.97]"
-            >
-              Compress
-            </Link>
-            <Link
-              to="/convert/ready"
-              className="px-12 py-5 cursor-pointer bg-offwhite border-4 border-black text-black font-bold rounded-full transition-all duration-150 ease-out text-xl hover:scale-[1.02] active:scale-[0.97]"
-            >
-              Convert
-            </Link>
-          </div>
-        )}
-      </div>
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        multiple
-        className="hidden"
-        onChange={(e) => {
-          if (e.target.files) addFiles(Array.from(e.target.files));
-        }}
-      />
-
-      {panelMode && (
-        <FilePreviewPanel
-          mode={panelMode as "preview" | "catalog"}
-          previews={previews}
-          activeIndex={activeIndex}
-          onChangeIndex={setActiveIndex}
-          onChangeMode={setPanelMode}
-          onRemoveFile={handleRemoveFile}
-          onClose={() => setPanelMode(null)}
-          onAddFiles={() => fileInputRef.current?.click()}
-        />
-      )}
-    </main>
-  );
+  return <ConvertBodyTheme />;
 }

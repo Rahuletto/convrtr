@@ -2,8 +2,6 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import { ViewTransitions, navigate } from "manicjs";
 import { Link } from "manicjs";
 import { useFiles } from "@/FileContext";
-import { motion } from "framer-motion";
-
 import {
   IoTrash,
   IoMusicalNotes,
@@ -65,25 +63,20 @@ function ThumbnailShell({
   children: ReactNode;
 }) {
   const p = Math.min(1, Math.max(0, progress));
-  const inBlurPhase = p < THUMB_BLUR_PHASE;
-  const revealT = inBlurPhase
-    ? 0
-    : (p - THUMB_BLUR_PHASE) / (1 - THUMB_BLUR_PHASE);
+  const revealT =
+    p < THUMB_BLUR_PHASE
+      ? 0
+      : (p - THUMB_BLUR_PHASE) / (1 - THUMB_BLUR_PHASE);
   const clipLeftPct = revealT * 100;
-  const blurPx = inBlurPhase
-    ? 12
-    : Math.max(0, 10 * (1 - revealT));
 
   return (
     <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-full border border-black">
       {children}
       {processing && (
         <div
-          className="pointer-events-none absolute inset-0 bg-black/45 transition-[clip-path] duration-300 ease-out"
+          className="pointer-events-none absolute inset-0 bg-black/40 transition-[clip-path] duration-300 ease-out"
           style={{
             clipPath: `inset(0 0 0 ${clipLeftPct}%)`,
-            backdropFilter: `blur(${blurPx}px)`,
-            WebkitBackdropFilter: `blur(${blurPx}px)`,
           }}
         />
       )}
@@ -211,8 +204,8 @@ export default function ReadyLayout({
         style={
           processing
             ? {
-                transform: "scale(0.9)",
-                boxShadow: "0px 0px 0px 40px rgba(0, 0, 0, 0.5)",
+                transform: "scale(0.98)",
+                boxShadow: "0 8px 24px rgba(0, 0, 0, 0.12)",
               }
             : undefined
         }
@@ -380,17 +373,19 @@ export default function ReadyLayout({
         </div>
 
         {!allCompressDone && (
-          <motion.div
-            initial={{ width: "fit-content" }}
-            transition={{ type: "tween", ease: [0.4, 0, 0.2, 1], duration: 0.2 }}
-            animate={{ width: processing ? "100%" : "fit-content" }}
-            className={`ml-3 inset-x-0`}
+          <div
+            className={`ml-3 min-w-0 transition-[flex] duration-300 ease-out ${
+              processing ? "flex-1" : "flex-none"
+            }`}
           >
             <button
               type="button"
               disabled={actionDisabled}
-              onClick={() => !processing && onAction(files, formats)}
-              className={`w-full rounded-full border-4 border-black font-bold transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] overflow-hidden relative ${
+              onClick={() => {
+                if (processing) return;
+                void onAction(files, formats);
+              }}
+              className={`w-full rounded-full border-4 border-black font-bold transition-[height,background-color] duration-300 ease-out overflow-hidden relative ${
                 processing
                   ? "h-8 border-3 bg-offwhite cursor-default"
                   : "bg-foreground px-10 py-4 text-lg text-offwhite cursor-pointer hover:scale-[1.02] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
@@ -415,7 +410,7 @@ export default function ReadyLayout({
                 </>
               )}
             </button>
-          </motion.div>
+          </div>
         )}
       </div>
     </main>

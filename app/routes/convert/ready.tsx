@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useFiles } from "@/FileContext";
 import ReadyLayout from "@/components/ReadyLayout";
 import FormatDropdown, { getFileCategory } from "@/components/FormatDropdown";
+import { ConvertBodyTheme } from "@/components/ConvertBodyTheme";
 
 export default function ConvertReady() {
   const { files } = useFiles();
@@ -16,11 +17,13 @@ export default function ConvertReady() {
   }, [files]);
 
   return (
+    <>
+      <ConvertBodyTheme />
     <ReadyLayout
       title="convrtr"
-      description="convert your files from anything to everything but all done locally"
-      bgColor="bg-background"
-      backTo="/"
+      description="convert your files to any format locally in your device"
+      bgColor="bg-green"
+      backTo="/convert"
       actionLabel="Convert"
       onAction={(files, formats) =>
         console.log("Converting...", files, formats)
@@ -42,5 +45,6 @@ export default function ConvertReady() {
         />
       )}
     />
+    </>
   );
 }

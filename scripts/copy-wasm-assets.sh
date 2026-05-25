@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+# Recover if a previous bad install left assets/wasm as a file
+if [[ -f assets/wasm ]]; then
+  rm -f assets/wasm
+fi
+
+mkdir -p assets/ffmpeg assets/qpdf assets/pdfjs assets/wasm
+
+cp node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js \
+  node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm \
+  assets/ffmpeg/
+
+cp node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.wasm assets/qpdf/
+
+cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs assets/pdfjs/
+
+cp \
+  node_modules/@jsquash/png/codec/pkg/squoosh_png_bg.wasm \
+  node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm \
+  node_modules/@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm \
+  node_modules/@jsquash/webp/codec/dec/webp_dec.wasm \
+  node_modules/@jsquash/webp/codec/enc/webp_enc.wasm \
+  node_modules/@jsquash/webp/codec/enc/webp_enc_simd.wasm \
+  node_modules/@jsquash/avif/codec/dec/avif_dec.wasm \
+  node_modules/@jsquash/avif/codec/enc/avif_enc.wasm \
+  node_modules/@jsquash/avif/codec/enc/avif_enc_mt.wasm \
+  node_modules/@jsquash/jxl/codec/dec/jxl_dec.wasm \
+  node_modules/@jsquash/jxl/codec/enc/jxl_enc.wasm \
+  node_modules/@jsquash/jxl/codec/enc/jxl_enc_mt.wasm \
+  node_modules/@jsquash/jxl/codec/enc/jxl_enc_mt_simd.wasm \
+  node_modules/@jsquash/oxipng/codec/pkg/squoosh_oxipng_bg.wasm \
+  node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm \
+  node_modules/@jsquash/resize/lib/magic-kernel/pkg/jsquash_magic_kernel_bg.wasm \
+  assets/wasm/
+
+cp node_modules/@resvg/resvg-wasm/index_bg.wasm assets/wasm/resvg_bg.wasm
+
+echo "WASM assets copied to assets/"

@@ -4,7 +4,6 @@ import { ThemeProvider } from "manicjs/theme";
 import { routes } from "./~routes.generated";
 import "./global.css";
 import { FileProvider } from "./FileContext";
-
 window.__MANIC_ROUTES__ = routes;
 
 const root = createRoot(document.getElementById("root")!);

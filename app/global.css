@@ -26,7 +26,7 @@
 
 :root {
     --theme-orange: #ff9e48;
-    --theme-background: #def471;
+    --theme-background: #4fbf6b;
     --theme-accent: #def471;
     --theme-pink: #ffb3ef;
     --theme-green: #4fbf6b;
@@ -55,9 +55,7 @@
 body {
     background-color: var(--theme-background);
     color: var(--theme-foreground);
-    transition:
-        background-color 0.3s,
-        color 0.3s;
+    transition: color 0.3s;
 }
 
 .headfont {
