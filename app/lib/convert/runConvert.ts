@@ -1,4 +1,7 @@
 import type { FormatSpec } from "./formats";
+import { yieldToMain } from "@/lib/compress/scheduler";
+
+export type ConvertProgressFn = (ratio: number) => void;
 
 export interface ConvertResult {
   blob: Blob;
@@ -16,8 +19,11 @@ export async function convertOne(
   source: FormatSpec,
   target: FormatSpec,
   options?: ConvertOptions,
+  onProgress?: ConvertProgressFn,
 ): Promise<ConvertResult> {
-  // Pass-through
+  onProgress?.(0.05);
+  await yieldToMain();
+
   if (source.id === target.id) {
     const buf = await file.arrayBuffer();
     return {
@@ -28,7 +34,7 @@ export async function convertOne(
 
   // Image conversions
   if (source.kind === "image") {
-    return await convertImage(file, source, target, options);
+    return await convertImage(file, source, target, options, onProgress);
   }
 
   // PDF conversions
@@ -109,7 +115,11 @@ async function convertImage(
   source: FormatSpec,
   target: FormatSpec,
   options?: ConvertOptions,
+  onProgress?: ConvertProgressFn,
 ): Promise<ConvertResult> {
+  onProgress?.(0.1);
+  await yieldToMain();
+
   const { decodeImage, rasterizeVector } = await import("./decoders/image");
   const { encodeImage } = await import("./encoders/image");
   const {
@@ -121,8 +131,17 @@ async function convertImage(
   } = await import("./bridges/imageBridges");
   const { encodeCsv, encodeText, encodeJson } = await import("./encoders/serializers");
 
+  onProgress?.(0.15);
+  await yieldToMain();
+
   const decoded = await decodeImage(file, source);
-  const raster = decoded.kind === "raster" ? decoded : await rasterizeVector(decoded);
+  onProgress?.(0.45);
+  await yieldToMain();
+
+  const raster =
+    decoded.kind === "raster" ? decoded : await rasterizeVector(decoded);
+  onProgress?.(0.55);
+  await yieldToMain();
 
   if (target.kind === "image") {
     if (target.id === "svg") {
@@ -134,6 +153,7 @@ async function convertImage(
       };
     }
     const { bytes, mime } = await encodeImage(raster, target, options);
+    onProgress?.(0.95);
     return {
       blob: new Blob([bytes as unknown as ArrayBuffer], { type: mime }),
       filename: `${file.name.replace(/\.[^/.]+$/, "")}.${target.id}`,

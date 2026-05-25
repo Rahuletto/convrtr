@@ -14,6 +14,18 @@ import { getFileKind } from "@/utils/fileKind";
 import { getFileKindColor } from "@/utils/fileKindColor";
 import { DEFAULT_COMPRESSION_LEVEL } from "@/components/CompressDropdown";
 import type { CompressResultItem } from "@/lib/compress/runCompress";
+import type { ConvertResultItem } from "@/lib/convert/runConvertBatch";
+
+type ReadyResultItem = CompressResultItem | ConvertResultItem;
+
+function isConvertResult(item: ReadyResultItem): item is ConvertResultItem {
+  return "targetFormat" in item;
+}
+
+function extLabel(name: string): string {
+  const ext = name.split(".").pop();
+  return ext ? ext.toUpperCase() : "FILE";
+}
 
 function formatBytes(n: number): string {
   if (n < 1000) return `${n} B`;
@@ -30,7 +42,7 @@ interface ReadyLayoutProps {
   backTo: string;
   backLabel?: string;
   backButtonVariant?: "outline" | "primary";
-  compressDone?: Record<number, CompressResultItem>;
+  compressDone?: Record<number, ReadyResultItem>;
   onCompressDownloadItem?: (index: number) => void;
   onCompressDownloadAll?: () => void;
   actionLabel: string;
@@ -50,6 +62,10 @@ interface ReadyLayoutProps {
     onChange: (v: string) => void;
   }) => ReactNode;
   defaultSelection?: string;
+  /** Compress shows size delta; convert shows format badges (PNG → JPEG). */
+  resultMode?: "compress" | "convert";
+  /** Skip dropzone scale animation during processing (less layout thrash). */
+  minimalProcessingChrome?: boolean;
 }
 
 const THUMB_BLUR_PHASE = 0.22;
@@ -103,6 +119,8 @@ export default function ReadyLayout({
   renderItemDropdown,
   renderGlobalDropdown,
   defaultSelection = DEFAULT_COMPRESSION_LEVEL,
+  resultMode = "compress",
+  minimalProcessingChrome = false,
 }: ReadyLayoutProps) {
   const { files, previews, removeFile } = useFiles();
   const hasAnyCompressDone =
@@ -202,9 +220,13 @@ export default function ReadyLayout({
 
       <ViewTransitions.div
         name="dropzone"
-        className="flex-1 bg-offwhite border-8 border-black border-dashed rounded-[64px] p-6 flex flex-col min-h-0 transition-[transform,box-shadow] duration-500 ease-out"
+        className={`flex-1 bg-offwhite border-8 border-black border-dashed rounded-[64px] p-6 flex flex-col min-h-0 ${
+          minimalProcessingChrome
+            ? ""
+            : "transition-[transform,box-shadow] duration-500 ease-out"
+        }`}
         style={
-          processing
+          processing && !minimalProcessingChrome
             ? {
                 transform: "scale(0.98)",
                 boxShadow: "0 8px 24px rgba(0, 0, 0, 0.12)",
@@ -289,13 +311,29 @@ export default function ReadyLayout({
                     <p className="font-bold text-base truncate max-w-80">
                       {file.name.split(".").slice(0, -1).join(".")}
                     </p>
-                    <span className="px-2 py-1 bg-pink text-foreground text-xs font-semibold rounded-lg whitespace-nowrap">
-                      {file.name.split(".").pop()}
-                    </span>{" "}
+                    {rowDone &&
+                    resultMode === "convert" &&
+                    isConvertResult(rowDone) ? (
+                      <span className="flex items-center gap-1.5 shrink-0">
+                        <span className="px-2 py-1 bg-foreground/10 text-foreground text-xs font-semibold rounded-lg whitespace-nowrap">
+                          {rowDone.sourceFormat}
+                        </span>
+                        <span className="text-xs text-foreground/40">→</span>
+                        <span className="px-2 py-1 bg-pink text-foreground text-xs font-semibold rounded-lg whitespace-nowrap">
+                          {rowDone.targetFormat}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="px-2 py-1 bg-pink text-foreground text-xs font-semibold rounded-lg whitespace-nowrap">
+                        {extLabel(file.name)}
+                      </span>
+                    )}
                   </div>
                   <p className="text-sm text-foreground/50">
                     {rowDone
-                      ? `${formatBytes(rowDone.originalSize)} → ${formatBytes(rowDone.compressedSize)}`
+                      ? resultMode === "convert"
+                        ? formatBytes(rowDone.outputSize)
+                        : `${formatBytes(rowDone.originalSize)} → ${formatBytes(rowDone.outputSize)}`
                       : formatBytes(file.size)}
                   </p>
                 </div>
@@ -376,8 +414,12 @@ export default function ReadyLayout({
 
         {!allCompressDone && (
           <div
-            className={`ml-3 min-w-0 transition-[flex] duration-300 ease-out ${
-              processing ? "flex-1" : "flex-none"
+            className={`ml-3 min-w-0 ${
+              minimalProcessingChrome
+                ? processing
+                  ? "flex-1"
+                  : "flex-none"
+                : `transition-[flex] duration-300 ease-out ${processing ? "flex-1" : "flex-none"}`
             }`}
           >
             <button
@@ -387,7 +429,11 @@ export default function ReadyLayout({
                 if (processing) return;
                 void onAction(files, formats);
               }}
-              className={`w-full rounded-full border-4 border-black font-bold transition-[height,background-color] duration-300 ease-out overflow-hidden relative ${
+              className={`w-full rounded-full border-4 border-black font-bold overflow-hidden relative ${
+                minimalProcessingChrome
+                  ? ""
+                  : "transition-[height,background-color] duration-300 ease-out"
+              } ${
                 processing
                   ? "h-8 border-3 bg-offwhite cursor-default"
                   : "bg-foreground px-10 py-4 text-lg text-offwhite cursor-pointer hover:scale-[1.02] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"

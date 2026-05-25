@@ -7,7 +7,9 @@ export interface ConvertResultItem {
   blob: Blob;
   filename: string;
   originalSize: number;
-  compressedSize: number;
+  outputSize: number;
+  sourceFormat: string;
+  targetFormat: string;
 }
 
 export interface RunConvertFilesOptions {
@@ -40,12 +42,22 @@ export async function runConvertFiles(
       const targetId = formats[i] ?? fallbackTarget;
       const target = lookupFormat(targetId);
       if (!target) throw new Error(`Unknown target format: ${targetId}`);
-      const { blob, filename } = await convertOne(files[i], source, target);
+      const { blob, filename } = await convertOne(
+        files[i],
+        source,
+        target,
+        undefined,
+        (ratio) => {
+          options?.onFileProgress?.({ fileIndex: i, fileProgress: ratio });
+        },
+      );
       const item: ConvertResultItem = {
         blob,
         filename,
         originalSize: files[i].size,
-        compressedSize: blob.size,
+        outputSize: blob.size,
+        sourceFormat: source.label,
+        targetFormat: target.label,
       };
       results[i] = item;
       options?.onFileProgress?.({ fileIndex: i, fileProgress: 1 });

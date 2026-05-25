@@ -7,7 +7,7 @@ export interface CompressResultItem {
   blob: Blob;
   filename: string;
   originalSize: number;
-  compressedSize: number;
+  outputSize: number;
 }
 
 export interface RunCompressOptions {
@@ -48,7 +48,7 @@ export async function runCompress(
         blob,
         filename,
         originalSize: files[i].size,
-        compressedSize: blob.size,
+        outputSize: blob.size,
       };
       results[i] = item;
       options?.onFileProgress?.({ fileIndex: i, fileProgress: 1 });

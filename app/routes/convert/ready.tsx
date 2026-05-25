@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, startTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, startTransition } from "react";
 import { useFiles } from "@/FileContext";
 import ReadyLayout from "@/components/ReadyLayout";
 import FormatDropdown, { getFileCategory } from "@/components/FormatDropdown";
@@ -12,6 +12,7 @@ import {
   createBatchedProgressReporter,
   deferToUiPaint,
 } from "@/lib/compress/deferUi";
+import { warmupConvertPipeline } from "@/lib/convert/warmup";
 
 const DEFAULT_TARGET = "PNG";
 
@@ -22,6 +23,10 @@ export default function ConvertReady() {
   const [convertDone, setConvertDone] = useState<
     Record<number, ConvertResultItem>
   >({});
+
+  useEffect(() => {
+    warmupConvertPipeline();
+  }, []);
 
   const availableCategories = useMemo(() => {
     const cats = new Set<string>();
@@ -70,11 +75,13 @@ export default function ConvertReady() {
       actionFiles: File[],
       formats: Record<number, string>,
     ) => {
-      setBusy(true);
-      setConvertDone({});
-      setFileProgress(
-        Object.fromEntries(actionFiles.map((_, i) => [i, 0])),
-      );
+      startTransition(() => {
+        setBusy(true);
+        setConvertDone({});
+        setFileProgress(
+          Object.fromEntries(actionFiles.map((_, i) => [i, 0])),
+        );
+      });
 
       await deferToUiPaint();
 
@@ -116,6 +123,7 @@ export default function ConvertReady() {
         backLabel={backLabel}
         backButtonVariant={backButtonVariant}
         defaultSelection={DEFAULT_TARGET}
+        resultMode="convert"
         compressDone={convertDone}
         onCompressDownloadItem={handleDownloadItem}
         onCompressDownloadAll={handleDownloadAll}
@@ -123,6 +131,7 @@ export default function ConvertReady() {
         actionDisabled={busy}
         processing={busy}
         fileProgress={fileProgress}
+        minimalProcessingChrome
         onAction={handleConvert}
         renderItemDropdown={({ value, onChange }) => (
           <FormatDropdown
