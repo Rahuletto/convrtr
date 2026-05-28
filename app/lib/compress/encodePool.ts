@@ -5,11 +5,7 @@ import {
   mimeForLossyFormat,
   webpOptions,
 } from "@/lib/compress/encodeOptions";
-import {
-  ensureAvifEnc,
-  ensureJpegEnc,
-  ensureWebpEnc,
-} from "@/lib/wasm/jsquash";
+import { ensureAvifEnc, ensureJpegEnc, ensureWebpEnc } from "@/lib/wasm/jsquash";
 import { yieldToMain } from "@/lib/compress/scheduler";
 import { inDedicatedWorker } from "@/lib/compress/workerEnv";
 
@@ -77,10 +73,10 @@ class EncodeWorkerPool {
     const pool = new EncodeWorkerPool();
     try {
       for (let i = 0; i < count; i++) {
-        const worker = new Worker(
-          new URL("./workers/encode.worker.ts", import.meta.url),
-          { type: "module", name: `convrtr-encode-${i}` },
-        );
+        const worker = new Worker(new URL("./workers/encode.worker.ts", import.meta.url), {
+          type: "module",
+          name: `convrtr-encode-${i}`,
+        });
         worker.onmessage = (ev) => pool.onMessage(worker, ev.data);
         worker.onerror = () => pool.onWorkerError(worker);
         pool.workers.push(worker);
@@ -165,9 +161,7 @@ class EncodeWorkerPool {
       this.pending.delete(id);
       encodeOnMainThread(job.req)
         .then(job.resolve)
-        .catch((err) =>
-          job.reject(err instanceof Error ? err : new Error(String(err))),
-        );
+        .catch((err) => job.reject(err instanceof Error ? err : new Error(String(err))));
       return;
     }
 
@@ -208,9 +202,7 @@ export function warmupEncodePool(): void {
   startPoolInit();
 }
 
-export async function encodeLossyPixels(
-  req: EncodeRequest,
-): Promise<Blob | null> {
+export async function encodeLossyPixels(req: EncodeRequest): Promise<Blob | null> {
   try {
     if (inDedicatedWorker()) {
       const bytes = await encodeOnMainThread(req);

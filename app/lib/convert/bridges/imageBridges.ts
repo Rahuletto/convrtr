@@ -29,8 +29,9 @@ export function rasterToCsvHexRows(raster: RasterIR): TabularIR {
 
 export function rasterToJson(raster: RasterIR): DataIR {
   const { width, height, data } = raster;
-  const pixels: Array<Array<{ r: number; g: number; b: number; a: number }>> =
-    Array.from({ length: height }, (_, y) =>
+  const pixels: Array<Array<{ r: number; g: number; b: number; a: number }>> = Array.from(
+    { length: height },
+    (_, y) =>
       Array.from({ length: width }, (_, x) => {
         const i = y * width * 4 + x * 4;
         return {
@@ -40,7 +41,7 @@ export function rasterToJson(raster: RasterIR): DataIR {
           a: data[i + 3],
         };
       }),
-    );
+  );
   return {
     kind: "data",
     value: { width, height, channels: 4, colorSpace: "srgb", pixels },
@@ -54,13 +55,16 @@ export function rasterToAsciiText(raster: RasterIR, width = 120): TextIR {
   const cols = Math.floor(raster.width / stepX);
   const rows = Math.floor(raster.height / stepY);
   const out: string[] = Array.from({ length: rows }, () => "");
-  
+
   for (let ry = 0; ry < rows; ry++) {
     const line: string[] = Array.from({ length: cols }, () => "");
     for (let rx = 0; rx < cols; rx++) {
       const sx = rx * stepX;
       const sy = ry * stepY;
-      let r = 0, g = 0, b = 0, count = 0;
+      let r = 0,
+        g = 0,
+        b = 0,
+        count = 0;
       for (let dy = 0; dy < stepY && sy + dy < raster.height; dy++) {
         const off = (sy + dy) * raster.width * 4;
         for (let dx = 0; dx < stepX && sx + dx < raster.width; dx++) {

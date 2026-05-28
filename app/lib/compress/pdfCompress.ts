@@ -13,8 +13,7 @@ function loadQpdf(): Promise<QpdfInstance> {
   qpdfInstance ??= (async () => {
     const createModule = (await import("@neslinesli93/qpdf-wasm")).default;
     return createModule({
-      locateFile: (path: string) =>
-        path.endsWith(".wasm") ? "/assets/qpdf/qpdf.wasm" : path,
+      locateFile: (path: string) => (path.endsWith(".wasm") ? "/assets/qpdf/qpdf.wasm" : path),
       noInitialRun: true,
     });
   })();

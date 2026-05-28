@@ -1,17 +1,10 @@
 import { useRef, type ChangeEvent, type DragEvent } from "react";
 import { ViewTransitions } from "manicjs";
 import { GiFiles } from "react-icons/gi";
-import {
-  IoTrash,
-  IoAdd,
-  IoMusicalNotes,
-  IoDocument,
-  IoDocumentOutline,
-  IoDocumentText,
-} from "react-icons/io5";
-import { BsTable } from "react-icons/bs";
+import { IoTrash, IoAdd } from "react-icons/io5";
 
 import VideoThumbnail from "@/components/VideoThumbnail";
+import { FileKindIcon } from "@/components/FileKindIcon";
 import { getFileKind } from "@/utils/fileKind";
 import { getFileKindColor } from "@/utils/fileKindColor";
 
@@ -111,37 +104,7 @@ export default function DropZone({
                     <div
                       className={`w-64 h-64 rounded-full ${getFileKindColor(kind, f.file.name)} flex flex-col-reverse items-center justify-between py-8`}
                     >
-                      {kind === "audio" && (
-                        <IoMusicalNotes
-                          size={48}
-                          className="text-foreground/60"
-                        />
-                      )}
-                      {kind === "pdf" && (
-                        <IoDocument size={48} className="text-foreground/60" />
-                      )}
-                      {kind === "csv" && (
-                        <BsTable size={48} className="text-foreground/60" />
-                      )}
-                      {kind === "text" && (
-                        <IoDocumentText
-                          size={48}
-                          className="text-foreground/60"
-                        />
-                      )}
-                      {kind === "office" && (
-                        <IoDocument
-                          size={48}
-                          className="text-foreground/60"
-                        />
-                      )}
-                      {kind === "unsupported" ||
-                        (kind === "heic" && (
-                          <IoDocumentOutline
-                            size={48}
-                            className="text-foreground/60"
-                          />
-                        ))}
+                      <FileKindIcon kind={kind} size={48} />
                       <span className="text-sm text-foreground/60 max-w-32 truncate px-4 pt-4">
                         {f.file.name}
                       </span>
@@ -170,9 +133,7 @@ export default function DropZone({
                 }}
                 className="w-64 h-64 z-2 rounded-full bg-blue flex flex-col items-center justify-center -ml-36 border-4 border-offwhite cursor-pointer transition-transform duration-250 ease-out hover:-translate-y-4"
               >
-                <span className="text-7xl font-bold headfont">
-                  +{files.length - 4}
-                </span>
+                <span className="text-7xl font-bold headfont">+{files.length - 4}</span>
                 <span className="text-lg headfont">more files</span>
               </div>
             ) : (

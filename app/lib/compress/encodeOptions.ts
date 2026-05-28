@@ -23,8 +23,7 @@ export function webpOptions(qualityPercent: number, _scale: number) {
 }
 
 export function avifOptions(qualityPercent: number, _scale: number) {
-  const speed =
-    qualityPercent <= 20 ? 1 : qualityPercent <= 40 ? 2 : 4;
+  const speed = qualityPercent <= 20 ? 1 : qualityPercent <= 40 ? 2 : 4;
   return {
     quality: Math.round(qualityPercent),
     speed,

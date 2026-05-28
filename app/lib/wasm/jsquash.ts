@@ -16,14 +16,11 @@ export async function fetchWasmModule(name: string): Promise<WebAssembly.Module>
 }
 
 function isCloudflareWorker(): boolean {
-  return (globalThis as { caches?: { default?: unknown } }).caches?.default !==
-    undefined;
+  return (globalThis as { caches?: { default?: unknown } }).caches?.default !== undefined;
 }
 
 function isNode(): boolean {
-  return (
-    typeof process !== "undefined" && process.release?.name === "node"
-  );
+  return typeof process !== "undefined" && process.release?.name === "node";
 }
 
 let jpegEncInit: Promise<void> | null = null;
@@ -149,9 +146,7 @@ let magicKernelInit: Promise<void> | null = null;
 export function ensureMagicKernel(): Promise<void> {
   magicKernelInit ??= (async () => {
     const { initMagicKernel } = await import("@jsquash/resize");
-    await initMagicKernel(
-      await fetchWasmModule("jsquash_magic_kernel_bg.wasm"),
-    );
+    await initMagicKernel(await fetchWasmModule("jsquash_magic_kernel_bg.wasm"));
   })();
   return magicKernelInit;
 }

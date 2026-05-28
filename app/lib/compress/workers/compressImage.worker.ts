@@ -1,7 +1,4 @@
-import {
-  compressRasterImageCore,
-  compressRasterImageLosslessCore,
-} from "../imageCore";
+import { compressRasterImageCore, compressRasterImageLosslessCore } from "../imageCore";
 
 interface CompressJob {
   type: "compress";
@@ -26,12 +23,7 @@ self.onmessage = async (ev: MessageEvent<CompressJob>) => {
 
     const result = msg.lossless
       ? await compressRasterImageLosslessCore(file)
-      : await compressRasterImageCore(
-          file,
-          msg.scale,
-          msg.budget,
-          report,
-        );
+      : await compressRasterImageCore(file, msg.scale, msg.budget, report);
 
     const out = await result.blob.arrayBuffer();
     self.postMessage(

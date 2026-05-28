@@ -12,14 +12,16 @@ let jobId = 0;
 const pending = new Map<number, PendingJob>();
 
 function attachWorker(w: Worker): void {
-  w.onmessage = (ev: MessageEvent<{
-    type: string;
-    id?: number;
-    ratio?: number;
-    bytes?: ArrayBuffer;
-    ext?: string;
-    error?: string;
-  }>) => {
+  w.onmessage = (
+    ev: MessageEvent<{
+      type: string;
+      id?: number;
+      ratio?: number;
+      bytes?: ArrayBuffer;
+      ext?: string;
+      error?: string;
+    }>,
+  ) => {
     const data = ev.data;
     if (data.type === "progress" && data.id !== undefined) {
       pending.get(data.id)?.onProgress?.(data.ratio ?? 0);
@@ -53,10 +55,10 @@ function getWorker(): Worker | null {
   if (workerBroken || typeof Worker === "undefined") return null;
   if (worker) return worker;
   try {
-    const w = new Worker(
-      new URL("./workers/compressImage.worker.ts", import.meta.url),
-      { type: "module", name: "convrtr-compress-image" },
-    );
+    const w = new Worker(new URL("./workers/compressImage.worker.ts", import.meta.url), {
+      type: "module",
+      name: "convrtr-compress-image",
+    });
     attachWorker(w);
     worker = w;
     return w;

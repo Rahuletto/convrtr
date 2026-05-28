@@ -74,9 +74,7 @@ export default function AudioPlayer({ src, name }: AudioPlayerProps) {
           {playing ? <IoPause size={22} /> : <IoPlay size={22} />}
         </button>
 
-        <span className="text-sm w-12 text-right tabular-nums">
-          {fmt(currentTime)}
-        </span>
+        <span className="text-sm w-12 text-right tabular-nums">{fmt(currentTime)}</span>
 
         <div
           className="flex-1 min-w-[200px] h-2 bg-foreground/20 rounded-full cursor-pointer relative"
@@ -92,9 +90,7 @@ export default function AudioPlayer({ src, name }: AudioPlayerProps) {
           />
         </div>
 
-        <span className="text-sm w-12 tabular-nums">
-          {duration ? fmt(duration) : "--:--"}
-        </span>
+        <span className="text-sm w-12 tabular-nums">{duration ? fmt(duration) : "--:--"}</span>
 
         <button
           type="button"

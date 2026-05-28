@@ -11,8 +11,6 @@ export async function compressOfficeFile(file: File): Promise<Blob> {
 
 export function compressedOfficeFilename(originalName: string): string {
   const base = originalName.replace(/\.[^/.]+$/, "");
-  const ext = originalName.includes(".")
-    ? originalName.slice(originalName.lastIndexOf("."))
-    : "";
+  const ext = originalName.includes(".") ? originalName.slice(originalName.lastIndexOf(".")) : "";
   return `${base}_comprzd${ext}`;
 }

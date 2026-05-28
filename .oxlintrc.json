@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "unicorn"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn"
+  },
+  "rules": {
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "no-self-compare": "error",
+    "no-case-declarations": "error",
+    "eqeqeq": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "react/react-in-jsx-scope": "off",
+    "unicorn/prefer-module": "off",
+    "unicorn/no-null": "off",
+    "no-magic-numbers": "off",
+    "id-length": "off",
+    "max-params": "off",
+    "max-statements": "off",
+    "func-style": "off",
+    "sort-keys": "off",
+    "sort-imports": "off",
+    "no-ternary": "off",
+    "no-duplicate-imports": "off",
+    "curly": "off",
+    "no-underscore-dangle": "off",
+    "no-shadow": "off"
+  },
+  "ignorePatterns": [
+    "node_modules",
+    ".manic",
+    "dist",
+    "assets",
+    "app/lib/convert/vendor/**"
+  ]
+}

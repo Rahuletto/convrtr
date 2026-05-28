@@ -1,170 +1,160 @@
 @import "tailwindcss";
 
 @font-face {
-    font-family: "Alinsa";
-    src: url("../assets/fonts/alinsa.ttf");
+  font-family: "Alinsa";
+  src: url("../assets/fonts/alinsa.ttf");
 }
 
 @font-face {
-    font-family: "Bitroad";
-    src: url("../assets/fonts/bitroad.ttf");
+  font-family: "Bitroad";
+  src: url("../assets/fonts/bitroad.ttf");
 }
 
 @theme {
-    --color-accent: var(--theme-accent);
-    --color-orange: var(--theme-orange);
-    --color-pink: var(--theme-pink);
-    --color-purple: var(--theme-purple);
-    --color-blue: var(--theme-blue);
-    --color-red: var(--theme-red);
-    --color-offwhite: var(--theme-offwhite);
-    --color-green: var(--theme-green);
+  --color-accent: var(--theme-accent);
+  --color-orange: var(--theme-orange);
+  --color-pink: var(--theme-pink);
+  --color-purple: var(--theme-purple);
+  --color-blue: var(--theme-blue);
+  --color-red: var(--theme-red);
+  --color-offwhite: var(--theme-offwhite);
+  --color-green: var(--theme-green);
 
-    --color-background: var(--theme-background);
-    --color-foreground: var(--theme-foreground);
+  --color-background: var(--theme-background);
+  --color-foreground: var(--theme-foreground);
 }
 
 :root {
-    --theme-orange: #ff9e48;
-    --theme-background: #4fbf6b;
-    --theme-accent: #def471;
-    --theme-pink: #ffb3ef;
-    --theme-green: #4fbf6b;
-    --theme-red: #ff4848;
-    --theme-purple: #9fa0d4;
-    --theme-blue: #9ddef1;
-    --theme-offwhite: #e9e9de;
-    --theme-foreground: #0e0e0e;
+  --theme-orange: #ff9e48;
+  --theme-background: #4fbf6b;
+  --theme-accent: #def471;
+  --theme-pink: #ffb3ef;
+  --theme-green: #4fbf6b;
+  --theme-red: #ff4848;
+  --theme-purple: #9fa0d4;
+  --theme-blue: #9ddef1;
+  --theme-offwhite: #e9e9de;
+  --theme-foreground: #0e0e0e;
 
-    font-family:
+  font-family:
         /*"Alinsa",*/
-        "Bitroad",
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        Roboto,
-        Oxygen,
-        Ubuntu,
-        Cantarell,
-        "Open Sans",
-        "Helvetica Neue",
-        sans-serif;
+    "Bitroad",
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    "Open Sans",
+    "Helvetica Neue",
+    sans-serif;
 }
 
 body {
-    background-color: var(--theme-background);
-    color: var(--theme-foreground);
-    transition: color 0.3s;
+  background-color: var(--theme-background);
+  color: var(--theme-foreground);
+  transition: color 0.3s;
 }
 
 .headfont {
-    font-family: "Alinsa", system-ui;
+  font-family: "Alinsa", system-ui;
 }
 
 @view-transition {
-    navigation: auto;
+  navigation: auto;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-    animation-duration: 0.25s;
-    animation-timing-function: ease-out;
+  animation-duration: 0.25s;
+  animation-timing-function: ease-out;
 }
 
 .border-box {
-    border: 2px solid var(--theme-foreground);
+  border: 2px solid var(--theme-foreground);
 }
 
 .border-box-accent {
-    border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-accent);
 }
 
 .btn-primary {
-    background-color: var(--theme-foreground);
-    color: var(--theme-background);
-    border: 2px solid transparent;
-    padding: 0.75rem 1.25rem;
-    font-weight: 600;
-    transition: all 0.15s;
+  background-color: var(--theme-foreground);
+  color: var(--theme-background);
+  border: 2px solid transparent;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  transition: all 0.15s;
 }
 
 .btn-primary:hover {
-    opacity: 0.9;
+  opacity: 0.9;
 }
 
 .btn-outline {
-    border: 2px solid var(--theme-foreground);
-    padding: 0.75rem 1.25rem;
-    font-weight: 600;
-    transition: all 0.15s;
+  border: 2px solid var(--theme-foreground);
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  transition: all 0.15s;
 }
 
 .btn-outline:hover {
-    background-color: var(--theme-foreground);
-    color: var(--theme-background);
+  background-color: var(--theme-foreground);
+  color: var(--theme-background);
 }
 
 .sidebar-item {
-    border: 2px solid transparent;
-    padding: 0.75rem 1rem;
-    transition: all 0.15s;
-    cursor: pointer;
+  border: 2px solid transparent;
+  padding: 0.75rem 1rem;
+  transition: all 0.15s;
+  cursor: pointer;
 }
 
 .sidebar-item:hover {
-    border-color: var(--theme-foreground);
+  border-color: var(--theme-foreground);
 }
 
 .sidebar-item.active {
-    border-color: var(--color-accent);
-    background-color: rgba(233, 100, 100, 0.1);
+  border-color: var(--color-accent);
+  background-color: rgba(233, 100, 100, 0.1);
 }
 
 code {
-    font-family: "Google Sans Code", monospace;
+  font-family: "Google Sans Code", monospace;
 }
 
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(24px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .dotted-noise {
-    background-image: radial-gradient(
-        var(--theme-foreground) 1px,
-        transparent 1px
-    );
-    background-size: 6px 6px;
-    background-color: color-mix(
-        in srgb,
-        var(--theme-background) 85%,
-        transparent
-    );
-    backdrop-filter: blur(2px);
+  background-image: radial-gradient(var(--theme-foreground) 1px, transparent 1px);
+  background-size: 6px 6px;
+  background-color: color-mix(in srgb, var(--theme-background) 85%, transparent);
+  backdrop-filter: blur(2px);
 }
 
 .dotted-noise-orange {
-    background-image: radial-gradient(
-        var(--theme-foreground) 1px,
-        transparent 1px
-    );
-    background-size: 6px 6px;
-    background-color: color-mix(in srgb, var(--theme-orange) 85%, transparent);
-    backdrop-filter: blur(2px);
+  background-image: radial-gradient(var(--theme-foreground) 1px, transparent 1px);
+  background-size: 6px 6px;
+  background-color: color-mix(in srgb, var(--theme-orange) 85%, transparent);
+  backdrop-filter: blur(2px);
 }

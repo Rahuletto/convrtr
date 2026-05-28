@@ -5,32 +5,10 @@ import { DropdownSectionTitle } from "@/components/DropdownSectionTitle";
 import { DROPDOWN_PANEL_BASE, DROPDOWN_TRIGGER_HOVER } from "@/components/dropdownShared";
 
 const FORMAT_CATEGORIES: Record<string, string[]> = {
-  image: [
-    "PNG",
-    "JPG",
-    "JPEG",
-    "WEBP",
-    "GIF",
-    "BMP",
-    "TIFF",
-    "SVG",
-    "ICO",
-    "AVIF",
-  ],
+  image: ["PNG", "JPG", "JPEG", "WEBP", "GIF", "BMP", "TIFF", "SVG", "ICO", "AVIF"],
   video: ["MP4", "WEBM", "AVI", "MOV", "MKV", "FLV", "WMV", "OGV"],
   audio: ["MP3", "WAV", "OGG", "FLAC", "AAC", "WMA", "M4A", "OPUS"],
-  document: [
-    "PDF",
-    "DOCX",
-    "TXT",
-    "RTF",
-    "ODT",
-    "EPUB",
-    "MD",
-    "HTML",
-    "CSV",
-    "XLSX",
-  ],
+  document: ["PDF", "DOCX", "TXT", "RTF", "ODT", "EPUB", "MD", "HTML", "CSV", "XLSX"],
 };
 
 type CategoryKey = keyof typeof FORMAT_CATEGORIES;
@@ -63,8 +41,7 @@ export function getFileCategory(file: File): CategoryKey | null {
     "xlsx",
     "xls",
   ];
-  if (docExts.includes(ext) || type === "application" || type === "text")
-    return "document";
+  if (docExts.includes(ext) || type === "application" || type === "text") return "document";
 
   return null;
 }

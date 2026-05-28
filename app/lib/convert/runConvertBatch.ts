@@ -13,14 +13,8 @@ export interface ConvertResultItem {
 }
 
 export interface RunConvertFilesOptions {
-  onFileProgress?: (info: {
-    fileIndex: number;
-    fileProgress: number;
-  }) => void;
-  onFileComplete?: (info: {
-    fileIndex: number;
-    result: ConvertResultItem;
-  }) => void;
+  onFileProgress?: (info: { fileIndex: number; fileProgress: number }) => void;
+  onFileComplete?: (info: { fileIndex: number; result: ConvertResultItem }) => void;
   onFileError?: (info: { fileIndex: number; error: unknown }) => void;
 }
 
@@ -42,15 +36,9 @@ export async function runConvertFiles(
       const targetId = formats[i] ?? fallbackTarget;
       const target = lookupFormat(targetId);
       if (!target) throw new Error(`Unknown target format: ${targetId}`);
-      const { blob, filename } = await convertOne(
-        files[i],
-        source,
-        target,
-        undefined,
-        (ratio) => {
-          options?.onFileProgress?.({ fileIndex: i, fileProgress: ratio });
-        },
-      );
+      const { blob, filename } = await convertOne(files[i], source, target, undefined, (ratio) => {
+        options?.onFileProgress?.({ fileIndex: i, fileProgress: ratio });
+      });
       const item: ConvertResultItem = {
         blob,
         filename,

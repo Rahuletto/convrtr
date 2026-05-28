@@ -12,8 +12,7 @@ export function stitchPagesVertical(pages: RasterIR[], gutter = 16): RasterIR {
   if (pages.length === 1) return pages[0];
 
   const width = Math.max(...pages.map((p) => p.width));
-  const height =
-    pages.reduce((sum, p) => sum + p.height, 0) + gutter * (pages.length - 1);
+  const height = pages.reduce((sum, p) => sum + p.height, 0) + gutter * (pages.length - 1);
 
   const out = new Uint8ClampedArray(width * height * 4);
   for (let i = 0; i < out.length; i += 4) {
@@ -30,10 +29,7 @@ export function stitchPagesVertical(pages: RasterIR[], gutter = 16): RasterIR {
     for (let row = 0; row < page.height; row++) {
       const srcOff = row * page.width * 4;
       const dstOff = ((y + row) * width + xOff) * 4;
-      out.set(
-        page.data.subarray(srcOff, srcOff + page.width * 4),
-        dstOff,
-      );
+      out.set(page.data.subarray(srcOff, srcOff + page.width * 4), dstOff);
     }
     y += page.height + (pi < pages.length - 1 ? gutter : 0);
   }
@@ -54,8 +50,7 @@ export function pdfTextToMarkdown(text: TextIR, baseName: string): TextIR {
 
 export function pdfTextToHtml(text: TextIR, title: string): TextIR {
   const pages = text.content.split(/\n\n\f\n\n/);
-  const esc = (s: string) =>
-    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const safeTitle = esc(title);
   const body = pages
     .map(
@@ -82,14 +77,14 @@ export async function convertImageToPdf(
 ): Promise<Uint8Array> {
   const { PDFDocument } = await import("pdf-lib");
   const pdfDoc = await PDFDocument.create();
-  
+
   let img;
   if (imageType === "jpg") {
     img = await pdfDoc.embedJpg(imageBytes);
   } else {
     img = await pdfDoc.embedPng(imageBytes);
   }
-  
+
   const { width, height } = img.scale(1);
   const page = pdfDoc.addPage([width, height]);
   page.drawImage(img, {
@@ -98,6 +93,6 @@ export async function convertImageToPdf(
     width,
     height,
   });
-  
+
   return await pdfDoc.save();
 }

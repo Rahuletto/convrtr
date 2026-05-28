@@ -123,7 +123,7 @@ function encodePbmP4(raster: RasterIR): Uint8Array {
     const bit = luma < 128 ? 1 : 0;
     const byteIdx = Math.floor(i / 8);
     const bitIdx = 7 - (i % 8);
-    bodyBytes[byteIdx] |= (bit << bitIdx);
+    bodyBytes[byteIdx] |= bit << bitIdx;
   }
   const out = new Uint8Array(headerBytes.length + bodyBytes.length);
   out.set(headerBytes, 0);
@@ -156,29 +156,47 @@ export async function encodeImage(
 ): Promise<{ bytes: Uint8Array; mime: string }> {
   const q = options?.quality ?? 90;
   switch (target.id) {
-    case "jpg":  return { bytes: await encodeJpegBest(raster, q),     mime: "image/jpeg" };
-    case "png":  return { bytes: await encodePngLossless(raster),     mime: "image/png"  };
-    case "webp": return { bytes: await encodeWebpLossless(raster, q), mime: "image/webp" };
-    case "avif": return { bytes: await encodeAvifLossless(raster, q), mime: "image/avif" };
-    case "gif":  return { bytes: await encodeRasterToGif(raster, q),            mime: "image/gif"  };
-    case "bmp":  return { bytes: encodeBmp24(raster),                          mime: "image/bmp"  };
-    case "ico":  return { bytes: await encodeIcoFromRaster(raster),            mime: "image/x-icon" };
+    case "jpg":
+      return { bytes: await encodeJpegBest(raster, q), mime: "image/jpeg" };
+    case "png":
+      return { bytes: await encodePngLossless(raster), mime: "image/png" };
+    case "webp":
+      return { bytes: await encodeWebpLossless(raster, q), mime: "image/webp" };
+    case "avif":
+      return { bytes: await encodeAvifLossless(raster, q), mime: "image/avif" };
+    case "gif":
+      return { bytes: await encodeRasterToGif(raster, q), mime: "image/gif" };
+    case "bmp":
+      return { bytes: encodeBmp24(raster), mime: "image/bmp" };
+    case "ico":
+      return { bytes: await encodeIcoFromRaster(raster), mime: "image/x-icon" };
     case "tiff": {
       throw new Error("TIFF encoding is not supported — use PNG/WEBP/AVIF for lossless.");
     }
-    case "heic": throw new Error("HEIC encoding requires Apple toolchain — convert to AVIF/JPG/PNG instead.");
-    case "jxl":  return { bytes: await encodeJxl(raster, q),                  mime: "image/jxl" };
+    case "heic":
+      throw new Error("HEIC encoding requires Apple toolchain — convert to AVIF/JPG/PNG instead.");
+    case "jxl":
+      return { bytes: await encodeJxl(raster, q), mime: "image/jxl" };
     case "j2k": {
       const ab = await encodePngWithOxipng(rasterToImageData(raster));
       return { bytes: new Uint8Array(ab), mime: target.mime };
     }
-    case "dng":  throw new Error("DNG encoding is not supported — use PNG/WEBP/AVIF/JXL for lossless.");
-    case "raw":  throw new Error("RAW camera encoding is not supported — convert to PNG/WEBP/AVIF/JXL instead.");
-    case "pgm":  return { bytes: encodePgmP5(raster), mime: "image/x-portable-graymap" };
-    case "ppm":  return { bytes: encodePpmP6(raster), mime: "image/x-portable-pixmap" };
-    case "pnm":  return { bytes: encodePpmP6(raster), mime: "image/x-portable-anymap" };
-    case "pbm":  return { bytes: encodePbmP4(raster), mime: "image/x-portable-bitmap" };
-    case "pgx":  return { bytes: encodePgx(raster), mime: "image/x-jpeg-ls" };
+    case "dng":
+      throw new Error("DNG encoding is not supported — use PNG/WEBP/AVIF/JXL for lossless.");
+    case "raw":
+      throw new Error(
+        "RAW camera encoding is not supported — convert to PNG/WEBP/AVIF/JXL instead.",
+      );
+    case "pgm":
+      return { bytes: encodePgmP5(raster), mime: "image/x-portable-graymap" };
+    case "ppm":
+      return { bytes: encodePpmP6(raster), mime: "image/x-portable-pixmap" };
+    case "pnm":
+      return { bytes: encodePpmP6(raster), mime: "image/x-portable-anymap" };
+    case "pbm":
+      return { bytes: encodePbmP4(raster), mime: "image/x-portable-bitmap" };
+    case "pgx":
+      return { bytes: encodePgx(raster), mime: "image/x-jpeg-ls" };
   }
   throw new Error(`encodeImage: no encoder for ${target.id}`);
 }

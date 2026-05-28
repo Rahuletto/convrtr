@@ -40,7 +40,7 @@ export async function convertVideoToVideoDirect(
   await ffmpeg.writeFile(inputName, await fetchFile(file));
 
   const args = ["-i", inputName];
-  
+
   if (options?.resolution && options.resolution !== "original") {
     const height = parseInt(options.resolution.replace("p", ""), 10);
     if (!isNaN(height)) {
@@ -76,19 +76,16 @@ export async function convertVideoToVideoDirect(
   };
 }
 
-export async function encodeVideo(
-  input: BytesIR,
-  target: FormatSpec,
-): Promise<BytesIR> {
+export async function encodeVideo(input: BytesIR, target: FormatSpec): Promise<BytesIR> {
   const ffmpeg = await getFFmpeg();
-  
+
   const inputName = `input_${Date.now()}.wav`;
   const outputName = `output_${Date.now()}.${target.id}`;
-  
+
   await ffmpeg.writeFile(inputName, input.bytes);
-  
+
   const args = ["-i", inputName];
-  
+
   if (target.kind === "video") {
     if (target.id === "mp4") {
       args.push("-c:v", "libx264", "-preset", "slow", "-crf", "18");
@@ -102,18 +99,17 @@ export async function encodeVideo(
       args.push("-c:v", "mpeg4", "-q:v", "2");
     }
   }
-  
+
   args.push(outputName);
   await ffmpeg.exec(args);
-  
+
   const data = await ffmpeg.readFile(outputName);
   await ffmpeg.deleteFile(inputName);
   await ffmpeg.deleteFile(outputName);
-  
+
   return {
     kind: "bytes",
     bytes: data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer),
     mime: target.mime,
   };
 }
-

@@ -1,12 +1,6 @@
-import {
-  pickSmallestOrOriginal,
-  targetByteBudget,
-} from "@/lib/compress/budget";
+import { pickSmallestOrOriginal, targetByteBudget } from "@/lib/compress/budget";
 import type { LossyFormat } from "@/lib/compress/encodeOptions";
-import {
-  encodeLossyPixels,
-  isEncodePoolReady,
-} from "@/lib/compress/encodePool";
+import { encodeLossyPixels, isEncodePoolReady } from "@/lib/compress/encodePool";
 import {
   coarseQualitySamples,
   extraResizeScales,
@@ -20,16 +14,9 @@ import { decodeImage } from "@/lib/convert/decoders/image";
 import type { RasterIR } from "@/lib/convert/ir";
 import { rasterToImageData } from "@/lib/convert/ir";
 import { mozjpegOptions } from "@/lib/compress/encodeOptions";
-import {
-  ensureJpegEnc,
-  ensureOxipng,
-  ensureWebpEnc,
-} from "@/lib/wasm/jsquash";
+import { ensureJpegEnc, ensureOxipng, ensureWebpEnc } from "@/lib/wasm/jsquash";
 import { recompressGifFile } from "@/lib/wasm/ffmpegRaster";
-import {
-  encodePngLossless,
-  resizeRaster,
-} from "@/lib/wasm/raster";
+import { encodePngLossless, resizeRaster } from "@/lib/wasm/raster";
 
 export type CompressProgressFn = (ratio: number) => void;
 
@@ -45,13 +32,7 @@ function extFromFilename(file: File): string {
   const m = file.name.match(/\.([^.]+)$/i);
   if (!m) return extFromFile(file);
   const e = m[1].toLowerCase();
-  if (
-    e === "jpeg" ||
-    e === "jpg" ||
-    e === "png" ||
-    e === "webp" ||
-    e === "gif"
-  ) {
+  if (e === "jpeg" || e === "jpg" || e === "png" || e === "webp" || e === "gif") {
     return e;
   }
   return extFromFile(file);
@@ -164,19 +145,12 @@ async function decodeFileToRaster(file: File): Promise<RasterIR> {
   return decodeRasterViaFfmpeg(file, "compress");
 }
 
-export async function encodeRasterIrToJpeg(
-  page: RasterIR,
-  scale: number,
-): Promise<Uint8Array> {
+export async function encodeRasterIrToJpeg(page: RasterIR, scale: number): Promise<Uint8Array> {
   await ensureJpegEnc();
   const { default: encode } = await import("@jsquash/jpeg/encode");
   const imgData = rasterToImageData(page);
   const baseQ = Math.round(Math.min(86, Math.max(18, (0.3 + scale * 0.52) * 100)));
-  const qualities = [
-    baseQ,
-    Math.round(baseQ * 0.72),
-    Math.round(baseQ * 0.5),
-  ];
+  const qualities = [baseQ, Math.round(baseQ * 0.72), Math.round(baseQ * 0.5)];
 
   let smallest: Uint8Array | null = null;
   for (const q of qualities) {
@@ -203,8 +177,7 @@ export async function compressRasterImageCore(
   const budget = byteBudget ?? targetByteBudget(file.size, scale);
   const candidates: { blob: Blob; ext: string }[] = [];
   const resizeScales = extraResizeScales(scale, file.size);
-  const isPng =
-    file.type === "image/png" || extFromFilename(file) === "png";
+  const isPng = file.type === "image/png" || extFromFilename(file) === "png";
 
   onProgress?.(0.1);
   await yieldToMain();
@@ -227,13 +200,7 @@ export async function compressRasterImageCore(
           ],
         );
         const imgData = rasterToImageData(baseRaster);
-        const quick = await tryEncodeCandidate(
-          imgData,
-          file,
-          "webp",
-          mid,
-          scale,
-        );
+        const quick = await tryEncodeCandidate(imgData, file, "webp", mid, scale);
         if (quick) candidates.push(quick);
         onProgress?.(0.95);
         let best = candidates[0];
@@ -241,8 +208,7 @@ export async function compressRasterImageCore(
           if (c.blob.size < best.blob.size) best = c;
         }
         const out = pickSmallestOrOriginal([best.blob], original);
-        const ext =
-          out.size >= original.size ? extFromFilename(file) : best.ext;
+        const ext = out.size >= original.size ? extFromFilename(file) : best.ext;
         return { blob: out, ext };
       }
     }
@@ -266,20 +232,12 @@ export async function compressRasterImageCore(
       }
     }
 
-    const lossy = await findSmallestLossyEncode(
-      imgData,
-      file,
-      scale,
-      budget,
-      onProgress,
-    );
+    const lossy = await findSmallestLossyEncode(imgData, file, scale, budget, onProgress);
     if (lossy.blob.size <= budget || rs === resizeScales[0]) {
       candidates.push(lossy);
     }
 
-    const smallest = candidates.reduce((a, c) =>
-      c.blob.size < a.blob.size ? c : a,
-    );
+    const smallest = candidates.reduce((a, c) => (c.blob.size < a.blob.size ? c : a));
     if (smallest.blob.size <= budget * 0.9 && si < scaleCount - 1) {
       break;
     }
@@ -289,13 +247,7 @@ export async function compressRasterImageCore(
     await yieldToMain();
     const raster = await resizeRaster(baseRaster, scale);
     candidates.push(
-      await findSmallestLossyEncode(
-        rasterToImageData(raster),
-        file,
-        scale,
-        budget,
-        onProgress,
-      ),
+      await findSmallestLossyEncode(rasterToImageData(raster), file, scale, budget, onProgress),
     );
   }
 
@@ -306,8 +258,7 @@ export async function compressRasterImageCore(
 
   onProgress?.(1);
   const out = pickSmallestOrOriginal([best.blob], original);
-  const ext =
-    out.size >= original.size ? extFromFilename(file) : best.ext;
+  const ext = out.size >= original.size ? extFromFilename(file) : best.ext;
   return { blob: out, ext };
 }
 
@@ -316,9 +267,7 @@ function losslessPreferSmaller(
   candidate: Blob,
   ext: string,
 ): { blob: Blob; ext: string } {
-  return candidate.size < original.size
-    ? { blob: candidate, ext }
-    : { blob: original, ext };
+  return candidate.size < original.size ? { blob: candidate, ext } : { blob: original, ext };
 }
 
 export async function compressRasterImageLosslessCore(
@@ -333,11 +282,7 @@ export async function compressRasterImageLosslessCore(
   if (file.type === "image/png" || ext === "png") {
     const ox = await tryOxipng(originalBytes);
     if (ox) {
-      return losslessPreferSmaller(
-        original,
-        new Blob([ox], { type: "image/png" }),
-        "png",
-      );
+      return losslessPreferSmaller(original, new Blob([ox], { type: "image/png" }), "png");
     }
     return { blob: original, ext: "png" };
   }
@@ -357,25 +302,14 @@ export async function compressRasterImageLosslessCore(
     await ensureWebpEnc();
     const { default: encode } = await import("@jsquash/webp/encode");
     const ab = await encode(imgData, { lossless: 1, method: 6, pass: 2 });
-    return losslessPreferSmaller(
-      original,
-      new Blob([ab], { type: "image/webp" }),
-      "webp",
-    );
+    return losslessPreferSmaller(original, new Blob([ab], { type: "image/webp" }), "webp");
   }
 
   const ox = await encodePngLossless(imgData);
-  return losslessPreferSmaller(
-    original,
-    new Blob([ox], { type: "image/png" }),
-    "png",
-  );
+  return losslessPreferSmaller(original, new Blob([ox], { type: "image/png" }), "png");
 }
 
-export function compressedImageFilename(
-  originalName: string,
-  ext: string,
-): string {
+export function compressedImageFilename(originalName: string, ext: string): string {
   const base = originalName.replace(/\.[^/.]+$/, "");
   return `${base}_comprzd.${ext}`;
 }

@@ -37,13 +37,7 @@ export interface BytesIR {
   mime: string;
 }
 
-export type IR =
-  | RasterIR
-  | VectorIR
-  | TextIR
-  | TabularIR
-  | DataIR
-  | BytesIR;
+export type IR = RasterIR | VectorIR | TextIR | TabularIR | DataIR | BytesIR;
 
 export function rasterFromImageData(img: ImageData): RasterIR {
   return {
@@ -55,9 +49,5 @@ export function rasterFromImageData(img: ImageData): RasterIR {
 }
 
 export function rasterToImageData(r: RasterIR): ImageData {
-  return new ImageData(
-    r.data as unknown as Uint8ClampedArray<ArrayBuffer>,
-    r.width,
-    r.height,
-  );
+  return new ImageData(r.data as unknown as Uint8ClampedArray<ArrayBuffer>, r.width, r.height);
 }

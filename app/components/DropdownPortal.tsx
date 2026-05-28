@@ -1,10 +1,4 @@
-import {
-  useState,
-  useRef,
-  useEffect,
-  useCallback,
-  type ReactNode,
-} from "react";
+import { useState, useRef, useEffect, useCallback, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 interface DropdownPortalProps {
@@ -51,9 +45,7 @@ export default function DropdownPortal({
       above = spaceBelow < pRect.height + gap && spaceAbove > spaceBelow;
     }
 
-    const top = above
-      ? tRect.top - pRect.height - gap
-      : tRect.bottom + gap;
+    const top = above ? tRect.top - pRect.height - gap : tRect.bottom + gap;
 
     let left: number;
     if (align === "right") {
@@ -65,8 +57,7 @@ export default function DropdownPortal({
     // clamp horizontal
     const pad = 8;
     if (left < pad) left = pad;
-    if (left + pRect.width > window.innerWidth - pad)
-      left = window.innerWidth - pRect.width - pad;
+    if (left + pRect.width > window.innerWidth - pad) left = window.innerWidth - pRect.width - pad;
 
     setPos({ top, left });
   }, [triggerRef, align, prefer]);
@@ -109,6 +100,6 @@ export default function DropdownPortal({
     >
       {children}
     </div>,
-    document.body
+    document.body,
   );
 }

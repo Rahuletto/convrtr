@@ -7,9 +7,6 @@ export function parseCompressionScale(level: string | undefined): number {
   return Math.min(1, n);
 }
 
-export function defaultLevelForIndex(
-  formats: Record<number, string>,
-  index: number,
-): string {
+export function defaultLevelForIndex(formats: Record<number, string>, index: number): string {
   return formats[index] || "0.75x";
 }

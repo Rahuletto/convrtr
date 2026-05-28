@@ -4,18 +4,18 @@ export function yieldToMain(): Promise<void> {
       scheduler?: { yield?: () => Promise<void> };
     };
     if (sched.scheduler?.yield) {
-      sched.scheduler.yield().then(resolve).catch(() => setTimeout(resolve, 0));
+      sched.scheduler
+        .yield()
+        .then(resolve)
+        .catch(() => setTimeout(resolve, 0));
       return;
     }
     setTimeout(resolve, 0);
   });
 }
 
-export async function runPool<T>(
-  tasks: (() => Promise<T>)[],
-  concurrency: number,
-): Promise<T[]> {
-  const results: T[] = new Array(tasks.length);
+export async function runPool<T>(tasks: (() => Promise<T>)[], concurrency: number): Promise<T[]> {
+  const results: T[] = Array.from({ length: tasks.length });
   let next = 0;
 
   async function worker(): Promise<void> {
@@ -26,10 +26,7 @@ export async function runPool<T>(
     }
   }
 
-  const workers = Array.from(
-    { length: Math.min(concurrency, tasks.length) },
-    () => worker(),
-  );
+  const workers = Array.from({ length: Math.min(concurrency, tasks.length) }, () => worker());
   await Promise.all(workers);
   return results;
 }

@@ -28,18 +28,18 @@ async function getFFmpeg(): Promise<FFmpeg> {
 
 export async function decodeVideoToAudio(file: File): Promise<BytesIR> {
   const ffmpeg = await getFFmpeg();
-  
+
   const ext = file.name.split(".").pop() || "video";
   const inputName = `input_${Date.now()}.${ext}`;
   const outputName = `output_${Date.now()}.wav`;
-  
+
   await ffmpeg.writeFile(inputName, await fetchFile(file));
   await ffmpeg.exec(["-i", inputName, "-ar", "44100", "-ac", "2", outputName]);
-  
+
   const data = await ffmpeg.readFile(outputName);
   await ffmpeg.deleteFile(inputName);
   await ffmpeg.deleteFile(outputName);
-  
+
   return {
     kind: "bytes",
     bytes: data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer),
@@ -49,23 +49,19 @@ export async function decodeVideoToAudio(file: File): Promise<BytesIR> {
 
 export async function decodeVideoToFrame(file: File): Promise<RasterIR> {
   const ffmpeg = await getFFmpeg();
-  
+
   const ext = file.name.split(".").pop() || "video";
   const inputName = `input_${Date.now()}.${ext}`;
   const outputName = `frame_${Date.now()}.png`;
-  
+
   await ffmpeg.writeFile(inputName, await fetchFile(file));
   await ffmpeg.exec(["-i", inputName, "-frames:v", "1", "-q:v", "2", outputName]);
-  
+
   const data = await ffmpeg.readFile(outputName);
   await ffmpeg.deleteFile(inputName);
   await ffmpeg.deleteFile(outputName);
-  
-  const bytes =
-    data instanceof Uint8Array
-      ? data
-      : new Uint8Array(data as ArrayBuffer);
+
+  const bytes = data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer);
   const { pngBytesToRaster } = await import("@/lib/wasm/ffmpegRaster");
   return pngBytesToRaster(bytes);
 }
-

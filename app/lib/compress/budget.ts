@@ -12,10 +12,7 @@ export function pickSmallestBlob(candidates: Blob[]): Blob {
   return best;
 }
 
-export function pickSmallestOrOriginal(
-  candidates: Blob[],
-  original: Blob,
-): Blob {
+export function pickSmallestOrOriginal(candidates: Blob[], original: Blob): Blob {
   if (candidates.length === 0) return original;
   const best = pickSmallestBlob(candidates);
   return best.size < original.size ? best : original;

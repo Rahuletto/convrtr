@@ -75,9 +75,7 @@ function CompressSlider({ value, onChange, size, id }: CompressSliderProps) {
   const thumbPx = size === "lg" ? 22 : 18;
   const half = thumbPx / 2;
   const thumbClass =
-    size === "lg"
-      ? "size-[22px] border-[3px] border-black"
-      : "size-[18px] border-2 border-black";
+    size === "lg" ? "size-[22px] border-[3px] border-black" : "size-[18px] border-2 border-black";
   const trackRef = useRef<HTMLDivElement>(null);
 
   const valueFromClientX = useCallback(
@@ -130,20 +128,14 @@ function CompressSlider({ value, onChange, size, id }: CompressSliderProps) {
           }
         }}
         onKeyDown={(e) => {
-          const i = COMPRESSION_STEPS.findIndex(
-            (s) => Math.abs(s - value) < 0.0001,
-          );
+          const i = COMPRESSION_STEPS.findIndex((s) => Math.abs(s - value) < 0.0001);
           const safeI = i >= 0 ? i : 0;
           if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
             e.preventDefault();
             onChange(COMPRESSION_STEPS[Math.max(0, safeI - 1)]);
           } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
             e.preventDefault();
-            onChange(
-              COMPRESSION_STEPS[
-                Math.min(COMPRESSION_STEPS.length - 1, safeI + 1)
-              ],
-            );
+            onChange(COMPRESSION_STEPS[Math.min(COMPRESSION_STEPS.length - 1, safeI + 1)]);
           } else if (e.key === "Home") {
             e.preventDefault();
             onChange(COMPRESSION_STEPS[0]);

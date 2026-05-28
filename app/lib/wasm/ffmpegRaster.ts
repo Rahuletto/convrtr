@@ -48,26 +48,14 @@ export async function pngBytesToRaster(png: Uint8Array): Promise<RasterIR> {
 }
 
 /** Decode any browser-supported still image via ffmpeg → PNG → jSquash. */
-export async function decodeRasterViaFfmpeg(
-  file: File | Blob,
-  label = "img",
-): Promise<RasterIR> {
+export async function decodeRasterViaFfmpeg(file: File | Blob, label = "img"): Promise<RasterIR> {
   return runExclusive(async () => {
     const ffmpeg = await getFFmpeg();
-    const ext = file instanceof File
-      ? file.name.split(".").pop() || "bin"
-      : "bin";
+    const ext = file instanceof File ? file.name.split(".").pop() || "bin" : "bin";
     const input = `dec_${label}.${ext}`;
     const output = `dec_${label}.png`;
     await ffmpeg.writeFile(input, await fetchFile(file));
-    const code = await ffmpeg.exec([
-      "-i",
-      input,
-      "-frames:v",
-      "1",
-      "-y",
-      output,
-    ]);
+    const code = await ffmpeg.exec(["-i", input, "-frames:v", "1", "-y", output]);
     await ffmpeg.deleteFile(input).catch(() => undefined);
     if (code !== 0) {
       await ffmpeg.deleteFile(output).catch(() => undefined);
@@ -75,18 +63,12 @@ export async function decodeRasterViaFfmpeg(
     }
     const data = await ffmpeg.readFile(output);
     await ffmpeg.deleteFile(output).catch(() => undefined);
-    const bytes =
-      data instanceof Uint8Array
-        ? data
-        : new Uint8Array(data as ArrayBuffer);
+    const bytes = data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer);
     return pngBytesToRaster(bytes);
   });
 }
 
-export async function encodeRasterToGif(
-  raster: RasterIR,
-  quality = 80,
-): Promise<Uint8Array> {
+export async function encodeRasterToGif(raster: RasterIR, quality = 80): Promise<Uint8Array> {
   return runExclusive(async () => {
     const ffmpeg = await getFFmpeg();
     const { encodePngWasm } = await import("@/lib/wasm/raster");
@@ -124,29 +106,18 @@ export async function encodeRasterToGif(
     }
     const data = await ffmpeg.readFile(output);
     await ffmpeg.deleteFile(output).catch(() => undefined);
-    return data instanceof Uint8Array
-      ? data
-      : new Uint8Array(data as ArrayBuffer);
+    return data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer);
   });
 }
 
 /** Re-encode GIF for compression; returns null if ffmpeg fails. */
-export async function recompressGifFile(
-  file: File,
-): Promise<Blob | null> {
+export async function recompressGifFile(file: File): Promise<Blob | null> {
   return runExclusive(async () => {
     const ffmpeg = await getFFmpeg();
     const input = `gif_cmp_in.gif`;
     const output = `gif_cmp_out.gif`;
     await ffmpeg.writeFile(input, await fetchFile(file));
-    const code = await ffmpeg.exec([
-      "-i",
-      input,
-      "-gifflags",
-      "+transdiff",
-      "-y",
-      output,
-    ]);
+    const code = await ffmpeg.exec(["-i", input, "-gifflags", "+transdiff", "-y", output]);
     await ffmpeg.deleteFile(input).catch(() => undefined);
     if (code !== 0) {
       await ffmpeg.deleteFile(output).catch(() => undefined);
@@ -154,10 +125,7 @@ export async function recompressGifFile(
     }
     const data = await ffmpeg.readFile(output);
     await ffmpeg.deleteFile(output).catch(() => undefined);
-    const bytes =
-      data instanceof Uint8Array
-        ? data
-        : new Uint8Array(data as ArrayBuffer);
+    const bytes = data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer);
     return new Blob([bytes], { type: "image/gif" });
   });
 }

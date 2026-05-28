@@ -7,6 +7,10 @@
     "dev": "manic dev",
     "build": "manic build",
     "start": "manic start",
+    "lint": "oxlint -c .oxlintrc.json app/",
+    "fmt": "oxfmt --write app/",
+    "fmt:check": "oxfmt --check app/",
+    "typecheck": "tsc --noEmit",
     "postinstall": "mkdir -p assets/ffmpeg && cp node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm assets/ffmpeg/ && mkdir -p assets/qpdf && cp node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.wasm assets/qpdf/"
   },
   "dependencies": {
@@ -17,10 +21,10 @@
     "@ffmpeg/util": "^0.12.2",
     "@jsquash/oxipng": "^2.3.0",
     "@neslinesli93/qpdf-wasm": "^0.3.0",
-    "elysia": "latest",
     "fflate": "^0.8.2",
     "heic2any": "^0.0.4",
-    "manicjs": "latest",
+    "hono": "^4.12.23",
+    "manicjs": "^1.0.9",
     "pdf-lib": "^1.17.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -29,6 +33,8 @@
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0"
+    "@types/react-dom": "^19.0.0",
+    "oxfmt": "^0.52.0",
+    "oxlint": "^1.67.0"
   }
 }

@@ -50,11 +50,7 @@ export default function VideoThumbnail({
     <div className={`relative ${className}`}>
       <canvas ref={canvasRef} className="hidden" />
       {thumb ? (
-        <img
-          src={thumb}
-          alt={alt}
-          className="w-full h-full object-cover rounded-[inherit]"
-        />
+        <img src={thumb} alt={alt} className="w-full h-full object-cover rounded-[inherit]" />
       ) : (
         <div className="w-full h-full bg-foreground/10 rounded-[inherit]" />
       )}

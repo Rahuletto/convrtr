@@ -14,7 +14,6 @@ export async function markdownToHtml(md: string): Promise<string> {
 }
 
 export async function textToHtml(text: string): Promise<string> {
-  const esc = (s: string) =>
-    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Text Document</title>\n</head>\n<body>\n<pre>${esc(text)}</pre>\n</body>\n</html>\n`;
 }

@@ -25,10 +25,7 @@ async function loadDocument(file: File) {
   return pdfjs.getDocument({ data }).promise;
 }
 
-export async function decodePdfPages(
-  file: File,
-  scale = 2,
-): Promise<RasterIR[]> {
+export async function decodePdfPages(file: File, scale = 2): Promise<RasterIR[]> {
   const doc = await loadDocument(file);
   const out: RasterIR[] = [];
   try {

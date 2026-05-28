@@ -1,14 +1,5 @@
-import {
-  avifOptions,
-  mozjpegOptions,
-  type LossyFormat,
-  webpOptions,
-} from "../encodeOptions";
-import {
-  ensureAvifEnc,
-  ensureJpegEnc,
-  ensureWebpEnc,
-} from "../../wasm/jsquash";
+import { avifOptions, mozjpegOptions, type LossyFormat, webpOptions } from "../encodeOptions";
+import { ensureAvifEnc, ensureJpegEnc, ensureWebpEnc } from "../../wasm/jsquash";
 
 interface EncodeJob {
   type: "encode";
@@ -24,11 +15,9 @@ interface EncodeJob {
 let codecsReady: Promise<void> | null = null;
 
 function ensureCodecs(): Promise<void> {
-  codecsReady ??= Promise.all([
-    ensureJpegEnc(),
-    ensureWebpEnc(),
-    ensureAvifEnc(),
-  ]).then(() => undefined);
+  codecsReady ??= Promise.all([ensureJpegEnc(), ensureWebpEnc(), ensureAvifEnc()]).then(
+    () => undefined,
+  );
   return codecsReady;
 }
 
@@ -68,10 +57,7 @@ self.onmessage = async (ev: MessageEvent<EncodeJob | { type: "init" }>) => {
 
   try {
     const bytes = await runEncode(msg);
-    self.postMessage(
-      { type: "done", id: msg.id, bytes },
-      { transfer: [bytes] },
-    );
+    self.postMessage({ type: "done", id: msg.id, bytes }, { transfer: [bytes] });
   } catch (err) {
     self.postMessage({
       type: "done",

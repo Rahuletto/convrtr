@@ -14,10 +14,10 @@ function csvEscape(cell: string): string {
 }
 
 export function encodeCsv(table: TabularIR): Uint8Array {
-  const lines: string[] = new Array(table.rows.length);
+  const lines: string[] = Array.from({ length: table.rows.length });
   for (let i = 0; i < table.rows.length; i++) {
     const row = table.rows[i];
-    const cells = new Array<string>(row.length);
+    const cells = Array.from<string>({ length: row.length });
     for (let j = 0; j < row.length; j++) {
       cells[j] = csvEscape(row[j]);
     }

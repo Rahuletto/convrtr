@@ -6,13 +6,11 @@ import {
   IoTrash,
   IoAdd,
   IoDocumentOutline,
-  IoMusicalNotes,
-  IoDocument,
-  IoDocumentText,
   IoImage,
 } from "react-icons/io5";
 import AudioPlayer from "@/components/AudioPlayer";
 import VideoThumbnail from "@/components/VideoThumbnail";
+import { FileKindIcon } from "@/components/FileKindIcon";
 import { getFileKind, type FileKind } from "@/utils/fileKind";
 
 interface FilePreview {
@@ -35,22 +33,7 @@ interface FilePreviewPanelProps {
 }
 
 function getCatalogIcon(kind: FileKind) {
-  switch (kind) {
-    case "audio":
-      return <IoMusicalNotes size={40} className="text-foreground/60" />;
-    case "pdf":
-      return <IoDocument size={40} className="text-foreground/60" />;
-    case "csv":
-      return <IoDocumentOutline size={40} className="text-foreground/60" />;
-    case "text":
-      return <IoDocumentText size={40} className="text-foreground/60" />;
-    case "office":
-      return <IoDocument size={40} className="text-foreground/60" />;
-    case "heic":
-      return <IoImage size={40} className="text-foreground/60" />;
-    default:
-      return <IoDocumentOutline size={40} className="text-foreground/60" />;
-  }
+  return <FileKindIcon kind={kind} size={40} />;
 }
 
 function CsvPreview({ url }: { url: string }) {
@@ -112,10 +95,7 @@ function CsvPreview({ url }: { url: string }) {
         </thead>
         <tbody>
           {body.map((row, ri) => (
-            <tr
-              key={ri}
-              className="border-b border-foreground/10 even:bg-foreground/5"
-            >
+            <tr key={ri} className="border-b border-foreground/10 even:bg-foreground/5">
               {row.map((cell, ci) => (
                 <td key={ci} className="px-4 py-2 whitespace-nowrap">
                   {cell}
@@ -184,9 +164,7 @@ export default function FilePreviewPanel({
   }, [mode, goPrev, goNext, onClose]);
 
   const activePreview = previews[activeIndex];
-  const activeKind = activePreview
-    ? getFileKind(activePreview.file)
-    : "unsupported";
+  const activeKind = activePreview ? getFileKind(activePreview.file) : "unsupported";
 
   function renderPreview() {
     if (!activePreview) return null;
@@ -212,9 +190,7 @@ export default function FilePreviewPanel({
         );
 
       case "audio":
-        return (
-          <AudioPlayer src={activePreview.url} name={activePreview.file.name} />
-        );
+        return <AudioPlayer src={activePreview.url} name={activePreview.file.name} />;
 
       case "csv":
         return <CsvPreview url={activePreview.url} />;
@@ -255,13 +231,7 @@ export default function FilePreviewPanel({
   function renderCatalogThumb(f: FilePreview) {
     const kind = getFileKind(f.file);
     if (kind === "image") {
-      return (
-        <img
-          src={f.url}
-          alt={f.file.name}
-          className="w-full h-40 object-cover rounded-lg"
-        />
-      );
+      return <img src={f.url} alt={f.file.name} className="w-full h-40 object-cover rounded-lg" />;
     }
     if (kind === "video") {
       return (

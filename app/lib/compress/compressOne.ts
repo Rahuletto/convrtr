@@ -1,18 +1,9 @@
 import heic2any from "heic2any";
 import { getFileKind } from "@/utils/fileKind";
-import {
-  compressRasterImage,
-  compressedImageFilename,
-} from "@/lib/compress/image";
+import { compressRasterImage, compressedImageFilename } from "@/lib/compress/image";
 import { compressWithFfmpeg } from "@/lib/compress/ffmpegCompress";
-import {
-  compressPdf,
-  compressedPdfFilename,
-} from "@/lib/compress/pdfCompress";
-import {
-  compressOfficeFile,
-  compressedOfficeFilename,
-} from "@/lib/compress/officeCompress";
+import { compressPdf, compressedPdfFilename } from "@/lib/compress/pdfCompress";
+import { compressOfficeFile, compressedOfficeFilename } from "@/lib/compress/officeCompress";
 import { parseCompressionScale } from "@/lib/compress/level";
 import { targetByteBudget } from "@/lib/compress/budget";
 

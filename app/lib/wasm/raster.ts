@@ -1,12 +1,7 @@
 import type { RasterIR } from "@/lib/convert/ir";
 import { rasterToImageData } from "@/lib/convert/ir";
 import { isAggressiveLossyScale } from "@/lib/compress/effort";
-import {
-  ensureMagicKernel,
-  ensureOxipng,
-  ensurePngEnc,
-  ensureResize,
-} from "@/lib/wasm/jsquash";
+import { ensureMagicKernel, ensureOxipng, ensurePngEnc, ensureResize } from "@/lib/wasm/jsquash";
 
 export async function resizeImageData(
   source: ImageData,
@@ -34,10 +29,7 @@ export async function resizeImageData(
   });
 }
 
-export async function resizeRaster(
-  raster: RasterIR,
-  scale: number,
-): Promise<RasterIR> {
+export async function resizeRaster(raster: RasterIR, scale: number): Promise<RasterIR> {
   const w = Math.max(1, Math.round(raster.width * scale));
   const h = Math.max(1, Math.round(raster.height * scale));
   if (w === raster.width && h === raster.height) return raster;
@@ -61,10 +53,7 @@ export async function encodePngWasm(img: ImageData): Promise<ArrayBuffer> {
   return encode(img);
 }
 
-export async function encodePngLossless(
-  img: ImageData,
-  oxipng = true,
-): Promise<ArrayBuffer> {
+export async function encodePngLossless(img: ImageData, oxipng = true): Promise<ArrayBuffer> {
   const png = await encodePngWasm(img);
   if (!oxipng) return png;
   try {
@@ -122,10 +111,7 @@ export function encodeBmp24(raster: RasterIR): Uint8Array {
   return out;
 }
 
-export async function encodeIcoFromRaster(
-  raster: RasterIR,
-  maxDim = 256,
-): Promise<Uint8Array> {
+export async function encodeIcoFromRaster(raster: RasterIR, maxDim = 256): Promise<Uint8Array> {
   const scale = Math.min(1, maxDim / Math.max(raster.width, raster.height));
   const w = Math.max(1, Math.round(raster.width * scale));
   const h = Math.max(1, Math.round(raster.height * scale));
@@ -138,9 +124,7 @@ export async function encodeIcoFromRaster(
           height: h,
           data: (await resizeImageData(rasterToImageData(raster), w, h)).data,
         };
-  const png = new Uint8Array(
-    await encodePngWasm(rasterToImageData(small)),
-  );
+  const png = new Uint8Array(await encodePngWasm(rasterToImageData(small)));
 
   const header = new Uint8Array(6 + 16);
   const dv = new DataView(header.buffer);

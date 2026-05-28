@@ -7,7 +7,7 @@ export function isAggressiveLossyScale(scale: number): boolean {
 export function lossyQualityLadder(scale: number, fileSize = 0): number[] {
   if (isAggressiveLossyScale(scale)) {
     const top = Math.round(Math.min(68, Math.max(18, (0.28 + scale * 0.42) * 100)));
-    return [...new Set([top, top - 12, Math.max(12, Math.round(top * 0.45))])].sort(
+    return [...new Set([top, top - 12, Math.max(12, Math.round(top * 0.45))])].toSorted(
       (a, b) => b - a,
     );
   }
@@ -27,9 +27,7 @@ export function lossyQualityLadder(scale: number, fileSize = 0): number[] {
           14,
           8,
         ];
-  return [...new Set(ladder.map((q) => Math.max(5, Math.min(95, q))))].sort(
-    (a, b) => b - a,
-  );
+  return [...new Set(ladder.map((q) => Math.max(5, Math.min(95, q))))].toSorted((a, b) => b - a);
 }
 
 export function coarseQualitySamples(ladder: number[]): number[] {
@@ -39,11 +37,7 @@ export function coarseQualitySamples(ladder: number[]): number[] {
   return [...new Set([ladder[0], mid, low])];
 }
 
-export function lossyFormatsForPixels(
-  pixels: number,
-  poolReady = false,
-  scale = 1,
-): LossyFormat[] {
+export function lossyFormatsForPixels(pixels: number, poolReady = false, scale = 1): LossyFormat[] {
   if (isAggressiveLossyScale(scale)) return ["webp", "jpg"];
   if (!poolReady) return ["webp", "jpg"];
   if (pixels > 4_000_000) return ["webp", "jpg", "avif"];
@@ -57,9 +51,7 @@ export function extraResizeScales(scale: number, fileSize = 0): number[] {
   }
   const extras = [scale, scale * 0.82, scale * 0.65];
   if (scale < 0.55) extras.push(scale * 0.48);
-  return [...new Set(extras.map((s) => Math.max(0.08, Math.min(1, s))))].sort(
-    (a, b) => b - a,
-  );
+  return [...new Set(extras.map((s) => Math.max(0.08, Math.min(1, s))))].toSorted((a, b) => b - a);
 }
 
 export function pdfRasterScales(scale: number): number[] {

@@ -3,15 +3,9 @@ import { useFiles } from "@/FileContext";
 import ReadyLayout from "@/components/ReadyLayout";
 import FormatDropdown, { getFileCategory } from "@/components/FormatDropdown";
 import { ConvertBodyTheme } from "@/components/ConvertBodyTheme";
-import {
-  runConvertFiles,
-  type ConvertResultItem,
-} from "@/lib/convert/runConvertBatch";
+import { runConvertFiles, type ConvertResultItem } from "@/lib/convert/runConvertBatch";
 import { downloadBlob } from "@/lib/compress/download";
-import {
-  createBatchedProgressReporter,
-  deferToUiPaint,
-} from "@/lib/compress/deferUi";
+import { createBatchedProgressReporter, deferToUiPaint } from "@/lib/compress/deferUi";
 import { warmupConvertPipeline } from "@/lib/convert/warmup";
 
 const DEFAULT_TARGET = "PNG";
@@ -20,9 +14,7 @@ export default function ConvertReady() {
   const { files } = useFiles();
   const [busy, setBusy] = useState(false);
   const [fileProgress, setFileProgress] = useState<Record<number, number>>({});
-  const [convertDone, setConvertDone] = useState<
-    Record<number, ConvertResultItem>
-  >({});
+  const [convertDone, setConvertDone] = useState<Record<number, ConvertResultItem>>({});
 
   useEffect(() => {
     warmupConvertPipeline();
@@ -47,17 +39,14 @@ export default function ConvertReady() {
   );
 
   const handleDownloadAll = useCallback(() => {
-    const entries = Object.entries(convertDone).sort(
-      (a, b) => Number(a[0]) - Number(b[0]),
-    );
+    const entries = Object.entries(convertDone).toSorted((a, b) => Number(a[0]) - Number(b[0]));
     for (const [, item] of entries) {
       downloadBlob(item.blob, item.filename);
     }
   }, [convertDone]);
 
   const conversionFinished =
-    files.length > 0 &&
-    files.every((_, i) => convertDone[i] !== undefined);
+    files.length > 0 && files.every((_, i) => convertDone[i] !== undefined);
 
   const backLabel = conversionFinished ? "Exit" : "Cancel";
   const backButtonVariant = conversionFinished ? "primary" : "outline";
@@ -71,39 +60,29 @@ export default function ConvertReady() {
   );
 
   const handleConvert = useCallback(
-    async (
-      actionFiles: File[],
-      formats: Record<number, string>,
-    ) => {
+    async (actionFiles: File[], formats: Record<number, string>) => {
       startTransition(() => {
         setBusy(true);
         setConvertDone({});
-        setFileProgress(
-          Object.fromEntries(actionFiles.map((_, i) => [i, 0])),
-        );
+        setFileProgress(Object.fromEntries(actionFiles.map((_, i) => [i, 0])));
       });
 
       await deferToUiPaint();
 
       const report = progressReporterRef.current;
       try {
-        await runConvertFiles(
-          actionFiles,
-          formats,
-          DEFAULT_TARGET,
-          {
-            onFileProgress: ({ fileIndex, fileProgress: fp }) => {
-              report(fileIndex, fp);
-            },
-            onFileComplete: ({ fileIndex, result }) => {
-              report.flush();
-              startTransition(() => {
-                setConvertDone((prev) => ({ ...prev, [fileIndex]: result }));
-                setFileProgress((prev) => ({ ...prev, [fileIndex]: 1 }));
-              });
-            },
+        await runConvertFiles(actionFiles, formats, DEFAULT_TARGET, {
+          onFileProgress: ({ fileIndex, fileProgress: fp }) => {
+            report(fileIndex, fp);
           },
-        );
+          onFileComplete: ({ fileIndex, result }) => {
+            report.flush();
+            startTransition(() => {
+              setConvertDone((prev) => ({ ...prev, [fileIndex]: result }));
+              setFileProgress((prev) => ({ ...prev, [fileIndex]: 1 }));
+            });
+          },
+        });
       } finally {
         report.flush();
         setBusy(false);
@@ -134,11 +113,7 @@ export default function ConvertReady() {
         minimalProcessingChrome
         onAction={handleConvert}
         renderItemDropdown={({ value, onChange }) => (
-          <FormatDropdown
-            value={value}
-            onChange={onChange}
-            categories={availableCategories}
-          />
+          <FormatDropdown value={value} onChange={onChange} categories={availableCategories} />
         )}
         renderGlobalDropdown={({ value, onChange }) => (
           <FormatDropdown

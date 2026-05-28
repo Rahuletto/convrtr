@@ -28,22 +28,21 @@ async function getFFmpeg(): Promise<FFmpeg> {
 
 export async function decodeAudio(file: File): Promise<BytesIR> {
   const ffmpeg = await getFFmpeg();
-  
+
   const ext = file.name.split(".").pop() || "audio";
   const inputName = `input_${Date.now()}.${ext}`;
   const outputName = `output_${Date.now()}.wav`;
-  
+
   await ffmpeg.writeFile(inputName, await fetchFile(file));
   await ffmpeg.exec(["-i", inputName, "-ar", "44100", "-ac", "2", outputName]);
-  
+
   const data = await ffmpeg.readFile(outputName);
   await ffmpeg.deleteFile(inputName);
   await ffmpeg.deleteFile(outputName);
-  
+
   return {
     kind: "bytes",
     bytes: data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer),
     mime: "audio/wav",
   };
 }
-

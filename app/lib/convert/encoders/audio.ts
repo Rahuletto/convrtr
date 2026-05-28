@@ -32,16 +32,16 @@ export async function encodeAudio(
   options?: { bitrate?: string },
 ): Promise<BytesIR> {
   const ffmpeg = await getFFmpeg();
-  
+
   const inputName = `input_${Date.now()}.wav`;
   const outputName = `output_${Date.now()}.${target.id}`;
-  
+
   await ffmpeg.writeFile(inputName, input.bytes);
-  
+
   const args = ["-i", inputName];
   const br = options?.bitrate || "256k";
   const mp3Br = options?.bitrate || "320k";
-  
+
   if (target.id === "mp3") {
     args.push("-b:a", mp3Br);
   } else if (target.id === "aac") {
@@ -57,19 +57,18 @@ export async function encodeAudio(
   } else if (target.id === "m4a") {
     args.push("-c:a", "aac", "-b:a", br);
   }
-  
+
   args.push(outputName);
-  
+
   await ffmpeg.exec(args);
-  
+
   const data = await ffmpeg.readFile(outputName);
   await ffmpeg.deleteFile(inputName);
   await ffmpeg.deleteFile(outputName);
-  
+
   return {
     kind: "bytes",
     bytes: data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer),
     mime: target.mime,
   };
 }
-
