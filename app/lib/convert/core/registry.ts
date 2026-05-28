@@ -42,6 +42,7 @@ function registerAllHandlerEdges(): void {
   registerHandler(builtinMediaHandler);
   registerHandler(configHandler);
   registerHandler(imageMagickHandler);
+  registerHandler(rawDecoderHandler);  // must come after imageMagick; wins by lower edge cost
   registerHandler(archiveHandler);
   registerHandler(fontHandler);
   registerHandler(sqliteHandler);
@@ -56,6 +57,7 @@ import { builtinImageHandler } from "@/lib/convert/handlers/builtinImage";
 import { builtinMediaHandler } from "@/lib/convert/handlers/builtinMedia";
 import { configHandler } from "@/lib/convert/handlers/config";
 import { imageMagickHandler } from "@/lib/convert/handlers/imageMagick";
+import { rawDecoderHandler } from "@/lib/convert/handlers/rawDecoder";
 import { archiveHandler } from "@/lib/convert/handlers/archive";
 import { fontHandler } from "@/lib/convert/handlers/font";
 import { sqliteHandler } from "@/lib/convert/handlers/sqlite";

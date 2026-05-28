@@ -52,7 +52,7 @@ export function getFileCategory(file: File): Matter | null {
   if (["xlsx", "xls", "ods", "csv"].includes(ext)) return "tabular";
   if (["md", "txt", "html", "htm"].includes(ext)) return "text";
   if (["json", "xml", "yaml", "yml", "toml", "ini"].includes(ext)) return "data";
-  if (["zip", "7z", "tar", "gz", "bz2", "xz"].includes(ext)) return "archive";
+  if (["zip", "7z", "tar", "gz", "bz2", "xz", "lzma", "rar", "iso", "cab", "zst", "tgz", "tbz2", "txz"].includes(ext)) return "archive";
   if (["ttf", "otf", "woff", "woff2"].includes(ext)) return "font";
 
   if (type === "application" || type === "text") return "document";

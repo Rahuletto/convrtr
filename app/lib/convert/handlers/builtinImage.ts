@@ -60,22 +60,7 @@ for (const from of [...IMAGE_RASTER, "svg"]) {
   }
 }
 
-const RAW_FORMATS = [
-  "nef", "orf", "raf", "arw", "cr2", "cr3", "dng", "raw",
-  "k25", "kdc", "dcr", "mef", "mos", "mrw", "pef", "sr2",
-  "srf", "srw", "x3f", "erf", "rw2", "rwl",
-];
-for (const raw of RAW_FORMATS) {
-  for (const to of IMAGE_RASTER) {
-    edges.push({
-      from: raw,
-      to,
-      cost: 3.0, // High cost: dcraw + encode
-      handlerId: "builtin-image",
-      lossless: false,
-    });
-  }
-}
+
 
 const EXTRA_IMAGE = ["heic", "tga", "pcx", "psd"];
 for (const from of EXTRA_IMAGE) {

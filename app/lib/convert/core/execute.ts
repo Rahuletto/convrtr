@@ -9,6 +9,7 @@ import type { FormatSpec } from "@/lib/convert/formats";
 import { lookupFormat } from "@/lib/convert/formats";
 import { getHandler } from "./registry";
 import { yieldToMain } from "@/lib/compress/scheduler";
+import { convertInWorker, shouldUseWorker } from "@/lib/convert/convertWorkerClient";
 
 
 export async function executeRoute(
@@ -75,7 +76,31 @@ export async function executeRoute(
       onProgress: hopProgress,
     };
 
-    lastOutput = await handler.convert(input);
+    if (shouldUseWorker(handler.id)) {
+      try {
+        hopProgress(0.05);
+        const workerResult = await convertInWorker(
+          handler.id,
+          currentFile,
+          currentFormat.id,
+          currentFormat.mime,
+          hopTarget.id,
+          hopTarget.mime,
+          options,
+        );
+        lastOutput = {
+          blob: workerResult.blob,
+          filename: workerResult.filename,
+          format: hopTarget,
+        };
+        hopProgress(1);
+      } catch (error) {
+        console.warn(`[executeRoute] worker failed for "${handler.id}", falling back to main thread:`, error);
+        lastOutput = await handler.convert(input);
+      }
+    } else {
+      lastOutput = await handler.convert(input);
+    }
 
     if (!isLast) {
       currentFile = outputToFile(lastOutput);

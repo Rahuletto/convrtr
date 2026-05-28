@@ -3,6 +3,7 @@ export const routes = {
   "/compress": () => import("./routes/compress/index"),
   "/compress/ready": () => import("./routes/compress/ready"),
   "/convert": () => import("./routes/convert/index"),
+  "/convert/formats": () => import("./routes/convert/formats"),
   "/convert/ready": () => import("./routes/convert/ready"),
 };
 

@@ -11,7 +11,7 @@
     "fmt": "oxfmt --write app/",
     "fmt:check": "oxfmt --check app/",
     "typecheck": "tsc --noEmit",
-    "postinstall": "mkdir -p assets/ffmpeg && cp node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm assets/ffmpeg/ && mkdir -p assets/qpdf && cp node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.wasm assets/qpdf/ && mkdir -p assets/magick && cp node_modules/@imagemagick/magick-wasm/dist/magick.wasm assets/magick/"
+    "postinstall": "mkdir -p assets/ffmpeg && cp node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm assets/ffmpeg/ && mkdir -p assets/qpdf && cp node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.wasm assets/qpdf/ && mkdir -p assets/magick && cp node_modules/@imagemagick/magick-wasm/dist/magick.wasm assets/magick/ && cp node_modules/libarchive.js/dist/worker-bundle.js assets/libarchive-worker.js && cp node_modules/libarchive.js/dist/libarchive.wasm assets/libarchive.wasm"
   },
   "dependencies": {
     "@elysiajs/static": "^1.4.7",
@@ -29,6 +29,7 @@
     "heic2any": "^0.0.4",
     "hono": "^4.12.23",
     "js-yaml": "^4.1.1",
+    "libarchive.js": "^2.0.2",
     "manicjs": "^1.0.9",
     "opentype.js": "^2.0.0",
     "pandoc-wasm": "^1.0.1",
@@ -38,7 +39,8 @@
     "react-icons": "^5.6.0",
     "sql.js": "^1.14.1",
     "tailwindcss": "^4.0.0",
-    "woff2-encoder": "^2.0.0"
+    "woff2-encoder": "^2.0.0",
+    "zstdify": "^1.4.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

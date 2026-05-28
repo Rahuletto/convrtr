@@ -252,6 +252,19 @@ export const FORMATS: FormatSpec[] = [
     mime: "image/x-leica-rwl",
     lossless: true,
   },
+  // Additional RAW camera formats
+  { id: "cr3", label: "CR3", aliases: [], kind: "image", mime: "image/x-canon-cr3",       lossless: true },
+  { id: "3fr", label: "3FR", aliases: [], kind: "image", mime: "image/x-hasselblad-3fr",  lossless: true },
+  { id: "iiq", label: "IIQ", aliases: [], kind: "image", mime: "image/x-phaseone-iiq",    lossless: true },
+  { id: "nrw", label: "NRW", aliases: [], kind: "image", mime: "image/x-nikon-nrw",       lossless: true },
+  { id: "fff", label: "FFF", aliases: [], kind: "image", mime: "image/x-hasselblad-fff",  lossless: true },
+  { id: "bay", label: "BAY", aliases: [], kind: "image", mime: "image/x-casio-bay",       lossless: true },
+  { id: "cap", label: "CAP", aliases: [], kind: "image", mime: "image/x-phaseone-cap",    lossless: true },
+  { id: "dcs", label: "DCS", aliases: [], kind: "image", mime: "image/x-kodak-dcs",       lossless: true },
+  { id: "drf", label: "DRF", aliases: [], kind: "image", mime: "image/x-kodak-drf",       lossless: true },
+  { id: "ptx", label: "PTX", aliases: [], kind: "image", mime: "image/x-pentax-ptx",      lossless: true },
+  { id: "mdc", label: "MDC", aliases: [], kind: "image", mime: "image/x-minolta-mdc",     lossless: true },
+  { id: "r3d", label: "R3D", aliases: [], kind: "image", mime: "image/x-red-r3d",         lossless: true },
 
   // -------------------------- audio ---------------------------
   {
@@ -544,16 +557,6 @@ export const FORMATS: FormatSpec[] = [
     lossless: true,
   },
 
-  // ------------------------- text/markup ----------------------
-  {
-    id: "md",
-    label: "MD",
-    aliases: ["markdown", "text"],
-    kind: "text",
-    mime: "text/markdown",
-    lossless: true,
-  },
-  { id: "txt", label: "TXT", aliases: ["log"], kind: "text", mime: "text/plain", lossless: true },
 
   // -------------------------- tabular -------------------------
   {
@@ -671,6 +674,8 @@ export const FORMATS: FormatSpec[] = [
   { id: "iso", label: "ISO", aliases: [], kind: "archive", mime: "application/x-iso9660-image", lossless: true },
   { id: "cab", label: "CAB", aliases: [], kind: "archive", mime: "application/vnd.ms-cab-compressed", lossless: true },
   { id: "wim", label: "WIM", aliases: [], kind: "archive", mime: "application/x-wim", lossless: true },
+  { id: "zst", label: "ZST", aliases: ["zstd", "tar.zst"], kind: "archive", mime: "application/zstd", lossless: true },
+  { id: "rar", label: "RAR", aliases: [], kind: "archive", mime: "application/vnd.rar", lossless: true },
 
   // -------------------------- font formats --------------------------
   { id: "ttf", label: "TTF", aliases: [], kind: "font", mime: "font/ttf", lossless: true },
@@ -681,10 +686,6 @@ export const FORMATS: FormatSpec[] = [
   // -------------------------- config/data formats --------------------------
   { id: "json5", label: "JSON5", aliases: [], kind: "data", mime: "application/json5", lossless: true },
   { id: "jsonc", label: "JSONC", aliases: [], kind: "data", mime: "application/json", lossless: true },
-  { id: "ini", label: "INI", aliases: [], kind: "data", mime: "text/plain", lossless: true },
-
-  // -------------------------- database formats --------------------------
-  { id: "sqlite", label: "SQLite", aliases: ["db", "sqlite3"], kind: "data", mime: "application/x-sqlite3", lossless: true },
 ];
 
 const ID_INDEX = new Map<string, FormatSpec>();

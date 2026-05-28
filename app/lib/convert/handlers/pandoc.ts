@@ -34,8 +34,9 @@ let pandocReady: Promise<void> | null = null;
 async function ensurePandoc() {
   if (pandocReady) return pandocReady;
   pandocReady = (async () => {
-    const { pandoc } = await import("pandoc-wasm");
-    await pandoc();
+    // Load and cache the WASM module once. Do not call legacy `pandoc()`
+    // here: it expects CLI args and will throw if called with no parameters.
+    await import("pandoc-wasm");
   })();
   return pandocReady;
 }
@@ -66,20 +67,56 @@ export const pandocHandler: ConversionHandler = {
     const { convert } = await import("pandoc-wasm");
     await ensurePandoc();
 
-    const text = await input.file.text();
     const fromFormat = extToPandocFormat(input.source.id);
     const toFormat = extToPandocFormat(input.target.id);
-
-    const result = await convert(text, {
-      from: fromFormat,
-      to: toFormat,
-    });
-
     const base = stripExtension(input.file.name);
     const outputExt = input.target.id;
+    const outputName = `${base}.${outputExt}`;
+
+    const options: Record<string, unknown> = {
+      from: fromFormat,
+      to: toFormat,
+    };
+
+    // Binary container formats (e.g. EPUB/DOCX/ODT) must be passed as files,
+    // not UTF-8 stdin text.
+    const isBinaryInput =
+      input.source.id === "epub" ||
+      input.source.id === "docx" ||
+      input.source.id === "odt";
+
+    let blob: Blob;
+
+    if (isBinaryInput) {
+      options["output-file"] = outputName;
+      options["input-files"] = [input.file.name];
+      const result = await convert(options, null, { [input.file.name]: input.file });
+      const outFile = (result as { files?: Record<string, string | Blob> }).files?.[outputName];
+      if (typeof outFile === "string") {
+        blob = new Blob([outFile], { type: input.target.mime });
+      } else if (outFile instanceof Blob) {
+        blob = outFile;
+      } else {
+        const stdout = (result as { stdout?: unknown }).stdout;
+        if (typeof stdout === "string" && stdout.length > 0) {
+          blob = new Blob([stdout], { type: input.target.mime });
+        } else {
+          throw new Error(`Pandoc did not produce expected output file: ${outputName}`);
+        }
+      }
+    } else {
+      const text = await input.file.text();
+      const result = await convert(options, text, {});
+      const stdout = (result as { stdout?: unknown }).stdout;
+      if (typeof stdout !== "string") {
+        throw new Error("Pandoc returned non-text stdout for text conversion");
+      }
+      blob = new Blob([stdout], { type: input.target.mime });
+    }
+
 
     return {
-      blob: new Blob([result], { type: input.target.mime }),
+      blob,
       filename: `${base}.${outputExt}`,
       format: lookupFormat(outputExt) ?? input.target,
     };

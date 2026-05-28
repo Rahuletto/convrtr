@@ -16,10 +16,13 @@ import {
 const edges: ConversionEdge[] = [
   { from: "html", to: "md", cost: 1.0, handlerId: "builtin-document", lossless: false },
   { from: "html", to: "txt", cost: 1.0, handlerId: "builtin-document", lossless: false },
+  { from: "html", to: "pdf", cost: 2.0, handlerId: "builtin-document", lossless: false },
   { from: "md", to: "html", cost: 1.0, handlerId: "builtin-document", lossless: false },
   { from: "md", to: "txt", cost: 1.0, handlerId: "builtin-document", lossless: false },
+  { from: "md", to: "pdf", cost: 2.0, handlerId: "builtin-document", lossless: false },
   { from: "txt", to: "html", cost: 1.0, handlerId: "builtin-document", lossless: false },
   { from: "txt", to: "md", cost: 1.0, handlerId: "builtin-document", lossless: true },
+  { from: "txt", to: "pdf", cost: 2.0, handlerId: "builtin-document", lossless: false },
 ];
 
 
@@ -69,6 +72,27 @@ export const builtinDocumentHandler: ConversionHandler = {
       const text = await input.file.text();
       const md = text.replace(/\n/g, "  \n");
       return makeOutput(md, `${base}.md`, target);
+    }
+
+    if (target.id === "pdf") {
+      const content = await input.file.text();
+      const { htmlToPdf } = await import("@/lib/convert/encoders/pdf");
+      let htmlContent: string;
+      if (source.id === "html") {
+        htmlContent = content;
+      } else if (source.id === "md") {
+        const { markdownToHtml } = await import("@/lib/convert/encoders/html");
+        htmlContent = await markdownToHtml(content);
+      } else {
+        const { textToHtml } = await import("@/lib/convert/encoders/html");
+        htmlContent = textToHtml(content);
+      }
+      const pdfBytes = await htmlToPdf(htmlContent);
+      return {
+        blob: new Blob([pdfBytes], { type: "application/pdf" }),
+        filename: `${base}.pdf`,
+        format: lookupFormat("pdf")!,
+      };
     }
 
     throw new Error(

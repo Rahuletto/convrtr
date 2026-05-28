@@ -63,7 +63,15 @@ export function ConvertLanding() {
               </Link>
             </div>
           )}
+
         </div>
+
+        <Link
+          to="/convert/formats"
+          className="px-12 py-5 bg-offwhite border-4 border-black text-black font-bold rounded-full transition-all duration-150 ease-out text-xl cursor-pointer hover:scale-[1.02] active:scale-[0.97] absolute bottom-20 right-20"
+        >
+          Formats
+        </Link>
 
         <input
           ref={fileInputRef}

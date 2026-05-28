@@ -48,6 +48,19 @@ const resolveFontFamily = (rFonts, themeFonts) => {
   return null;
 };
 
+const mapStyleToTag = (styleVal) => {
+  if (!styleVal) return null;
+  const s = styleVal.toLowerCase();
+  if (s === "title" || s === "ctrtitle") return "h1";
+  if (s === "subtitle") return "h2";
+  if (s.startsWith("heading")) {
+    const n = Number(styleVal.slice(7));
+    if (n >= 1 && n <= 6) return "h" + n;
+  }
+  if (/^h[1-6]$/.test(s)) return s;
+  return null;
+};
+
 const processParagraph = async (p, media, listLevel, themeFonts) => {
   let html = "";
 
@@ -57,10 +70,10 @@ const processParagraph = async (p, media, listLevel, themeFonts) => {
   let pStyle = "";
   let pText = "";
 
-  // Set HTML tag to h* for "Heading" styles
+  // Detect headings from a:pStyle (title, ctrTitle, subtitle, HeadingN, hN)
   useProperty(pProperties, ["a:pStyle", "a:val"], (value) => {
-    if (!value.startsWith("Heading")) return;
-    pTag = "h" + value.slice(7);
+    const tag = mapStyleToTag(value);
+    if (tag) pTag = tag;
   });
   // Translate text-align style
   useProperty(pProperties, ["a:jc", "a:val"], (direction) => {
