@@ -7,7 +7,7 @@
  *  - lossless  : whether encoding into this format preserves all source data
  */
 
-export type Matter = "image" | "audio" | "video" | "document" | "tabular" | "text" | "data";
+export type Matter = "image" | "audio" | "video" | "document" | "tabular" | "text" | "data" | "archive" | "font";
 
 export interface FormatSpec {
   id: string;
@@ -416,6 +416,22 @@ export const FORMATS: FormatSpec[] = [
     lossless: true,
   },
   {
+    id: "pptx",
+    label: "PPTX",
+    aliases: ["ppt", "pps", "potx", "potm", "pptm"],
+    kind: "document",
+    mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    lossless: true,
+  },
+  {
+    id: "odp",
+    label: "ODP",
+    aliases: ["otp"],
+    kind: "document",
+    mime: "application/vnd.oasis.opendocument.presentation",
+    lossless: true,
+  },
+  {
     id: "epub",
     label: "EPUB",
     aliases: [],
@@ -643,6 +659,32 @@ export const FORMATS: FormatSpec[] = [
     mime: "application/x-sqlite3",
     lossless: true,
   },
+
+  // -------------------------- archive formats --------------------------
+  { id: "zip", label: "ZIP", aliases: [], kind: "archive", mime: "application/zip", lossless: true },
+  { id: "7z", label: "7Z", aliases: ["7zip"], kind: "archive", mime: "application/x-7z-compressed", lossless: true },
+  { id: "tar", label: "TAR", aliases: [], kind: "archive", mime: "application/x-tar", lossless: true },
+  { id: "gz", label: "GZ", aliases: ["gzip", "tgz", "tar.gz"], kind: "archive", mime: "application/gzip", lossless: true },
+  { id: "bz2", label: "BZ2", aliases: ["tbz2", "tar.bz2"], kind: "archive", mime: "application/x-bzip2", lossless: true },
+  { id: "xz", label: "XZ", aliases: ["txz", "tar.xz"], kind: "archive", mime: "application/x-xz", lossless: true },
+  { id: "lzma", label: "LZMA", aliases: [], kind: "archive", mime: "application/x-lzma", lossless: true },
+  { id: "iso", label: "ISO", aliases: [], kind: "archive", mime: "application/x-iso9660-image", lossless: true },
+  { id: "cab", label: "CAB", aliases: [], kind: "archive", mime: "application/vnd.ms-cab-compressed", lossless: true },
+  { id: "wim", label: "WIM", aliases: [], kind: "archive", mime: "application/x-wim", lossless: true },
+
+  // -------------------------- font formats --------------------------
+  { id: "ttf", label: "TTF", aliases: [], kind: "font", mime: "font/ttf", lossless: true },
+  { id: "otf", label: "OTF", aliases: [], kind: "font", mime: "font/otf", lossless: true },
+  { id: "woff", label: "WOFF", aliases: [], kind: "font", mime: "font/woff", lossless: true },
+  { id: "woff2", label: "WOFF2", aliases: [], kind: "font", mime: "font/woff2", lossless: true },
+
+  // -------------------------- config/data formats --------------------------
+  { id: "json5", label: "JSON5", aliases: [], kind: "data", mime: "application/json5", lossless: true },
+  { id: "jsonc", label: "JSONC", aliases: [], kind: "data", mime: "application/json", lossless: true },
+  { id: "ini", label: "INI", aliases: [], kind: "data", mime: "text/plain", lossless: true },
+
+  // -------------------------- database formats --------------------------
+  { id: "sqlite", label: "SQLite", aliases: ["db", "sqlite3"], kind: "data", mime: "application/x-sqlite3", lossless: true },
 ];
 
 const ID_INDEX = new Map<string, FormatSpec>();

@@ -11,7 +11,7 @@
     "fmt": "oxfmt --write app/",
     "fmt:check": "oxfmt --check app/",
     "typecheck": "tsc --noEmit",
-    "postinstall": "mkdir -p assets/ffmpeg && cp node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm assets/ffmpeg/ && mkdir -p assets/qpdf && cp node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.wasm assets/qpdf/"
+    "postinstall": "mkdir -p assets/ffmpeg && cp node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm assets/ffmpeg/ && mkdir -p assets/qpdf && cp node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.wasm assets/qpdf/ && mkdir -p assets/magick && cp node_modules/@imagemagick/magick-wasm/dist/magick.wasm assets/magick/"
   },
   "dependencies": {
     "@elysiajs/static": "^1.4.7",
@@ -19,17 +19,26 @@
     "@ffmpeg/core": "^0.12.10",
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
+    "@imagemagick/magick-wasm": "^0.0.40",
     "@jsquash/oxipng": "^2.3.0",
     "@neslinesli93/qpdf-wasm": "^0.3.0",
+    "@sqlite.org/sqlite-wasm": "^3.53.0-build1",
+    "@types/js-yaml": "^4.0.9",
+    "confbox": "^0.2.4",
     "fflate": "^0.8.2",
     "heic2any": "^0.0.4",
     "hono": "^4.12.23",
+    "js-yaml": "^4.1.1",
     "manicjs": "^1.0.9",
+    "opentype.js": "^2.0.0",
+    "pandoc-wasm": "^1.0.1",
     "pdf-lib": "^1.17.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-icons": "^5.6.0",
-    "tailwindcss": "^4.0.0"
+    "sql.js": "^1.14.1",
+    "tailwindcss": "^4.0.0",
+    "woff2-encoder": "^2.0.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

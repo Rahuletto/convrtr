@@ -7,7 +7,9 @@ export type FileKind =
   | "text"
   | "office"
   | "unsupported"
-  | "heic";
+  | "heic"
+  | "archive"
+  | "font";
 
 function officeColor(filename: string): string {
   const ext = filename.split(".").pop()?.toLowerCase() ?? "";
@@ -38,6 +40,10 @@ export const getFileKindColor = (kind: FileKind, filename?: string): string => {
       return "bg-blue";
     case "office":
       return officeColor(filename ?? "");
+    case "archive":
+      return "bg-orange";
+    case "font":
+      return "bg-purple";
     default:
       return "bg-orange";
   }

@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, startTransition } from "react";
 import { useFiles } from "@/FileContext";
 import ReadyLayout from "@/components/ReadyLayout";
-import FormatDropdown, { getFileCategory } from "@/components/FormatDropdown";
+import FormatDropdown from "@/components/FormatDropdown";
 import { ConvertBodyTheme } from "@/components/ConvertBodyTheme";
 import { runConvertFiles, type ConvertResultItem } from "@/lib/convert/runConvertBatch";
 import { downloadBlob } from "@/lib/compress/download";
 import { createBatchedProgressReporter, deferToUiPaint } from "@/lib/compress/deferUi";
 import { warmupConvertPipeline } from "@/lib/convert/warmup";
+import { targetsFor } from "@/lib/convert/capabilities";
+import { formatFromFile, type FormatSpec } from "@/lib/convert/formats";
 
-const DEFAULT_TARGET = "PNG";
+const DEFAULT_TARGET = "";
 
 export default function ConvertReady() {
   const { files } = useFiles();
@@ -20,13 +22,26 @@ export default function ConvertReady() {
     warmupConvertPipeline();
   }, []);
 
-  const availableCategories = useMemo(() => {
-    const cats = new Set<string>();
-    files.forEach((f) => {
-      const cat = getFileCategory(f);
-      if (cat) cats.add(cat);
-    });
-    return Array.from(cats) as ("image" | "video" | "audio" | "document")[];
+  const reachableTargets = useMemo(() => {
+    if (files.length === 0) return [];
+
+    const sources = files
+      .map((f) => formatFromFile(f))
+      .filter((s): s is FormatSpec => !!s);
+
+    const seen = new Set<string>();
+    const merged: FormatSpec[] = [];
+    for (const source of sources) {
+      const targets = targetsFor(source);
+      for (const t of targets) {
+        if (!seen.has(t.id)) {
+          seen.add(t.id);
+          merged.push(t);
+        }
+      }
+    }
+
+    return merged;
   }, [files]);
 
   const handleDownloadItem = useCallback(
@@ -82,7 +97,12 @@ export default function ConvertReady() {
               setFileProgress((prev) => ({ ...prev, [fileIndex]: 1 }));
             });
           },
+          onFileError: ({ fileIndex, error }) => {
+            console.error(`[convert] file ${fileIndex} failed:`, error);
+          },
         });
+      } catch (err) {
+        console.error("[convert] batch conversion error:", err);
       } finally {
         report.flush();
         setBusy(false);
@@ -90,6 +110,18 @@ export default function ConvertReady() {
     },
     [],
   );
+
+  const firstFileSource = useMemo(() => {
+    if (files.length !== 1) return null;
+    return formatFromFile(files[0]) ?? null;
+  }, [files]);
+
+  const firstFileDefault = useMemo(() => {
+    if (!firstFileSource) return DEFAULT_TARGET;
+    const targets = targetsFor(firstFileSource);
+    if (targets.length > 0) return targets[0].id;
+    return DEFAULT_TARGET;
+  }, [firstFileSource]);
 
   return (
     <>
@@ -101,7 +133,7 @@ export default function ConvertReady() {
         backTo="/convert"
         backLabel={backLabel}
         backButtonVariant={backButtonVariant}
-        defaultSelection={DEFAULT_TARGET}
+        defaultSelection={files.length === 1 ? firstFileDefault : DEFAULT_TARGET}
         resultMode="convert"
         compressDone={convertDone}
         onCompressDownloadItem={handleDownloadItem}
@@ -111,15 +143,16 @@ export default function ConvertReady() {
         processing={busy}
         fileProgress={fileProgress}
         minimalProcessingChrome
+        showGlobalDropdown={files.length > 1}
         onAction={handleConvert}
         renderItemDropdown={({ value, onChange }) => (
-          <FormatDropdown value={value} onChange={onChange} categories={availableCategories} />
+          <FormatDropdown value={value} onChange={onChange} targets={reachableTargets} />
         )}
         renderGlobalDropdown={({ value, onChange }) => (
           <FormatDropdown
             value={value}
             onChange={onChange}
-            categories={availableCategories}
+            targets={reachableTargets}
             label="Convert All To"
             size="lg"
           />

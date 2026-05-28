@@ -33,6 +33,7 @@ interface ReadyLayoutProps {
   defaultSelection?: string;
   resultMode?: "compress" | "convert";
   minimalProcessingChrome?: boolean;
+  showGlobalDropdown?: boolean;
 }
 
 export default function ReadyLayout({
@@ -55,6 +56,7 @@ export default function ReadyLayout({
   defaultSelection = DEFAULT_COMPRESSION_LEVEL,
   resultMode = "compress",
   minimalProcessingChrome = false,
+  showGlobalDropdown = true,
 }: ReadyLayoutProps) {
   const { files, previews, removeFile } = useFiles();
   const hasAnyCompressDone = compressDone !== undefined && Object.keys(compressDone).length > 0;
@@ -213,14 +215,16 @@ export default function ReadyLayout({
       </ViewTransitions.div>
 
       <div className="mt-6 flex min-h-[48px] items-center justify-center">
-        <div
-          className={`transition-all duration-500 ease-out ${processing || hasAnyCompressDone ? "hidden opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"}`}
-        >
-          {renderGlobalDropdown({
-            value: globalValue,
-            onChange: handleApplyAll,
-          })}
-        </div>
+        {showGlobalDropdown && (
+          <div
+            className={`transition-all duration-500 ease-out ${processing || hasAnyCompressDone ? "hidden opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"}`}
+          >
+            {renderGlobalDropdown({
+              value: globalValue,
+              onChange: handleApplyAll,
+            })}
+          </div>
+        )}
 
         {allCompressDone && (
           <div className="transition-all duration-500 ease-out opacity-100 scale-100">

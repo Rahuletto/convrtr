@@ -1,50 +1,64 @@
+
 import { useState, useRef } from "react";
 import { IoChevronDown } from "react-icons/io5";
 import DropdownPortal from "@/components/DropdownPortal";
 import { DropdownSectionTitle } from "@/components/DropdownSectionTitle";
 import { DROPDOWN_PANEL_BASE, DROPDOWN_TRIGGER_HOVER } from "@/components/dropdownShared";
+import type { FormatSpec, Matter } from "@/lib/convert/formats";
 
-const FORMAT_CATEGORIES: Record<string, string[]> = {
-  image: ["PNG", "JPG", "JPEG", "WEBP", "GIF", "BMP", "TIFF", "SVG", "ICO", "AVIF"],
-  video: ["MP4", "WEBM", "AVI", "MOV", "MKV", "FLV", "WMV", "OGV"],
-  audio: ["MP3", "WAV", "OGG", "FLAC", "AAC", "WMA", "M4A", "OPUS"],
-  document: ["PDF", "DOCX", "TXT", "RTF", "ODT", "EPUB", "MD", "HTML", "CSV", "XLSX"],
-};
 
-type CategoryKey = keyof typeof FORMAT_CATEGORIES;
-
-const CATEGORY_LABELS: Record<CategoryKey, string> = {
+const KIND_LABELS: Record<Matter, string> = {
   image: "Image",
   video: "Video",
   audio: "Audio",
   document: "Document",
+  tabular: "Tabular",
+  text: "Text",
+  data: "Data",
+  archive: "Archive",
+  font: "Font",
 };
 
-export function getFileCategory(file: File): CategoryKey | null {
+const KIND_ORDER: Matter[] = [
+  "image", "video", "audio", "document", "tabular", "text", "data", "archive", "font",
+];
+
+
+export function groupTargetsByKind(targets: FormatSpec[]): Map<Matter, FormatSpec[]> {
+  const groups = new Map<Matter, FormatSpec[]>();
+
+  for (const target of targets) {
+    const list = groups.get(target.kind) ?? [];
+    list.push(target);
+    groups.set(target.kind, list);
+  }
+
+  for (const list of groups.values()) {
+    list.sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  return groups;
+}
+
+export function getFileCategory(file: File): Matter | null {
   const type = file.type.split("/")[0];
   if (type === "image") return "image";
   if (type === "video") return "video";
   if (type === "audio") return "audio";
 
   const ext = file.name.split(".").pop()?.toLowerCase() || "";
-  const docExts = [
-    "pdf",
-    "doc",
-    "docx",
-    "txt",
-    "rtf",
-    "odt",
-    "epub",
-    "md",
-    "html",
-    "csv",
-    "xlsx",
-    "xls",
-  ];
-  if (docExts.includes(ext) || type === "application" || type === "text") return "document";
+  if (ext === "pdf") return "document";
+  if (["docx", "doc", "odt", "epub", "rtf", "pptx", "odp"].includes(ext)) return "document";
+  if (["xlsx", "xls", "ods", "csv"].includes(ext)) return "tabular";
+  if (["md", "txt", "html", "htm"].includes(ext)) return "text";
+  if (["json", "xml", "yaml", "yml", "toml", "ini"].includes(ext)) return "data";
+  if (["zip", "7z", "tar", "gz", "bz2", "xz"].includes(ext)) return "archive";
+  if (["ttf", "otf", "woff", "woff2"].includes(ext)) return "font";
 
+  if (type === "application" || type === "text") return "document";
   return null;
 }
+
 
 const SIZE_STYLES = {
   sm: {
@@ -67,10 +81,11 @@ const SIZE_STYLES = {
   },
 };
 
+
 interface FormatDropdownProps {
   value: string;
   onChange: (format: string) => void;
-  categories: CategoryKey[];
+  targets: FormatSpec[];
   label?: string;
   size?: "sm" | "lg";
   className?: string;
@@ -79,7 +94,7 @@ interface FormatDropdownProps {
 export default function FormatDropdown({
   value,
   onChange,
-  categories,
+  targets,
   label = "Format",
   size = "sm",
   className,
@@ -87,6 +102,21 @@ export default function FormatDropdown({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const s = SIZE_STYLES[size];
+
+  if (targets.length === 0) {
+    return (
+      <div className={className || ""}>
+        <div className={`flex items-center gap-2 ${s.trigger} bg-offwhite border-black/30 rounded-full font-bold text-foreground/50 cursor-not-allowed`}>
+          {label}
+        </div>
+      </div>
+    );
+  }
+
+  const grouped = groupTargetsByKind(targets);
+  const visibleKinds = KIND_ORDER.filter((k) => grouped.has(k));
+
+  const selectedLabel = targets.find((t) => t.id === value)?.label ?? value ?? label;
 
   return (
     <div className={className || ""}>
@@ -96,7 +126,7 @@ export default function FormatDropdown({
         onClick={() => setOpen(!open)}
         className={`flex items-center gap-2 ${s.trigger} bg-offwhite border-black rounded-full font-bold cursor-pointer transition-all duration-150 ease-out ${DROPDOWN_TRIGGER_HOVER}`}
       >
-        {value || label}
+        {selectedLabel}
         <IoChevronDown
           size={s.icon}
           className={`transition-transform duration-150 ${open ? "rotate-180" : ""}`}
@@ -111,25 +141,25 @@ export default function FormatDropdown({
         prefer={s.prefer}
         className={`${DROPDOWN_PANEL_BASE} ${s.panel} overflow-y-auto`}
       >
-        {categories.map((cat) => (
-          <div key={cat}>
-            <DropdownSectionTitle>{CATEGORY_LABELS[cat]}</DropdownSectionTitle>
+        {visibleKinds.map((kind) => (
+          <div key={kind}>
+            <DropdownSectionTitle>{KIND_LABELS[kind]}</DropdownSectionTitle>
             <div className={`flex flex-wrap ${s.pillGap} px-1 pb-2`}>
-              {FORMAT_CATEGORIES[cat].map((fmt) => (
+              {grouped.get(kind)!.map((fmt) => (
                 <button
-                  key={fmt}
+                  key={fmt.id}
                   type="button"
                   onClick={() => {
-                    onChange(fmt);
+                    onChange(fmt.id);
                     setOpen(false);
                   }}
                   className={`${s.pill} rounded-full font-bold cursor-pointer transition-all duration-100 ${
-                    value === fmt
+                    value === fmt.id
                       ? "bg-foreground text-offwhite"
                       : "bg-foreground/10 hover:bg-foreground/20 text-foreground"
                   }`}
                 >
-                  {fmt}
+                  {fmt.label}
                 </button>
               ))}
             </div>

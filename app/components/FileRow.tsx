@@ -1,7 +1,3 @@
-/**
- * Per-file row rendered inside ReadyLayout.
- * Shows thumbnail, filename, format badge, size, and per-item action slot.
- */
 
 import { type ReactNode } from "react";
 import { IoTrash } from "react-icons/io5";
@@ -168,10 +164,10 @@ export default function FileRow({
         </p>
       </div>
 
-      {result
-        ? null
-        : !processing && (
-            <>
+      {!processing && (
+        result
+          ? dropdownSlot
+          : <>
               <button
                 type="button"
                 onClick={() => onRemove(index)}
@@ -182,7 +178,7 @@ export default function FileRow({
               </button>
               {dropdownSlot}
             </>
-          )}
+      )}
     </div>
   );
 }

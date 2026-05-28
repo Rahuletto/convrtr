@@ -19,7 +19,36 @@ const useProperty = (parent, path, found, notFound = null) => {
   else if (notFound) notFound();
 };
 
-const processParagraph = async (p, media, listLevel) => {
+const parseThemeFonts = (themeXML) => {
+  if (!themeXML) return null;
+  try {
+    const theme = parseXML(themeXML);
+    const themeEls = getChild(getChild(theme[0], "a:theme"), "a:themeElements");
+    if (!themeEls) return null;
+    const fontScheme = getChild(themeEls, "a:fontScheme");
+    if (!fontScheme) return null;
+    const majorFont = getChild(getChild(fontScheme, "a:majorFont"), "a:latin")?.typeface;
+    const minorFont = getChild(getChild(fontScheme, "a:minorFont"), "a:latin")?.typeface;
+    return { majorHAnsi: majorFont || null, minorHAnsi: minorFont || null };
+  } catch {
+    return null;
+  }
+};
+
+const resolveFontFamily = (rFonts, themeFonts) => {
+  if (!rFonts) return null;
+  if (rFonts["a:ascii"] && rFonts["a:ascii"] !== "undefined") return rFonts["a:ascii"];
+  if (rFonts["a:hAnsi"] && rFonts["a:hAnsi"] !== "undefined") return rFonts["a:hAnsi"];
+  if (themeFonts) {
+    const at = rFonts["a:asciiTheme"];
+    if (at && themeFonts[at]) return themeFonts[at];
+    const ht = rFonts["a:hAnsiTheme"];
+    if (ht && themeFonts[ht]) return themeFonts[ht];
+  }
+  return null;
+};
+
+const processParagraph = async (p, media, listLevel, themeFonts) => {
   let html = "";
 
   const pProperties = getChild(p, "a:pPr");
@@ -114,7 +143,9 @@ const processParagraph = async (p, media, listLevel) => {
       ["a:sz", "a:val"],
       (val) => (rStyle += `font-size:${Number(val) / 2}pt;`),
     );
-    useProperty(rProperties, ["a:rFonts", "a:ascii"], (val) => (rStyle += `font-family:'${val}';`));
+    const rFonts = getChild(rProperties, "a:rFonts");
+    const fontFamily = resolveFontFamily(rFonts, themeFonts);
+    if (fontFamily) rStyle += `font-family:'${fontFamily}';`;
 
     if (format.bold) pText += "<b>";
     if (format.italic) pText += "<i>";
@@ -137,7 +168,7 @@ const processParagraph = async (p, media, listLevel) => {
   return { html, listLevel };
 };
 
-const processTable = async (table, media, listLevel) => {
+const processTable = async (table, media, listLevel, themeFonts) => {
   let html = "<table style='width:100%;border-collapse:collapse'>";
 
   const rows = table._children.filter((c) => c._tag === "a:tr");
@@ -149,7 +180,7 @@ const processTable = async (table, media, listLevel) => {
       html += "<td style='border:1px solid black'>";
 
       const paragraph = getChild(column, "a:p");
-      const pOutput = await processParagraph(paragraph, media, listLevel);
+      const pOutput = await processParagraph(paragraph, media, listLevel, themeFonts);
       html += pOutput.html;
       listLevel = pOutput.listLevel;
 
@@ -169,6 +200,14 @@ const parsePPTX = async (bytes) => {
   const presentationXML = zip.extractText("ppt/presentation.xml");
   const relationshipsXML = zip.extractText("ppt/_rels/presentation.xml.rels");
   const contentTypesXML = zip.extractText("[Content_Types].xml");
+
+  let themeXML = null;
+  try {
+    themeXML = zip.extractText("ppt/theme/theme1.xml");
+  } catch {
+    // theme.xml is optional
+  }
+  const themeFonts = parseThemeFonts(themeXML);
 
   const ppt = parseXML(presentationXML);
   const media = {
@@ -199,14 +238,14 @@ const parsePPTX = async (bytes) => {
     for (const element of elements) {
       switch (element._tag) {
         case "a:tbl": {
-          const output = await processTable(element, media, listLevel);
+          const output = await processTable(element, media, listLevel, themeFonts);
           outputHTML += output.html;
           listLevel = output.listLevel;
           break;
         }
 
         case "a:p": {
-          const output = await processParagraph(element, media, listLevel);
+          const output = await processParagraph(element, media, listLevel, themeFonts);
           outputHTML += output.html;
           listLevel = output.listLevel;
           break;

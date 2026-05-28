@@ -1,0 +1,93 @@
+import type {
+  ConversionHandler,
+  ConversionEdge,
+  HandlerInput,
+  HandlerOutput,
+} from "@/lib/convert/core/types";
+import { lookupFormat } from "@/lib/convert/formats";
+import { stripExtension } from "@/lib/convert/dataConvert";
+import { encodeJson } from "@/lib/convert/encoders/serializers";
+
+const edges: ConversionEdge[] = [
+  { from: "sqlite", to: "json", cost: 2.0, handlerId: "sqlite", lossless: true },
+  { from: "sqlite", to: "csv", cost: 2.0, handlerId: "sqlite", lossless: true },
+];
+
+
+
+export const sqliteHandler: ConversionHandler = {
+  id: "sqlite",
+  label: "SQLite",
+  edges,
+
+  async convert(input: HandlerInput): Promise<HandlerOutput> {
+    const initSqlJs = (await import("sql.js")).default;
+    const SQL = await initSqlJs();
+    const bytes = new Uint8Array(await input.file.arrayBuffer());
+    const db = new SQL.Database(bytes);
+    const base = stripExtension(input.file.name);
+
+    const tablesResult = db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
+    const tableNames = tablesResult.length > 0
+      ? tablesResult[0].values.map((r) => String(r[0]))
+      : [];
+
+    if (input.target.id === "json") {
+      const data: Record<string, unknown[]> = {};
+      for (const table of tableNames) {
+        const rows = db.exec(`SELECT * FROM "${table}"`);
+        if (rows.length === 0) {
+          data[table] = [];
+          continue;
+        }
+        const cols = rows[0].columns;
+        data[table] = rows[0].values.map((row) => {
+          const obj: Record<string, unknown> = {};
+          for (let i = 0; i < cols.length; i++) {
+            obj[cols[i]] = row[i];
+          }
+          return obj;
+        });
+      }
+      return {
+        blob: new Blob([encodeJson({ kind: "data", value: data })], { type: input.target.mime }),
+        filename: `${base}.json`,
+        format: lookupFormat("json")!,
+      };
+    }
+
+    if (input.target.id === "csv") {
+      if (tableNames.length === 0) {
+        return {
+          blob: new Blob([""], { type: "text/csv" }),
+          filename: `${base}.csv`,
+          format: lookupFormat("csv")!,
+        };
+      }
+      const table = tableNames[0];
+      const rows = db.exec(`SELECT * FROM "${table}"`);
+      if (rows.length === 0) {
+        return {
+          blob: new Blob([""], { type: "text/csv" }),
+          filename: `${base}.csv`,
+          format: lookupFormat("csv")!,
+        };
+      }
+      const cols = rows[0].columns;
+      const csvRows = [cols];
+      for (const row of rows[0].values) {
+        csvRows.push(row.map((v) => String(v ?? "")));
+      }
+      const { encodeCsv } = await import("@/lib/convert/encoders/serializers");
+      return {
+        blob: new Blob([encodeCsv({ kind: "tabular", rows: csvRows })], { type: input.target.mime }),
+        filename: `${base}.csv`,
+        format: lookupFormat("csv")!,
+      };
+    }
+
+    throw new Error(`SQLite handler: unsupported target ${input.target.id}`);
+  },
+};
+
+export default sqliteHandler;

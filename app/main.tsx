@@ -6,6 +6,8 @@ import "./global.css";
 import { FileProvider } from "./FileContext";
 window.__MANIC_ROUTES__ = routes;
 
+import "./lib/convert/core/registry";
+
 const root = createRoot(document.getElementById("root")!);
 root.render(
   <ThemeProvider>

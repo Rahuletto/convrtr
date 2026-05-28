@@ -1,7 +1,3 @@
-/**
- * Shared file-kind icon component.
- * Single source of truth for mapping FileKind -> React icon.
- */
 
 import {
   IoMusicalNotes,
@@ -9,6 +5,8 @@ import {
   IoDocumentOutline,
   IoDocumentText,
   IoImage,
+  IoArchiveOutline,
+  IoColorPalette,
 } from "react-icons/io5";
 import { BsTable } from "react-icons/bs";
 import type { FileKind } from "@/utils/fileKind";
@@ -35,6 +33,10 @@ export function FileKindIcon({
       return <IoDocument size={size} className={className} />;
     case "heic":
       return <IoImage size={size} className={className} />;
+    case "archive":
+      return <IoArchiveOutline size={size} className={className} />;
+    case "font":
+      return <IoColorPalette size={size} className={className} />;
     default:
       return <IoDocumentOutline size={size} className={className} />;
   }

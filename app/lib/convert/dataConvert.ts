@@ -1,10 +1,3 @@
-/**
- * Generic data-format converter.
- *
- * Replaces the individual convertJson / convertXml / convertYaml / convertToml /
- * convertCsv / convertXlsx functions that all followed the same pattern:
- *   parse source -> check target -> encode output.
- */
 
 import type { FormatSpec } from "./formats";
 import type { DataIR, TabularIR } from "./ir";
@@ -19,9 +12,6 @@ import {
   tomlToJson,
 } from "./bridges/dataBridges";
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 export function stripExtension(name: string): string {
   return name.replace(/\.[^/.]+$/, "");
@@ -51,9 +41,6 @@ function dataIR(value: unknown): DataIR {
   return { kind: "data", value };
 }
 
-// ---------------------------------------------------------------------------
-// Source parsers
-// ---------------------------------------------------------------------------
 
 async function parseJson(file: File): Promise<DataIR> {
   const text = await file.text();
@@ -90,9 +77,6 @@ async function parseXlsx(file: File): Promise<DataIR> {
   return dataIR(jsonData);
 }
 
-// ---------------------------------------------------------------------------
-// Target encoders
-// ---------------------------------------------------------------------------
 
 function encodeAsJson(data: DataIR): Uint8Array {
   return encodeJson(data);
@@ -145,16 +129,12 @@ async function encodeAsXlsxFromTabular(table: TabularIR): Promise<Uint8Array> {
   return encodeXlsxFromTabular(table);
 }
 
-// ---------------------------------------------------------------------------
-// Dispatch: each source id knows how to encode to every relevant target
-// ---------------------------------------------------------------------------
 
 type EncoderFn = (
   source: DataIR | TabularIR,
   target: FormatSpec,
 ) => Uint8Array | Promise<Uint8Array> | null;
 
-// Encoders for DataIR sources (json, xml, yaml, toml, xlsx)
 const DATA_TARGET_ENCODERS: Record<string, EncoderFn> = {
   json: (d) => encodeAsJson(d as DataIR),
   csv: (d) => encodeAsCsvFromData(d as DataIR),
@@ -168,7 +148,6 @@ const DATA_TARGET_ENCODERS: Record<string, EncoderFn> = {
   xlsx: (d) => encodeAsXlsx(d as DataIR),
 };
 
-// Encoders for TabularIR sources (csv)
 const TABULAR_TARGET_ENCODERS: Record<string, EncoderFn> = {
   xlsx: (t) => encodeAsXlsxFromTabular(t as TabularIR),
   json: (t) => {
@@ -189,16 +168,12 @@ const TABULAR_TARGET_ENCODERS: Record<string, EncoderFn> = {
   },
 };
 
-// ---------------------------------------------------------------------------
-// Public entry point
-// ---------------------------------------------------------------------------
 
 export async function convertData(
   file: File,
   source: FormatSpec,
   target: FormatSpec,
 ): Promise<{ blob: Blob; filename: string }> {
-  // Parse source
   let parsed: DataIR | TabularIR;
   switch (source.id) {
     case "json":
@@ -224,7 +199,6 @@ export async function convertData(
       throw new Error(`No data parser for ${source.id}`);
   }
 
-  // Pick encoder based on source kind
   const encoders = parsed.kind === "tabular" ? TABULAR_TARGET_ENCODERS : DATA_TARGET_ENCODERS;
 
   const encoder = encoders[target.id];
