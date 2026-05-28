@@ -7,6 +7,13 @@ export default defineConfig({
 
   mode: "fullstack",
 
+  // SVGO's package main points at Node; force the browser build everywhere.
+  resolve: {
+    alias: {
+      svgo: "svgo/browser",
+    },
+  },
+
   server: {
     port: 6070,
   },

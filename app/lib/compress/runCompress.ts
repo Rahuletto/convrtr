@@ -1,4 +1,4 @@
-import { compressOne } from "@/lib/compress/compressOne";
+import { compressOneInPipelineWorker } from "@/lib/compress/compressPipelineWorkerClient";
 import { deferToUiPaint } from "@/lib/compress/deferUi";
 import { defaultLevelForIndex } from "@/lib/compress/level";
 import { yieldToMain } from "@/lib/compress/scheduler";
@@ -29,8 +29,9 @@ export async function runCompress(
     if (i > 0) await yieldToMain();
     options?.onFileStart?.({ fileIndex: i });
     const level = defaultLevelForIndex(formats, i);
+    await yieldToMain();
     try {
-      const { blob, filename } = await compressOne(files[i], level, i, (fileProgress) => {
+      const { blob, filename } = await compressOneInPipelineWorker(files[i], level, i, (fileProgress) => {
         options?.onFileProgress?.({ fileIndex: i, fileProgress });
       });
       const item: CompressResultItem = {

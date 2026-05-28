@@ -1,9 +1,11 @@
 import type { CompressProgressFn } from "@/lib/compress/imageCore";
 import { deferToUiPaint } from "@/lib/compress/deferUi";
+import { inDedicatedWorker } from "@/lib/compress/workerEnv";
 
 let compressWorkerFailed = false;
 
-async function compressOnMainThread(
+/** Runs imageCore in-process (pipeline worker or main-thread fallback). */
+async function runImageCoreDirect(
   file: File,
   scale: number,
   byteBudget: number | undefined,
@@ -33,6 +35,9 @@ export async function compressRasterImage(
   byteBudget?: number,
   onProgress?: CompressProgressFn,
 ): Promise<{ blob: Blob; ext: string }> {
+  if (inDedicatedWorker()) {
+    return runImageCoreDirect(file, scale, byteBudget, false, onProgress);
+  }
   await deferToUiPaint();
   if (!compressWorkerFailed) {
     try {
@@ -46,7 +51,7 @@ export async function compressRasterImage(
       compressWorkerFailed = true;
     }
   }
-  return compressOnMainThread(file, scale, byteBudget, false, onProgress);
+  return runImageCoreDirect(file, scale, byteBudget, false, onProgress);
 }
 
 export async function compressRasterImageLossless(
@@ -54,6 +59,9 @@ export async function compressRasterImageLossless(
   onProgress?: CompressProgressFn,
 ): Promise<{ blob: Blob; ext: string }> {
   onProgress?.(0.05);
+  if (inDedicatedWorker()) {
+    return runImageCoreDirect(file, 1, undefined, true, onProgress);
+  }
   if (!compressWorkerFailed) {
     try {
       return await runViaWorker(file, 1, undefined, true, onProgress);
@@ -61,7 +69,7 @@ export async function compressRasterImageLossless(
       compressWorkerFailed = true;
     }
   }
-  return compressOnMainThread(file, 1, undefined, true, onProgress);
+  return runImageCoreDirect(file, 1, undefined, true, onProgress);
 }
 
 export { compressedImageFilename } from "@/lib/compress/imageCore";

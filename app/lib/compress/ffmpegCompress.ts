@@ -71,10 +71,6 @@ function crfFromScale(scale: number): string {
   return String(Math.round(18 + (1 - scale) * 26));
 }
 
-function vp9CrfFromScale(scale: number): string {
-  return String(Math.round(28 + (1 - scale) * 22));
-}
-
 function audioBitrateK(scale: number): string {
   return String(Math.max(48, Math.round(64 + scale * 256)));
 }
@@ -130,13 +126,13 @@ function buildVideoArgs(input: string, out: string, outExt: string, scale: strin
       "-vf",
       vf,
       "-c:v",
-      "libvpx-vp9",
+      "libvpx",
       "-crf",
-      vp9CrfFromScale(Number(scale)),
+      "10",
       "-b:v",
-      "0",
+      "1M",
       "-c:a",
-      "libopus",
+      "libvorbis",
       "-b:a",
       "128k",
       out,
@@ -196,14 +192,15 @@ function buildAudioArgs(input: string, out: string, outExt: string, scale: strin
       return ["-i", input, "-c:a", "aac", "-b:a", `${abr}k`, "-f", "ipod", out];
     }
     case "ogg":
+      return ["-i", input, "-c:a", "libvorbis", "-b:a", "128k", out];
     case "opus":
-      return ["-i", input, "-c:a", "libopus", "-b:a", "128k", out];
+      return ["-i", input, "-c:a", "opus", "-strict", "-2", "-b:a", "128k", out];
     case "flac":
       return ["-i", input, "-c:a", "flac", "-compression_level", "8", out];
     case "wav":
       return ["-i", input, "-c:a", "adpcm_ms", out];
     case "webm":
-      return ["-i", input, "-c:a", "libopus", "-b:a", "128k", out];
+      return ["-i", input, "-c:a", "libvorbis", "-b:a", "128k", out];
     default:
       return ["-i", input, "-c:a", "libmp3lame", "-q:a", q, out];
   }

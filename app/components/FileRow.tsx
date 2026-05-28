@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { IoTrash } from "react-icons/io5";
 import VideoThumbnail from "@/components/VideoThumbnail";
 import { FileKindIcon } from "@/components/FileKindIcon";
@@ -27,6 +27,8 @@ interface FileRowProps {
   thumbnailProgress: number;
   onRemove: (index: number) => void;
   dropdownSlot: ReactNode;
+  /** Compress-only: open before/after quality compare for images */
+  onCompareClick?: () => void;
 }
 
 function extLabel(name: string): string {
@@ -76,14 +78,31 @@ function renderThumbnail(
   previewUrl: string | undefined,
   processing: boolean,
   progress: number,
+  compareClickable: boolean,
+  onCompareClick?: () => void,
 ) {
   const kind = getFileKind(file);
 
-  if (kind === "image") {
+  const wrapCompare = (node: ReactNode) => {
+    if (!compareClickable || !onCompareClick) return node;
     return (
+      <button
+        type="button"
+        onClick={onCompareClick}
+        className="shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-0 ring-offset-2 hover:ring-2 hover:ring-black focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+        title="Compare original vs compressed"
+        aria-label={`Compare quality for ${file.name}`}
+      >
+        {node}
+      </button>
+    );
+  };
+
+  if (kind === "image" || kind === "heic") {
+    return wrapCompare(
       <ThumbnailShell processing={processing} progress={progress}>
         <img src={previewUrl} alt={file.name} className="h-full w-full object-cover" />
-      </ThumbnailShell>
+      </ThumbnailShell>,
     );
   }
 
@@ -111,7 +130,7 @@ function renderThumbnail(
   );
 }
 
-export default function FileRow({
+function FileRow({
   item,
   index,
   preview,
@@ -121,9 +140,16 @@ export default function FileRow({
   thumbnailProgress,
   onRemove,
   dropdownSlot,
+  onCompareClick,
 }: FileRowProps) {
   const thumbProcessing = processing && !result && thumbnailProgress < 1;
   const prog = thumbProcessing ? thumbnailProgress : 0;
+  const kind = getFileKind(item.file);
+  const compareClickable =
+    resultMode === "compress" &&
+    !!result &&
+    !!onCompareClick &&
+    (kind === "image" || kind === "heic");
 
   const isConvert = resultMode === "convert" && result?.sourceFormat;
 
@@ -131,7 +157,14 @@ export default function FileRow({
     <div
       className={`flex items-center gap-6 p-3 pr-5 rounded-full border-3 border-transparent transition-all duration-150 group ${!result ? "hover:border-black" : ""}`}
     >
-      {renderThumbnail(item.file, preview?.url, thumbProcessing, prog)}
+      {renderThumbnail(
+        item.file,
+        preview?.url,
+        thumbProcessing,
+        prog,
+        compareClickable,
+        onCompareClick,
+      )}
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
@@ -182,5 +215,31 @@ export default function FileRow({
     </div>
   );
 }
+
+function dropdownVisible(processing: boolean, result: FileRowResult | undefined): boolean {
+  return !processing || result !== undefined;
+}
+
+export default memo(FileRow, (prev, next) => {
+  if (
+    prev.index !== next.index ||
+    prev.item.file !== next.item.file ||
+    prev.preview?.url !== next.preview?.url ||
+    prev.processing !== next.processing ||
+    prev.resultMode !== next.resultMode ||
+    prev.thumbnailProgress !== next.thumbnailProgress ||
+    prev.result?.outputSize !== next.result?.outputSize ||
+    prev.result?.originalSize !== next.result?.originalSize ||
+    prev.result?.sourceFormat !== next.result?.sourceFormat ||
+    prev.result?.targetFormat !== next.result?.targetFormat ||
+    prev.onCompareClick !== next.onCompareClick
+  ) {
+    return false;
+  }
+  if (dropdownVisible(prev.processing, prev.result) || dropdownVisible(next.processing, next.result)) {
+    return prev.dropdownSlot === next.dropdownSlot;
+  }
+  return true;
+});
 
 export { formatBytes };

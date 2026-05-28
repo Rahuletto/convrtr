@@ -7,7 +7,7 @@ import {
 } from "@/lib/compress/encodeOptions";
 import { ensureAvifEnc, ensureJpegEnc, ensureWebpEnc } from "@/lib/wasm/jsquash";
 import { yieldToMain } from "@/lib/compress/scheduler";
-import { inDedicatedWorker } from "@/lib/compress/workerEnv";
+import { inCompressPipelineWorker, inDedicatedWorker } from "@/lib/compress/workerEnv";
 
 interface EncodeRequest {
   format: LossyFormat;
@@ -35,7 +35,7 @@ export function encodeWorkerCount(): number {
 }
 
 export function isEncodePoolReady(): boolean {
-  if (inDedicatedWorker()) return false;
+  if (inDedicatedWorker() && !inCompressPipelineWorker()) return false;
   return pool !== null && !poolFailed;
 }
 
@@ -204,7 +204,7 @@ export function warmupEncodePool(): void {
 
 export async function encodeLossyPixels(req: EncodeRequest): Promise<Blob | null> {
   try {
-    if (inDedicatedWorker()) {
+    if (inDedicatedWorker() && !inCompressPipelineWorker()) {
       const bytes = await encodeOnMainThread(req);
       return new Blob([bytes], { type: mimeForLossyFormat(req.format) });
     }

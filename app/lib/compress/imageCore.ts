@@ -140,6 +140,10 @@ async function decodeFileToRaster(file: File): Promise<RasterIR> {
   if (spec?.kind === "image") {
     const ir = await decodeImage(file, spec);
     if (ir.kind === "raster") return ir;
+    if (ir.kind === "vector") {
+      const { rasterizeVector } = await import("@/lib/convert/decoders/image");
+      return rasterizeVector(ir);
+    }
   }
   const { decodeRasterViaFfmpeg } = await import("@/lib/wasm/ffmpegRaster");
   return decodeRasterViaFfmpeg(file, "compress");

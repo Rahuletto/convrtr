@@ -146,7 +146,8 @@ let magicKernelInit: Promise<void> | null = null;
 export function ensureMagicKernel(): Promise<void> {
   magicKernelInit ??= (async () => {
     const { initMagicKernel } = await import("@jsquash/resize");
-    await initMagicKernel(await fetchWasmModule("jsquash_magic_kernel_bg.wasm"));
+    const wasm = await fetchWasmModule("jsquash_magic_kernel_bg.wasm");
+    await initMagicKernel({ module_or_path: wasm });
   })();
   return magicKernelInit;
 }

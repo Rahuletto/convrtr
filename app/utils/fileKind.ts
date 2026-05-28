@@ -16,6 +16,7 @@ export function getFileKind(file: File): FileKind {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
 
   if (ext === "heic" || ext === "heif" || ext === "nef") return "heic";
+  if (ext === "svg" || ext === "svgz" || mime === "image/svg+xml") return "image";
   if (mime.startsWith("image/")) return "image";
   if (mime.startsWith("video/")) return "video";
   if (mime.startsWith("audio/")) return "audio";
@@ -84,7 +85,6 @@ export function getFileKind(file: File): FileKind {
     "css",
     "html",
     "htm",
-    "svg",
     "py",
     "rb",
     "go",

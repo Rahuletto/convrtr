@@ -34,6 +34,8 @@ interface ReadyLayoutProps {
   resultMode?: "compress" | "convert";
   minimalProcessingChrome?: boolean;
   showGlobalDropdown?: boolean;
+  /** Compress-only: thumbnail click opens before/after compare (images) */
+  onImageCompare?: (index: number) => void;
 }
 
 export default function ReadyLayout({
@@ -57,6 +59,7 @@ export default function ReadyLayout({
   resultMode = "compress",
   minimalProcessingChrome = false,
   showGlobalDropdown = true,
+  onImageCompare,
 }: ReadyLayoutProps) {
   const { files, previews, removeFile } = useFiles();
   const hasAnyCompressDone = compressDone !== undefined && Object.keys(compressDone).length > 0;
@@ -190,6 +193,11 @@ export default function ReadyLayout({
                   resultMode={resultMode}
                   thumbnailProgress={fileProgress?.[i] ?? 0}
                   onRemove={removeFile}
+                  onCompareClick={
+                    onImageCompare && rowDone && resultMode === "compress"
+                      ? () => onImageCompare(i)
+                      : undefined
+                  }
                   dropdownSlot={
                     !rowDone ? (
                       renderItemDropdown({
@@ -215,7 +223,7 @@ export default function ReadyLayout({
       </ViewTransitions.div>
 
       <div className="mt-6 flex min-h-[48px] items-center justify-center">
-        {showGlobalDropdown && (
+        {showGlobalDropdown && files.length > 1 && (
           <div
             className={`transition-all duration-500 ease-out ${processing || hasAnyCompressDone ? "hidden opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"}`}
           >
