@@ -338,7 +338,24 @@ function decodePgx(buf: ArrayBuffer): RasterIR {
 export async function decodeImage(file: File, source: FormatSpec): Promise<RasterIR | VectorIR> {
   if (source.id === "svg") {
     const svg = await file.text();
-    return { kind: "vector", svg };
+    const widthMatch = svg.match(/<svg[^>]*\bwidth=["'](\d+)(?:px)?["']/i);
+    const heightMatch = svg.match(/<svg[^>]*\bheight=["'](\d+)(?:px)?["']/i);
+    const viewBoxMatch = svg.match(
+      /<svg[^>]*\bviewBox=["']\s*[\d.-]+\s+[\d.-]+\s+([\d.-]+)\s+([\d.-]+)\s*["']/i,
+    );
+
+    let width: number | undefined;
+    let height: number | undefined;
+
+    if (widthMatch) width = parseInt(widthMatch[1], 10);
+    if (heightMatch) height = parseInt(heightMatch[1], 10);
+
+    if ((!width || !height) && viewBoxMatch) {
+      width = Math.round(parseFloat(viewBoxMatch[1]));
+      height = Math.round(parseFloat(viewBoxMatch[2]));
+    }
+
+    return { kind: "vector", svg, width, height };
   }
 
   // RAW formats

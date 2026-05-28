@@ -1,16 +1,9 @@
-
-import type {
-  ConversionRoute,
-  ConvertOptions,
-  HandlerInput,
-  HandlerOutput,
-} from "./types";
+import type { ConversionRoute, ConvertOptions, HandlerInput, HandlerOutput } from "./types";
 import type { FormatSpec } from "@/lib/convert/formats";
 import { lookupFormat } from "@/lib/convert/formats";
 import { getHandler } from "./registry";
 import { yieldToMain } from "@/lib/compress/scheduler";
 import { convertInWorker, shouldUseWorker } from "@/lib/convert/convertWorkerClient";
-
 
 export async function executeRoute(
   file: File,
@@ -47,20 +40,27 @@ export async function executeRoute(
 
     const hopTarget = isLast ? target : lookupFormat(edge.to);
     if (!hopTarget) {
-      throw new Error(
-        `Route error: format "${edge.to}" not found in registry`,
-      );
+      throw new Error(`Route error: format "${edge.to}" not found in registry`);
     }
 
     const handler = getHandler(edge.handlerId);
     if (!handler) {
       console.error("[executeRoute] handler not found:", edge.handlerId);
-      throw new Error(
-        `Route error: handler "${edge.handlerId}" not registered`,
-      );
+      throw new Error(`Route error: handler "${edge.handlerId}" not registered`);
     }
 
-    console.log("[executeRoute] hop", i + 1, "/", hopCount, "handler:", handler.id, "from:", currentFormat.id, "to:", hopTarget.id);
+    console.log(
+      "[executeRoute] hop",
+      i + 1,
+      "/",
+      hopCount,
+      "handler:",
+      handler.id,
+      "from:",
+      currentFormat.id,
+      "to:",
+      hopTarget.id,
+    );
 
     const hopStart = 0.05 + i * progressPerHop;
     const hopEnd = hopStart + progressPerHop;
@@ -95,7 +95,10 @@ export async function executeRoute(
         };
         hopProgress(1);
       } catch (error) {
-        console.warn(`[executeRoute] worker failed for "${handler.id}", falling back to main thread:`, error);
+        console.warn(
+          `[executeRoute] worker failed for "${handler.id}", falling back to main thread:`,
+          error,
+        );
         lastOutput = await handler.convert(input);
       }
     } else {
@@ -113,7 +116,6 @@ export async function executeRoute(
   onProgress?.(1);
   return lastOutput!;
 }
-
 
 function stripExt(name: string): string {
   return name.replace(/\.[^/.]+$/, "");

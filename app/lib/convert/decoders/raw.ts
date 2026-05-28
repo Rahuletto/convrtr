@@ -21,15 +21,14 @@ export async function decodeRaw(file: File): Promise<RasterIR> {
   try {
     tiffBytes = dcraw(buffer, { exportAsTiff: true, useHalfSize: true });
   } catch (originalError: unknown) {
-    const msg =
-      originalError instanceof Error
-        ? originalError.message
-        : String(originalError);
+    const msg = originalError instanceof Error ? originalError.message : String(originalError);
 
     // Emscripten FS errors have a read-only `stack` property. When JS
     // internals try to assign to `.stack`, a secondary TypeError is thrown
     // that masks the real error. Extract the underlying message if present.
-    const underlying = /Cannot assign to read only property 'stack' of object 'Error: (.+)'/.exec(msg);
+    const underlying = /Cannot assign to read only property 'stack' of object 'Error: (.+)'/.exec(
+      msg,
+    );
     if (underlying) {
       throw new Error(`dcraw failed to decode RAW image: ${underlying[1]}`);
     }

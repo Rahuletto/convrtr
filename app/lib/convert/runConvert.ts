@@ -11,7 +11,6 @@ export interface ConvertResult {
   filename: string;
 }
 
-
 export async function convertOne(
   file: File,
   source: FormatSpec,
@@ -36,14 +35,7 @@ export async function convertOne(
   console.log("[convertOne]", source.id, "->", target.id, "route:", route);
 
   if (route) {
-    const output = await executeRoute(
-      file,
-      route,
-      source,
-      target,
-      options,
-      onProgress,
-    );
+    const output = await executeRoute(file, route, source, target, options, onProgress);
     return {
       blob: output.blob,
       filename: output.filename,
@@ -53,7 +45,6 @@ export async function convertOne(
   console.warn("[convertOne] no graph route, trying legacy for", source.id, "->", target.id);
   return await convertLegacy(file, source, target, options, onProgress);
 }
-
 
 async function convertLegacy(
   file: File,
@@ -110,7 +101,6 @@ async function convertLegacy(
   throw new Error(`No conversion path from ${source.label} to ${target.label}`);
 }
 
-
 async function convertImage(
   file: File,
   source: FormatSpec,
@@ -125,14 +115,22 @@ async function convertImage(
   return { blob: output.blob, filename: output.filename };
 }
 
-async function convertPdf(
-  file: File,
-  target: FormatSpec,
-): Promise<ConvertResult> {
+async function convertPdf(file: File, target: FormatSpec): Promise<ConvertResult> {
   const { getHandler } = await import("./core/registry");
   const handler = getHandler("builtin-pdf");
   if (!handler) throw new Error("builtin-pdf handler not registered");
-  const output = await handler.convert({ file, source: { id: "pdf", label: "PDF", aliases: [], kind: "document", mime: "application/pdf", lossless: true }, target });
+  const output = await handler.convert({
+    file,
+    source: {
+      id: "pdf",
+      label: "PDF",
+      aliases: [],
+      kind: "document",
+      mime: "application/pdf",
+      lossless: true,
+    },
+    target,
+  });
   return { blob: output.blob, filename: output.filename };
 }
 
@@ -144,7 +142,14 @@ async function convertAudio(
   const { getHandler } = await import("./core/registry");
   const handler = getHandler("builtin-media");
   if (!handler) throw new Error("builtin-media handler not registered");
-  const source = { id: "mp3", label: "MP3", aliases: [], kind: "audio" as const, mime: "audio/mpeg", lossless: false };
+  const source = {
+    id: "mp3",
+    label: "MP3",
+    aliases: [],
+    kind: "audio" as const,
+    mime: "audio/mpeg",
+    lossless: false,
+  };
   const output = await handler.convert({ file, source, target, options });
   return { blob: output.blob, filename: output.filename };
 }
@@ -157,67 +162,94 @@ async function convertVideo(
   const { getHandler } = await import("./core/registry");
   const handler = getHandler("builtin-media");
   if (!handler) throw new Error("builtin-media handler not registered");
-  const source = { id: "mp4", label: "MP4", aliases: [], kind: "video" as const, mime: "video/mp4", lossless: false };
+  const source = {
+    id: "mp4",
+    label: "MP4",
+    aliases: [],
+    kind: "video" as const,
+    mime: "video/mp4",
+    lossless: false,
+  };
   const output = await handler.convert({ file, source, target, options });
   return { blob: output.blob, filename: output.filename };
 }
 
-async function convertDocx(
-  file: File,
-  target: FormatSpec,
-): Promise<ConvertResult> {
+async function convertDocx(file: File, target: FormatSpec): Promise<ConvertResult> {
   const { getHandler } = await import("./core/registry");
   const handler = getHandler("office-envelope");
   if (!handler) throw new Error("office-envelope handler not registered");
-  const source = { id: "docx", label: "DOCX", aliases: [], kind: "document" as const, mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", lossless: true };
+  const source = {
+    id: "docx",
+    label: "DOCX",
+    aliases: [],
+    kind: "document" as const,
+    mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    lossless: true,
+  };
   const output = await handler.convert({ file, source, target });
   return { blob: output.blob, filename: output.filename };
 }
 
-async function convertHtml(
-  file: File,
-  target: FormatSpec,
-): Promise<ConvertResult> {
+async function convertHtml(file: File, target: FormatSpec): Promise<ConvertResult> {
   const { getHandler } = await import("./core/registry");
   const handler = getHandler("builtin-document");
   if (!handler) throw new Error("builtin-document handler not registered");
-  const source = { id: "html", label: "HTML", aliases: [], kind: "document" as const, mime: "text/html", lossless: false };
+  const source = {
+    id: "html",
+    label: "HTML",
+    aliases: [],
+    kind: "document" as const,
+    mime: "text/html",
+    lossless: false,
+  };
   const output = await handler.convert({ file, source, target });
   return { blob: output.blob, filename: output.filename };
 }
 
-async function convertMarkdown(
-  file: File,
-  target: FormatSpec,
-): Promise<ConvertResult> {
+async function convertMarkdown(file: File, target: FormatSpec): Promise<ConvertResult> {
   const { getHandler } = await import("./core/registry");
   const handler = getHandler("builtin-document");
   if (!handler) throw new Error("builtin-document handler not registered");
-  const source = { id: "md", label: "Markdown", aliases: [], kind: "document" as const, mime: "text/markdown", lossless: false };
+  const source = {
+    id: "md",
+    label: "Markdown",
+    aliases: [],
+    kind: "document" as const,
+    mime: "text/markdown",
+    lossless: false,
+  };
   const output = await handler.convert({ file, source, target });
   return { blob: output.blob, filename: output.filename };
 }
 
-async function convertText(
-  file: File,
-  target: FormatSpec,
-): Promise<ConvertResult> {
+async function convertText(file: File, target: FormatSpec): Promise<ConvertResult> {
   const { getHandler } = await import("./core/registry");
   const handler = getHandler("builtin-document");
   if (!handler) throw new Error("builtin-document handler not registered");
-  const source = { id: "txt", label: "Text", aliases: [], kind: "text" as const, mime: "text/plain", lossless: true };
+  const source = {
+    id: "txt",
+    label: "Text",
+    aliases: [],
+    kind: "text" as const,
+    mime: "text/plain",
+    lossless: true,
+  };
   const output = await handler.convert({ file, source, target });
   return { blob: output.blob, filename: output.filename };
 }
 
-async function convertEpub(
-  file: File,
-  target: FormatSpec,
-): Promise<ConvertResult> {
+async function convertEpub(file: File, target: FormatSpec): Promise<ConvertResult> {
   const { getHandler } = await import("./core/registry");
   const handler = getHandler("office-envelope");
   if (!handler) throw new Error("office-envelope handler not registered");
-  const source = { id: "epub", label: "EPUB", aliases: [], kind: "document" as const, mime: "application/epub+zip", lossless: true };
+  const source = {
+    id: "epub",
+    label: "EPUB",
+    aliases: [],
+    kind: "document" as const,
+    mime: "application/epub+zip",
+    lossless: true,
+  };
   const output = await handler.convert({ file, source, target });
   return { blob: output.blob, filename: output.filename };
 }

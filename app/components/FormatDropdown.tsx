@@ -1,11 +1,9 @@
-
 import { useState, useRef } from "react";
 import { IoChevronDown } from "react-icons/io5";
 import DropdownPortal from "@/components/DropdownPortal";
 import { DropdownSectionTitle } from "@/components/DropdownSectionTitle";
 import { DROPDOWN_PANEL_BASE, DROPDOWN_TRIGGER_HOVER } from "@/components/dropdownShared";
 import type { FormatSpec, Matter } from "@/lib/convert/formats";
-
 
 const KIND_LABELS: Record<Matter, string> = {
   image: "Image",
@@ -20,9 +18,16 @@ const KIND_LABELS: Record<Matter, string> = {
 };
 
 const KIND_ORDER: Matter[] = [
-  "image", "video", "audio", "document", "tabular", "text", "data", "archive", "font",
+  "image",
+  "video",
+  "audio",
+  "document",
+  "tabular",
+  "text",
+  "data",
+  "archive",
+  "font",
 ];
-
 
 export function groupTargetsByKind(targets: FormatSpec[]): Map<Matter, FormatSpec[]> {
   const groups = new Map<Matter, FormatSpec[]>();
@@ -52,13 +57,30 @@ export function getFileCategory(file: File): Matter | null {
   if (["xlsx", "xls", "ods", "csv"].includes(ext)) return "tabular";
   if (["md", "txt", "html", "htm"].includes(ext)) return "text";
   if (["json", "xml", "yaml", "yml", "toml", "ini"].includes(ext)) return "data";
-  if (["zip", "7z", "tar", "gz", "bz2", "xz", "lzma", "rar", "iso", "cab", "zst", "tgz", "tbz2", "txz"].includes(ext)) return "archive";
+  if (
+    [
+      "zip",
+      "7z",
+      "tar",
+      "gz",
+      "bz2",
+      "xz",
+      "lzma",
+      "rar",
+      "iso",
+      "cab",
+      "zst",
+      "tgz",
+      "tbz2",
+      "txz",
+    ].includes(ext)
+  )
+    return "archive";
   if (["ttf", "otf", "woff", "woff2"].includes(ext)) return "font";
 
   if (type === "application" || type === "text") return "document";
   return null;
 }
-
 
 const SIZE_STYLES = {
   sm: {
@@ -80,7 +102,6 @@ const SIZE_STYLES = {
     prefer: "above" as const,
   },
 };
-
 
 interface FormatDropdownProps {
   value: string;
@@ -106,7 +127,9 @@ export default function FormatDropdown({
   if (targets.length === 0) {
     return (
       <div className={className || ""}>
-        <div className={`flex items-center gap-2 ${s.trigger} bg-offwhite border-black/30 rounded-full font-bold text-foreground/50 cursor-not-allowed`}>
+        <div
+          className={`flex items-center gap-2 ${s.trigger} bg-offwhite border-black/30 rounded-full font-bold text-foreground/50 cursor-not-allowed`}
+        >
           {label}
         </div>
       </div>

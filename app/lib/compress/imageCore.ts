@@ -237,9 +237,11 @@ export async function compressRasterImageCore(
       candidates.push(lossy);
     }
 
-    const smallest = candidates.reduce((a, c) => (c.blob.size < a.blob.size ? c : a));
-    if (smallest.blob.size <= budget * 0.9 && si < scaleCount - 1) {
-      break;
+    if (candidates.length > 0) {
+      const smallest = candidates.reduce((a, c) => (c.blob.size < a.blob.size ? c : a));
+      if (smallest.blob.size <= budget * 0.9 && si < scaleCount - 1) {
+        break;
+      }
     }
   }
 

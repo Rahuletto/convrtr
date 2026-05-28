@@ -1,4 +1,3 @@
-
 import type {
   ConversionHandler,
   ConversionEdge,
@@ -6,12 +5,7 @@ import type {
   HandlerOutput,
 } from "@/lib/convert/core/types";
 import { lookupFormat } from "@/lib/convert/formats";
-import {
-  stripExtension,
-  stripHtmlTags,
-  stripMarkdownSyntax,
-} from "@/lib/convert/dataConvert";
-
+import { stripExtension, stripHtmlTags, stripMarkdownSyntax } from "@/lib/convert/dataConvert";
 
 const edges: ConversionEdge[] = [
   { from: "html", to: "md", cost: 1.0, handlerId: "builtin-document", lossless: false },
@@ -24,7 +18,6 @@ const edges: ConversionEdge[] = [
   { from: "txt", to: "md", cost: 1.0, handlerId: "builtin-document", lossless: true },
   { from: "txt", to: "pdf", cost: 2.0, handlerId: "builtin-document", lossless: false },
 ];
-
 
 export const builtinDocumentHandler: ConversionHandler = {
   id: "builtin-document",
@@ -95,22 +88,23 @@ export const builtinDocumentHandler: ConversionHandler = {
       };
     }
 
-    throw new Error(
-      `builtin-document: unsupported conversion ${source.id} -> ${target.id}`,
-    );
+    throw new Error(`builtin-document: unsupported conversion ${source.id} -> ${target.id}`);
   },
 };
 
-function makeOutput(
-  content: string,
-  filename: string,
-  target: { mime: string },
-): HandlerOutput {
+function makeOutput(content: string, filename: string, target: { mime: string }): HandlerOutput {
   const bytes = new TextEncoder().encode(content);
   return {
     blob: new Blob([bytes], { type: target.mime }),
     filename,
-    format: lookupFormat(target.mime) ?? { id: filename.split(".").pop() ?? "", label: "", aliases: [], kind: "text", mime: target.mime, lossless: false },
+    format: lookupFormat(target.mime) ?? {
+      id: filename.split(".").pop() ?? "",
+      label: "",
+      aliases: [],
+      kind: "text",
+      mime: target.mime,
+      lossless: false,
+    },
   };
 }
 

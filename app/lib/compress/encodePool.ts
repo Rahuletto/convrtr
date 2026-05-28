@@ -220,7 +220,8 @@ export async function encodeLossyPixels(req: EncodeRequest): Promise<Blob | null
 
     const bytes = await encodeOnMainThread(req);
     return new Blob([bytes], { type: mimeForLossyFormat(req.format) });
-  } catch {
+  } catch (err) {
+    console.error("[encode-lossy] encoding failed:", err);
     return null;
   }
 }

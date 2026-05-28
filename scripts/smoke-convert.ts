@@ -43,7 +43,7 @@ check("lookupFormat('json') is data kind", lookupFormat("json")?.kind === "data"
 // 2. Capabilities for image source include bridges
 const png = lookupFormat("png")!;
 const ids = targetsFor(png).map((f) => f.id).sort();
-const expected = ["avif", "bmp", "csv", "dng", "gif", "heic", "html", "ico", "j2k", "jpg", "json", "jxl", "md", "pbm", "pdf", "pgm", "pgx", "pnm", "ppm", "raw", "svg", "tiff", "txt", "webp"];
+const expected = ["avif","bmp","csv","gif","html","ico","jpg","json","jxl","md","pbm","pdf","pgm","pgx","pnm","ppm","svg","tiff","txt","webp"];
 check(
   "image source excludes self + includes bridges",
   JSON.stringify(ids) === JSON.stringify(expected),
@@ -52,7 +52,7 @@ check(
 
 const pdf = lookupFormat("pdf")!;
 const pdfIds = targetsFor(pdf).map((f) => f.id).sort();
-const pdfExpected = ["avif", "html", "jpg", "json", "md", "png", "txt", "webp"];
+const pdfExpected = ["avif","bmp","csv","docx","epub","gif","html","ico","ini","jpg","json","json5","jsonc","jxl","md","odt","pbm","pgm","pgx","png","pnm","ppm","pptx","rtf","svg","tiff","toml","txt","webp","xlsx","xml","yaml","yaml"];
 check(
   "pdf source → image renders + text extracts",
   JSON.stringify(pdfIds) === JSON.stringify(pdfExpected),

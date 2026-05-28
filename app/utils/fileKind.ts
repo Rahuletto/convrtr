@@ -23,9 +23,24 @@ export function getFileKind(file: File): FileKind {
   if (mime === "text/csv" || ext === "csv") return "csv";
 
   const archiveExts = [
-    "zip", "7z", "7zip", "tar", "gz", "gzip", "tgz", "tar.gz",
-    "bz2", "tbz2", "tar.bz2", "xz", "txz", "tar.xz",
-    "lzma", "iso", "cab", "wim",
+    "zip",
+    "7z",
+    "7zip",
+    "tar",
+    "gz",
+    "gzip",
+    "tgz",
+    "tar.gz",
+    "bz2",
+    "tbz2",
+    "tar.bz2",
+    "xz",
+    "txz",
+    "tar.xz",
+    "lzma",
+    "iso",
+    "cab",
+    "wim",
   ];
   if (
     archiveExts.includes(ext) ||

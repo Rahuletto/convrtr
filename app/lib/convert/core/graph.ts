@@ -1,18 +1,10 @@
-
-import type {
-  ConversionEdge,
-  ConversionRoute,
-  FormatId,
-  HandlerId,
-} from "./types";
+import type { ConversionEdge, ConversionRoute, FormatId, HandlerId } from "./types";
 import { lookupFormat, type FormatSpec } from "@/lib/convert/formats";
-
 
 interface AdjacencyEntry {
   edge: ConversionEdge;
   target: FormatId;
 }
-
 
 export class ConversionGraph {
   private adj = new Map<FormatId, AdjacencyEntry[]>();
@@ -24,7 +16,6 @@ export class ConversionGraph {
   private reachableCache = new Map<FormatId, FormatSpec[]>();
 
   private routeCache = new Map<string, ConversionRoute | null>();
-
 
   addHandler(handlerId: HandlerId, edges: readonly ConversionEdge[]): void {
     this.handlerIds.add(handlerId);
@@ -47,7 +38,6 @@ export class ConversionGraph {
     this.routeCache.clear();
   }
 
-
   reachableFormatIds(sourceId: FormatId): FormatId[] {
     const visited = new Set<FormatId>();
     const queue: FormatId[] = [sourceId];
@@ -59,7 +49,21 @@ export class ConversionGraph {
       for (const { target } of neighbors) {
         if (!visited.has(target)) {
           visited.add(target);
-          queue.push(target);
+
+          const fromSpec = lookupFormat(current);
+          const toSpec = lookupFormat(target);
+          const isMedia = (kind: string) =>
+            kind === "image" || kind === "audio" || kind === "video";
+          const isBridgeEdge = !!(
+            fromSpec &&
+            toSpec &&
+            isMedia(fromSpec.kind) &&
+            !isMedia(toSpec.kind)
+          );
+
+          if (!isBridgeEdge) {
+            queue.push(target);
+          }
         }
       }
     }
@@ -89,11 +93,7 @@ export class ConversionGraph {
     return reachable.includes(targetId);
   }
 
-
-  bestRoute(
-    sourceId: FormatId,
-    targetId: FormatId,
-  ): ConversionRoute | null {
+  bestRoute(sourceId: FormatId, targetId: FormatId): ConversionRoute | null {
     if (sourceId === targetId) {
       return { edges: [], totalCost: 0 };
     }
@@ -123,11 +123,7 @@ export class ConversionGraph {
     return best;
   }
 
-
-  private dijkstra(
-    sourceId: FormatId,
-    targetId: FormatId,
-  ): ConversionRoute | null {
+  private dijkstra(sourceId: FormatId, targetId: FormatId): ConversionRoute | null {
     const dist = new Map<FormatId, number>();
     dist.set(sourceId, 0);
 
@@ -151,6 +147,20 @@ export class ConversionGraph {
       const neighbors = this.adj.get(current) ?? [];
       for (const { edge, target } of neighbors) {
         if (visited.has(target)) continue;
+
+        const fromSpec = lookupFormat(current);
+        const toSpec = lookupFormat(target);
+        const isMedia = (kind: string) => kind === "image" || kind === "audio" || kind === "video";
+        const isBridgeEdge = !!(
+          fromSpec &&
+          toSpec &&
+          isMedia(fromSpec.kind) &&
+          !isMedia(toSpec.kind)
+        );
+
+        if (isBridgeEdge && target !== targetId) {
+          continue;
+        }
 
         const newCost = currentCost + edge.cost;
         const existing = dist.get(target);
@@ -183,7 +193,6 @@ export class ConversionGraph {
 
     return { edges, totalCost };
   }
-
 
   getAllEdges(): readonly ConversionEdge[] {
     return this.allEdges;

@@ -78,8 +78,9 @@ const parseStyle = (style) => {
 };
 
 const handleElement = async (element, styles, zip, layout) => {
-  const pageWidth = parseFloat(layout["fo:page-width"]);
-  const pageHeight = parseFloat(layout["fo:page-height"]);
+  const pageWidth = layout && layout["fo:page-width"] ? parseFloat(layout["fo:page-width"]) : 210;
+  const pageHeight =
+    layout && layout["fo:page-height"] ? parseFloat(layout["fo:page-height"]) : 297;
 
   let htmlTag = element._tag.split(":").pop();
   let attributes = "";
@@ -135,8 +136,13 @@ const handleElement = async (element, styles, zip, layout) => {
       htmlTag = "img";
       const mime = element["draw:mime-type"];
       const path = element["xlink:href"];
-      const base64 = zip.extractBase64(path);
-      attributes += ` src="data:${mime};base64,${base64}"`;
+      try {
+        const base64 = zip.extractBase64(path);
+        attributes += ` src="data:${mime};base64,${base64}"`;
+      } catch (err) {
+        console.warn(`[parseODF] missing embedded image: ${path}`, err);
+        attributes += ` src="" alt="Missing image: ${path}"`;
+      }
       css += "max-width:100%;";
       break;
     }
@@ -170,11 +176,14 @@ const extractDocument = async (bytes, callback) => {
 
   try {
     const documentXML = zip.extractText("content.xml");
-    const stylesXML = zip.extractText("styles.xml");
+    const stylesXML = zip.files.has("styles.xml")
+      ? zip.extractText("styles.xml")
+      : "<styles></styles>";
     const document = parseXML(documentXML);
     const styles = parseXML(stylesXML);
 
     const collectStyles = (element) => {
+      if (!element || !element._children) return [];
       const found = [];
       for (const child of element._children) {
         if (typeof child !== "object") continue;
@@ -186,11 +195,13 @@ const extractDocument = async (bytes, callback) => {
     const allStyles = collectStyles(styles[0]).concat(collectStyles(document[0]));
 
     const masterPage = allStyles.find((c) => c._tag === "style:master-page");
-    const pageLayoutName = masterPage["style:page-layout-name"];
-    const pageStyle = allStyles.find(
-      (c) => c._tag === "style:page-layout" && c["style:name"] === pageLayoutName,
-    );
-    const pageLayoutProperties = getChild(pageStyle, "style:page-layout-properties");
+    const pageLayoutName = masterPage ? masterPage["style:page-layout-name"] : null;
+    const pageStyle = pageLayoutName
+      ? allStyles.find((c) => c._tag === "style:page-layout" && c["style:name"] === pageLayoutName)
+      : null;
+    const pageLayoutProperties = pageStyle
+      ? getChild(pageStyle, "style:page-layout-properties")
+      : null;
 
     const cssClasses = {};
     for (const element of allStyles) {
@@ -232,9 +243,15 @@ const extractDocument = async (bytes, callback) => {
     return css + html;
   } catch (e) {
     console.error("Failed to parse document, using thumbnail instead.\n", e);
-
-    const base64 = zip.extractBase64("Thumbnails/thumbnail.png");
-    return `<img src="data:image/png;base64,${base64}" style="width:100%"></img>`;
+    if (zip && zip.files && zip.files.has("Thumbnails/thumbnail.png")) {
+      try {
+        const base64 = zip.extractBase64("Thumbnails/thumbnail.png");
+        return `<img src="data:image/png;base64,${base64}" style="width:100%"></img>`;
+      } catch (err) {
+        console.error("Failed to extract thumbnail:", err);
+      }
+    }
+    throw e;
   }
 };
 

@@ -1,4 +1,3 @@
-
 import type { FormatSpec } from "./formats";
 import type { DataIR, TabularIR } from "./ir";
 import { encodeCsv, encodeText, encodeJson } from "./encoders/serializers";
@@ -11,7 +10,6 @@ import {
   yamlToJson,
   tomlToJson,
 } from "./bridges/dataBridges";
-
 
 export function stripExtension(name: string): string {
   return name.replace(/\.[^/.]+$/, "");
@@ -41,7 +39,6 @@ function dataIR(value: unknown): DataIR {
   return { kind: "data", value };
 }
 
-
 async function parseJson(file: File): Promise<DataIR> {
   const text = await file.text();
   return dataIR(JSON.parse(text));
@@ -70,13 +67,13 @@ async function parseCsv(file: File): Promise<TabularIR> {
 
 async function parseXlsx(file: File): Promise<DataIR> {
   const arrayBuffer = await file.arrayBuffer();
-  const XLSX = (await import("xlsx")).default;
+  const xlsxModule = await import("xlsx");
+  const XLSX = xlsxModule.default || xlsxModule;
   const workbook = XLSX.read(new Uint8Array(arrayBuffer));
   const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
   const jsonData = XLSX.utils.sheet_to_json(firstSheet);
   return dataIR(jsonData);
 }
-
 
 function encodeAsJson(data: DataIR): Uint8Array {
   return encodeJson(data);
@@ -113,12 +110,23 @@ function encodeAsToml(data: DataIR): Uint8Array {
 }
 
 async function encodeAsXlsx(data: DataIR): Promise<Uint8Array> {
-  const XLSX = (await import("xlsx")).default;
-  const value = data.value;
-  if (!Array.isArray(value) || value.length === 0 || typeof value[0] !== "object") {
-    throw new Error("Cannot encode non-tabular data to XLSX");
+  const xlsxModule = await import("xlsx");
+  const XLSX = xlsxModule.default || xlsxModule;
+  let value = data.value;
+
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    value = [value];
+  } else if (Array.isArray(value)) {
+    if (value.length === 0) {
+      value = [{ message: "Empty Array" }];
+    } else if (typeof value[0] !== "object") {
+      value = value.map((val) => ({ value: val }));
+    }
+  } else {
+    value = [{ value }];
   }
-  const ws = XLSX.utils.json_to_sheet(value);
+
+  const ws = XLSX.utils.json_to_sheet(value as Array<Record<string, unknown>>);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
   return XLSX.write(wb, { type: "array", bookType: "xlsx" });
@@ -128,7 +136,6 @@ async function encodeAsXlsxFromTabular(table: TabularIR): Promise<Uint8Array> {
   const { encodeXlsxFromTabular } = await import("./encoders/tabular");
   return encodeXlsxFromTabular(table);
 }
-
 
 type EncoderFn = (
   source: DataIR | TabularIR,
@@ -166,8 +173,26 @@ const TABULAR_TARGET_ENCODERS: Record<string, EncoderFn> = {
     const data = csvToJson(t as TabularIR);
     return encodeAsTxt(data);
   },
+  yaml: (t) => {
+    const data = csvToJson(t as TabularIR);
+    return encodeAsYaml(data);
+  },
+  yml: (t) => {
+    const data = csvToJson(t as TabularIR);
+    return encodeAsYaml(data);
+  },
+  toml: (t) => {
+    const data = csvToJson(t as TabularIR);
+    return encodeAsToml(data);
+  },
+  xml: (t) => {
+    const data = csvToJson(t as TabularIR);
+    return encodeAsXml(data);
+  },
+  csv: (t) => {
+    return encodeCsv(t as TabularIR);
+  },
 };
-
 
 export async function convertData(
   file: File,

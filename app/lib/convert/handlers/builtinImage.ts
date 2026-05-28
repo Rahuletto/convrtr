@@ -1,4 +1,3 @@
-
 import type {
   ConversionHandler,
   ConversionEdge,
@@ -9,14 +8,43 @@ import { lookupFormat } from "@/lib/convert/formats";
 import { stripExtension } from "@/lib/convert/dataConvert";
 import { encodeText, encodeCsv, encodeJson } from "@/lib/convert/encoders/serializers";
 
-
-const IMAGE_RASTER = ["jpg", "png", "webp", "avif", "gif", "bmp", "tiff", "ico", "jxl", "pgm", "ppm", "pbm", "pnm", "pgx"];
+const IMAGE_DECODE_FORMATS = [
+  "jpg",
+  "png",
+  "webp",
+  "avif",
+  "gif",
+  "bmp",
+  "tiff",
+  "ico",
+  "jxl",
+  "pgm",
+  "ppm",
+  "pbm",
+  "pnm",
+  "pgx",
+];
+const IMAGE_ENCODE_FORMATS = [
+  "jpg",
+  "png",
+  "webp",
+  "avif",
+  "gif",
+  "bmp",
+  "ico",
+  "jxl",
+  "pgm",
+  "ppm",
+  "pbm",
+  "pnm",
+  "pgx",
+];
 const IMAGE_BRIDGES = ["csv", "json", "txt", "md", "html", "pdf", "svg"];
 
 const edges: ConversionEdge[] = [];
 
-for (const from of IMAGE_RASTER) {
-  for (const to of IMAGE_RASTER) {
+for (const from of IMAGE_DECODE_FORMATS) {
+  for (const to of IMAGE_ENCODE_FORMATS) {
     if (from === to) continue;
     edges.push({
       from,
@@ -28,7 +56,7 @@ for (const from of IMAGE_RASTER) {
   }
 }
 
-for (const from of IMAGE_RASTER) {
+for (const from of IMAGE_DECODE_FORMATS) {
   edges.push({
     from,
     to: "svg",
@@ -38,7 +66,7 @@ for (const from of IMAGE_RASTER) {
   });
 }
 
-for (const to of IMAGE_RASTER) {
+for (const to of IMAGE_ENCODE_FORMATS) {
   edges.push({
     from: "svg",
     to,
@@ -48,7 +76,7 @@ for (const to of IMAGE_RASTER) {
   });
 }
 
-for (const from of [...IMAGE_RASTER, "svg"]) {
+for (const from of [...IMAGE_DECODE_FORMATS, "svg"]) {
   for (const to of IMAGE_BRIDGES) {
     edges.push({
       from,
@@ -60,11 +88,9 @@ for (const from of [...IMAGE_RASTER, "svg"]) {
   }
 }
 
-
-
 const EXTRA_IMAGE = ["heic", "tga", "pcx", "psd"];
 for (const from of EXTRA_IMAGE) {
-  for (const to of IMAGE_RASTER) {
+  for (const to of IMAGE_ENCODE_FORMATS) {
     edges.push({
       from,
       to,
@@ -74,7 +100,6 @@ for (const from of EXTRA_IMAGE) {
     });
   }
 }
-
 
 export const builtinImageHandler: ConversionHandler = {
   id: "builtin-image",
@@ -87,24 +112,19 @@ export const builtinImageHandler: ConversionHandler = {
 
     onProgress?.(0.1);
 
-    const { decodeImage, rasterizeVector } = await import(
-      "@/lib/convert/decoders/image"
-    );
+    const { decodeImage, rasterizeVector } = await import("@/lib/convert/decoders/image");
     const { encodeImage } = await import("@/lib/convert/encoders/image");
 
     onProgress?.(0.2);
 
     const decoded = await decodeImage(input.file, source);
-    const raster =
-      decoded.kind === "raster" ? decoded : await rasterizeVector(decoded);
+    const raster = decoded.kind === "raster" ? decoded : await rasterizeVector(decoded);
 
     onProgress?.(0.5);
 
     if (target.kind === "image" || target.id === "svg") {
       if (target.id === "svg") {
-        const { rasterToSvg } = await import(
-          "@/lib/convert/bridges/imageBridges"
-        );
+        const { rasterToSvg } = await import("@/lib/convert/bridges/imageBridges");
         const png = await encodeImage(raster, {
           ...target,
           id: "png",
@@ -126,12 +146,8 @@ export const builtinImageHandler: ConversionHandler = {
       };
     }
 
-    const {
-      rasterToCsvRows,
-      rasterToJson,
-      rasterToAsciiText,
-      rasterToHtml,
-    } = await import("@/lib/convert/bridges/imageBridges");
+    const { rasterToCsvRows, rasterToJson, rasterToAsciiText, rasterToHtml } =
+      await import("@/lib/convert/bridges/imageBridges");
 
     if (target.id === "csv") {
       const table = rasterToCsvRows(raster);
@@ -186,16 +202,11 @@ export const builtinImageHandler: ConversionHandler = {
     }
 
     if (target.id === "pdf") {
-      const { convertImageToPdf } = await import(
-        "@/lib/convert/bridges/pdfBridges"
-      );
+      const { convertImageToPdf } = await import("@/lib/convert/bridges/pdfBridges");
       let bytes: Uint8Array;
       let type: "jpg" | "png";
 
-      if (
-        raster.kind === "raster" &&
-        (source.id === "jpg" || source.id === "jpeg")
-      ) {
+      if (raster.kind === "raster" && (source.id === "jpg" || source.id === "jpeg")) {
         bytes = new Uint8Array(await input.file.arrayBuffer());
         type = "jpg";
       } else if (raster.kind === "raster" && source.id === "png") {
@@ -219,9 +230,7 @@ export const builtinImageHandler: ConversionHandler = {
       };
     }
 
-    throw new Error(
-      `builtin-image: unsupported target ${target.id}`,
-    );
+    throw new Error(`builtin-image: unsupported target ${target.id}`);
   },
 };
 

@@ -16,14 +16,35 @@ function runExclusiveFfmpeg<T>(fn: () => Promise<T>): Promise<T> {
   return next;
 }
 
+function resetFFmpeg() {
+  if (ffmpegInstance) {
+    try {
+      ffmpegInstance.terminate();
+    } catch {}
+    ffmpegInstance = null;
+    loadPromise = null;
+  }
+}
+
 async function getFFmpeg(): Promise<FFmpeg> {
   if (ffmpegInstance?.loaded) return ffmpegInstance;
   if (!loadPromise) {
     loadPromise = (async () => {
       const ffmpeg = new FFmpeg();
+      const origin =
+        typeof window !== "undefined"
+          ? window.location.origin
+          : typeof self !== "undefined" && self.location
+            ? self.location.origin
+            : "";
       await ffmpeg.load({
-        coreURL: "/assets/ffmpeg/ffmpeg-core.js",
-        wasmURL: "/assets/ffmpeg/ffmpeg-core.wasm",
+        coreURL: origin
+          ? `${origin}/assets/ffmpeg/ffmpeg-core.js`
+          : "/assets/ffmpeg/ffmpeg-core.js",
+        wasmURL: origin
+          ? `${origin}/assets/ffmpeg/ffmpeg-core.wasm`
+          : "/assets/ffmpeg/ffmpeg-core.wasm",
+        classWorkerURL: origin ? `${origin}/assets/ffmpeg/worker.js` : "/assets/ffmpeg/worker.js",
       });
       ffmpegInstance = ffmpeg;
       return ffmpeg;
@@ -227,6 +248,9 @@ export async function compressWithFfmpeg(
         return await compressVideo(ffmpeg, file, input, base, index, s);
       }
       return await compressAudio(ffmpeg, file, input, base, index, s);
+    } catch (err) {
+      resetFFmpeg();
+      throw err;
     } finally {
       ffmpeg.off("progress", onProg);
     }
@@ -257,6 +281,7 @@ async function compressVideo(
   const data = await ffmpeg.readFile(out);
   await cleanup(ffmpeg, input, out);
   const buf = data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer);
+  if (buf.byteLength === 0) throw new Error("ffmpeg produced empty video output");
   const mime = VIDEO_MIME[outExt] ?? "video/mp4";
   return {
     blob: new Blob([buf as unknown as ArrayBuffer], { type: mime }),
@@ -290,6 +315,7 @@ async function compressAudio(
   const data = await ffmpeg.readFile(out);
   await cleanup(ffmpeg, input, out);
   const buf = data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer);
+  if (buf.byteLength === 0) throw new Error("ffmpeg produced empty audio output");
   return {
     blob: new Blob([buf as unknown as ArrayBuffer], { type: AUDIO_MIME[outExt] ?? "audio/mpeg" }),
     filename: `${base}_comprzd.${outExt}`,

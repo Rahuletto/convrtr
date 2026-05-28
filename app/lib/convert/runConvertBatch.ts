@@ -55,5 +55,5 @@ export async function runConvertFiles(
     }
   }
 
-  return results;
+  return results.filter((r): r is ConvertResultItem => r !== undefined);
 }

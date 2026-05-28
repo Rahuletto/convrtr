@@ -1,4 +1,3 @@
-
 export type {
   FormatId,
   HandlerId,
@@ -19,12 +18,6 @@ export type {
 
 export { ConversionGraph } from "./graph";
 
-export {
-  getGraph,
-  registerHandler,
-  getHandler,
-  getAllHandlers,
-  resetRegistry,
-} from "./registry";
+export { getGraph, registerHandler, getHandler, getAllHandlers, resetRegistry } from "./registry";
 
 export { executeRoute } from "./execute";

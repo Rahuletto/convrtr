@@ -1,4 +1,3 @@
-
 import type {
   ConversionHandler,
   ConversionEdge,
@@ -7,7 +6,6 @@ import type {
 } from "@/lib/convert/core/types";
 import { lookupFormat } from "@/lib/convert/formats";
 import { stripExtension, stripHtmlTags } from "@/lib/convert/dataConvert";
-
 
 const OFFICE_IDS = ["docx", "pptx", "xlsx", "odt", "odp", "ods"];
 
@@ -19,16 +17,13 @@ const edges: ConversionEdge[] = OFFICE_IDS.map((id) => ({
   lossless: true,
 }));
 
-
 export const officeEnvelopeHandler: ConversionHandler = {
   id: "office-envelope",
   label: "Office Envelope",
   edges,
 
   async convert(input: HandlerInput): Promise<HandlerOutput> {
-    const { convertOfficeToHtml } = await import(
-      "@/lib/convert/officeHtmlWorkerClient"
-    );
+    const { convertOfficeToHtml } = await import("@/lib/convert/officeHtmlWorkerClient");
 
     const base = stripExtension(input.file.name);
     let htmlContent: string;
@@ -40,6 +35,7 @@ export const officeEnvelopeHandler: ConversionHandler = {
     }
 
     if (input.target.id === "html") {
+      if (!htmlContent) throw new Error("office conversion produced empty content");
       return {
         blob: new Blob([htmlContent], { type: "text/html" }),
         filename: `${base}.html`,
@@ -49,6 +45,7 @@ export const officeEnvelopeHandler: ConversionHandler = {
 
     if (input.target.id === "txt") {
       const text = stripHtmlTags(htmlContent);
+      if (!text) throw new Error("office conversion produced empty text");
       return {
         blob: new Blob([text], { type: "text/plain" }),
         filename: `${base}.txt`,

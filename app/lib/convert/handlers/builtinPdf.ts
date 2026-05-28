@@ -1,4 +1,3 @@
-
 import type {
   ConversionHandler,
   ConversionEdge,
@@ -8,7 +7,6 @@ import type {
 import { lookupFormat } from "@/lib/convert/formats";
 import { stripExtension } from "@/lib/convert/dataConvert";
 import { encodeText, encodeJson } from "@/lib/convert/encoders/serializers";
-
 
 const PDF_IMAGE_TARGETS = ["png", "jpg", "webp", "avif"];
 
@@ -26,7 +24,6 @@ const edges: ConversionEdge[] = [
   { from: "pdf", to: "json", cost: 1.5, handlerId: "builtin-pdf", lossless: true },
 ];
 
-
 export const builtinPdfHandler: ConversionHandler = {
   id: "builtin-pdf",
   label: "Built-in PDF",
@@ -39,9 +36,7 @@ export const builtinPdfHandler: ConversionHandler = {
     if (target.kind === "image" && target.id !== "svg") {
       const { decodePdfPages } = await import("@/lib/convert/decoders/pdf");
       const { encodeImage } = await import("@/lib/convert/encoders/image");
-      const { stitchPagesVertical } = await import(
-        "@/lib/convert/bridges/pdfBridges"
-      );
+      const { stitchPagesVertical } = await import("@/lib/convert/bridges/pdfBridges");
 
       const pages = await decodePdfPages(input.file, 2);
       const stitched = stitchPagesVertical(pages);
@@ -66,9 +61,7 @@ export const builtinPdfHandler: ConversionHandler = {
 
     if (target.id === "md") {
       const { extractPdfText } = await import("@/lib/convert/decoders/pdf");
-      const { pdfTextToMarkdown } = await import(
-        "@/lib/convert/bridges/pdfBridges"
-      );
+      const { pdfTextToMarkdown } = await import("@/lib/convert/bridges/pdfBridges");
       const text = await extractPdfText(input.file);
       const md = pdfTextToMarkdown(text, base);
       return {
@@ -80,9 +73,7 @@ export const builtinPdfHandler: ConversionHandler = {
 
     if (target.id === "html") {
       const { extractPdfText } = await import("@/lib/convert/decoders/pdf");
-      const { pdfTextToHtml } = await import(
-        "@/lib/convert/bridges/pdfBridges"
-      );
+      const { pdfTextToHtml } = await import("@/lib/convert/bridges/pdfBridges");
       const text = await extractPdfText(input.file);
       const html = pdfTextToHtml(text, base);
       return {
@@ -93,9 +84,7 @@ export const builtinPdfHandler: ConversionHandler = {
     }
 
     if (target.id === "json") {
-      const { extractPdfStructured } = await import(
-        "@/lib/convert/decoders/pdf"
-      );
+      const { extractPdfStructured } = await import("@/lib/convert/decoders/pdf");
       const data = await extractPdfStructured(input.file);
       return {
         blob: new Blob([encodeJson(data)], { type: target.mime }),
@@ -104,9 +93,7 @@ export const builtinPdfHandler: ConversionHandler = {
       };
     }
 
-    throw new Error(
-      `builtin-pdf: unsupported target ${target.id}`,
-    );
+    throw new Error(`builtin-pdf: unsupported target ${target.id}`);
   },
 };
 

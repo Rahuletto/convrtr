@@ -1,4 +1,3 @@
-
 import { type ReactNode } from "react";
 import { IoTrash } from "react-icons/io5";
 import VideoThumbnail from "@/components/VideoThumbnail";
@@ -164,21 +163,22 @@ export default function FileRow({
         </p>
       </div>
 
-      {!processing && (
-        result
-          ? dropdownSlot
-          : <>
-              <button
-                type="button"
-                onClick={() => onRemove(index)}
-                className="p-2 rounded-full opacity-0 group-hover:opacity-100 hover:bg-red cursor-pointer transition-all duration-150"
-                title="Remove"
-              >
-                <IoTrash size={20} />
-              </button>
-              {dropdownSlot}
-            </>
-      )}
+      {!processing &&
+        (result ? (
+          dropdownSlot
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => onRemove(index)}
+              className="p-2 rounded-full opacity-0 group-hover:opacity-100 hover:bg-red cursor-pointer transition-all duration-150"
+              title="Remove"
+            >
+              <IoTrash size={20} />
+            </button>
+            {dropdownSlot}
+          </>
+        ))}
     </div>
   );
 }

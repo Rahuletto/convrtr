@@ -47,5 +47,5 @@ export async function runCompress(
     }
   }
 
-  return results;
+  return results.filter((r): r is CompressResultItem => r !== undefined);
 }

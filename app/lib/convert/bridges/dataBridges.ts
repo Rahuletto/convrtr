@@ -149,10 +149,15 @@ function serializeToml(obj: Record<string, unknown>, prefix = ""): string {
 }
 
 export function jsonToToml(data: unknown): string {
-  if (typeof data !== "object" || Array.isArray(data) || data === null) {
-    throw new Error("TOML requires a root object / key-value table");
+  let rootObj: Record<string, unknown>;
+  if (Array.isArray(data)) {
+    rootObj = { items: data };
+  } else if (typeof data === "object" && data !== null) {
+    rootObj = data as Record<string, unknown>;
+  } else {
+    rootObj = { value: data };
   }
-  return serializeToml(data as Record<string, unknown>).trim() + "\n";
+  return serializeToml(rootObj).trim() + "\n";
 }
 
 export function tomlToJson(tomlText: string): unknown {

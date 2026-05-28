@@ -84,15 +84,27 @@ const paraPropsToCSS = (pPr) => {
     css += `text-align:${direction};`;
   });
   useProperty(pPr, ["w:shd", "w:fill"], (val) => (css += `background:#${val};`));
-  useProperty(pPr, ["w:spacing", "w:before"], (val) => (css += `margin-top:${Number(val) / 20}pt;`));
-  useProperty(pPr, ["w:spacing", "w:after"], (val) => (css += `margin-bottom:${Number(val) / 20}pt;`));
+  useProperty(
+    pPr,
+    ["w:spacing", "w:before"],
+    (val) => (css += `margin-top:${Number(val) / 20}pt;`),
+  );
+  useProperty(
+    pPr,
+    ["w:spacing", "w:after"],
+    (val) => (css += `margin-bottom:${Number(val) / 20}pt;`),
+  );
   useProperty(pPr, ["w:spacing", "w:line"], (val) => {
     const n = Number(val);
     if (n > 0) css += `line-height:${(n / 240).toFixed(2)};`;
   });
   useProperty(pPr, ["w:ind", "w:left"], (val) => (css += `margin-left:${Number(val) / 20}pt;`));
   useProperty(pPr, ["w:ind", "w:right"], (val) => (css += `margin-right:${Number(val) / 20}pt;`));
-  useProperty(pPr, ["w:ind", "w:firstLine"], (val) => (css += `text-indent:${Number(val) / 20}pt;`));
+  useProperty(
+    pPr,
+    ["w:ind", "w:firstLine"],
+    (val) => (css += `text-indent:${Number(val) / 20}pt;`),
+  );
 
   return css;
 };
@@ -207,7 +219,11 @@ const processParagraph = async (p, media, listLevel, docxStyles) => {
   });
 
   // Apply default style class if no explicit paragraph style
-  if (!hasExplicitStyle && docxStyles?.defaultStyleId && docxStyles.styleMap[docxStyles.defaultStyleId]) {
+  if (
+    !hasExplicitStyle &&
+    docxStyles?.defaultStyleId &&
+    docxStyles.styleMap[docxStyles.defaultStyleId]
+  ) {
     pClass = docxStyles.styleMap[docxStyles.defaultStyleId];
   }
 
@@ -275,10 +291,15 @@ const processParagraph = async (p, media, listLevel, docxStyles) => {
               (cy) => (height = emuToPt(cy) + "pt"),
             );
 
-            const path = "word/" + target;
-            const base64 = media.zip.extractBase64(path);
-            const mime = media.types.find((c) => c.PartName === "/" + path)?.ContentType;
-            html += `<img src="data:${mime};base64,${base64}" style="width:${width};height:${height}"></img>`;
+            try {
+              const path = "word/" + target;
+              const base64 = media.zip.extractBase64(path);
+              const mime = media.types.find((c) => c.PartName === "/" + path)?.ContentType;
+              html += `<img src="data:${mime};base64,${base64}" style="width:${width};height:${height}"></img>`;
+            } catch (err) {
+              console.warn(`[parseDOCX] missing embedded image: word/${target}`, err);
+              html += `<img src="" alt="Missing image: word/${target}" style="width:${width};height:${height}"></img>`;
+            }
           } finally {
             resolve();
           }

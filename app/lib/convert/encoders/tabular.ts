@@ -6,7 +6,7 @@ import type { TabularIR, DataIR } from "@/lib/convert/ir";
 
 export async function encodeXlsxFromTabular(table: TabularIR): Promise<Uint8Array> {
   const XLSX = await import("xlsx");
-  const xlsx = XLSX.default;
+  const xlsx = XLSX.default || XLSX;
 
   const wsData = [table.rows[0], ...table.rows.slice(1)];
   const ws = xlsx.utils.aoa_to_sheet(wsData);
@@ -18,7 +18,7 @@ export async function encodeXlsxFromTabular(table: TabularIR): Promise<Uint8Arra
 
 export async function encodeXlsxFromJson(data: DataIR): Promise<Uint8Array | null> {
   const XLSX = await import("xlsx");
-  const xlsx = XLSX.default;
+  const xlsx = XLSX.default || XLSX;
 
   const value = data.value;
   if (!Array.isArray(value) || value.length === 0 || typeof value[0] !== "object") {
@@ -34,7 +34,7 @@ export async function encodeXlsxFromJson(data: DataIR): Promise<Uint8Array | nul
 
 export async function encodeCsvFromJson(data: DataIR): Promise<Uint8Array | null> {
   const XLSX = await import("xlsx");
-  const xlsx = XLSX.default;
+  const xlsx = XLSX.default || XLSX;
 
   const value = data.value;
   if (!Array.isArray(value) || value.length === 0 || typeof value[0] !== "object") {

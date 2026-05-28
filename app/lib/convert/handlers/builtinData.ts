@@ -1,4 +1,3 @@
-
 import type {
   ConversionHandler,
   ConversionEdge,
@@ -7,7 +6,6 @@ import type {
 } from "@/lib/convert/core/types";
 import { lookupFormat } from "@/lib/convert/formats";
 import { convertData } from "@/lib/convert/dataConvert";
-
 
 const DATA_IDS = ["json", "xml", "yaml", "yml", "toml", "csv", "xlsx"];
 const DATA_TARGETS = ["json", "csv", "html", "md", "txt", "xml", "yaml", "yml", "toml", "xlsx"];
@@ -30,7 +28,6 @@ function buildEdges(): ConversionEdge[] {
   }
   return edges;
 }
-
 
 export const builtinDataHandler: ConversionHandler = {
   id: "builtin-data",

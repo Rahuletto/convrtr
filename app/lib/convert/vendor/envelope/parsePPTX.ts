@@ -125,9 +125,14 @@ const processParagraph = async (p, media, listLevel, themeFonts) => {
             if (!target) return resolve();
 
             const path = "word/" + target;
-            const base64 = media.zip.extractBase64(path);
-            const mime = media.types.find((c) => c.PartName === "/" + path)?.ContentType;
-            html += `<img src="data:${mime};base64,${base64}" style="max-width:100%"></img>`;
+            try {
+              const base64 = media.zip.extractBase64(path);
+              const mime = media.types.find((c) => c.PartName === "/" + path)?.ContentType;
+              html += `<img src="data:${mime};base64,${base64}" style="max-width:100%"></img>`;
+            } catch (err) {
+              console.warn(`[parsePPTX] missing embedded image: word/${target}`, err);
+              html += `<img src="" alt="Missing image: word/${target}" style="max-width:100%"></img>`;
+            }
           } finally {
             resolve();
           }

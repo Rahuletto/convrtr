@@ -1,0 +1,4 @@
+Hello World. This is a plain text test file for the conversion engine.
+It contains multiple lines to test line wrapping and formatting.
+Line 3: The quick brown fox jumps over the lazy dog.
+Line 4: 0123456789 !@#$%^&*()

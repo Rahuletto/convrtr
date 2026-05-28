@@ -2,8 +2,8 @@
 // Vendored from p2r3/envelope (GPL); converted to TypeScript module syntax for convrtr.
 class ZIPExtractor {
   constructor(bytes) {
-    this.buffer = bytes.buffer;
-    this.view = new DataView(bytes.buffer);
+    this.buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    this.view = new DataView(this.buffer);
     this.files = new Map();
     this.parseCentralDirectory();
   }

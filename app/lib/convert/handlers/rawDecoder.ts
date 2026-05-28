@@ -24,11 +24,16 @@ import { imageMagickHandler } from "@/lib/convert/handlers/imageMagick";
 // ── All RAW camera format IDs ──────────────────────────────────────────────
 export const ALL_RAW_FORMATS = [
   // Nikon
-  "nef", "nrw",
+  "nef",
+  "nrw",
   // Canon
-  "cr2", "crw", "cr3",
+  "cr2",
+  "crw",
+  "cr3",
   // Sony
-  "arw", "srf", "sr2",
+  "arw",
+  "srf",
+  "sr2",
   // Fujifilm
   "raf",
   // Olympus / OM
@@ -36,7 +41,8 @@ export const ALL_RAW_FORMATS = [
   // Panasonic
   "rw2",
   // Pentax / Ricoh
-  "pef", "ptx",
+  "pef",
+  "ptx",
   // Samsung
   "srw",
   // Leica
@@ -46,21 +52,29 @@ export const ALL_RAW_FORMATS = [
   // Epson
   "erf",
   // Kodak
-  "dcr", "kdc", "k25", "dcs", "drf",
+  "dcr",
+  "kdc",
+  "k25",
+  "dcs",
+  "drf",
   // Mamiya
   "mef",
   // Minolta / Konica-Minolta
-  "mrw", "mdc",
+  "mrw",
+  "mdc",
   // Hasselblad
-  "3fr", "fff",
+  "3fr",
+  "fff",
   // Phase One / Capture One
-  "iiq", "cap",
+  "iiq",
+  "cap",
   // Casio
   "bay",
   // RED Cinema
   "r3d",
   // Adobe / generic
-  "dng", "raw",
+  "dng",
+  "raw",
   // Leaf / Sinar
   "mos",
 ];
@@ -120,7 +134,9 @@ async function tryDcraw(file: File): Promise<Uint8Array | null> {
       }
     } catch (inner: unknown) {
       const msg = inner instanceof Error ? inner.message : String(inner);
-      const underlying = /Cannot assign to read only property 'stack' of object 'Error: (.+)'/.exec(msg);
+      const underlying = /Cannot assign to read only property 'stack' of object 'Error: (.+)'/.exec(
+        msg,
+      );
       throw new Error(`dcraw: ${underlying ? underlying[1] : msg}`);
     } finally {
       // Restore the original stack descriptor after dcraw execution
@@ -134,7 +150,10 @@ async function tryDcraw(file: File): Promise<Uint8Array | null> {
     }
 
     // Decode the TIFF, then re-encode as PNG for the next step
-    const tiffBuffer = tiffBytes.buffer.slice(tiffBytes.byteOffset, tiffBytes.byteOffset + tiffBytes.byteLength);
+    const tiffBuffer = tiffBytes.buffer.slice(
+      tiffBytes.byteOffset,
+      tiffBytes.byteOffset + tiffBytes.byteLength,
+    );
     const { decodeTiff } = await import("@/lib/convert/decoders/image");
     const { encodeImage } = await import("@/lib/convert/encoders/image");
     const ir = await decodeTiff(tiffBuffer);
@@ -195,7 +214,7 @@ export const rawDecoderHandler: ConversionHandler = {
 
     throw new Error(
       `Could not decode RAW file (${input.source.label}). ` +
-      `The camera model or format variant may not be supported.`,
+        `The camera model or format variant may not be supported.`,
     );
   },
 };

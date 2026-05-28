@@ -13,8 +13,6 @@ const edges: ConversionEdge[] = [
   { from: "sqlite", to: "csv", cost: 2.0, handlerId: "sqlite", lossless: true },
 ];
 
-
-
 export const sqliteHandler: ConversionHandler = {
   id: "sqlite",
   label: "SQLite",
@@ -22,15 +20,24 @@ export const sqliteHandler: ConversionHandler = {
 
   async convert(input: HandlerInput): Promise<HandlerOutput> {
     const initSqlJs = (await import("sql.js")).default;
-    const SQL = await initSqlJs();
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : typeof self !== "undefined" && self.location
+          ? self.location.origin
+          : "";
+    const SQL = await initSqlJs({
+      locateFile: (file) => (origin ? `${origin}/assets/sql-js/${file}` : `/assets/sql-js/${file}`),
+    });
     const bytes = new Uint8Array(await input.file.arrayBuffer());
     const db = new SQL.Database(bytes);
     const base = stripExtension(input.file.name);
 
-    const tablesResult = db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
-    const tableNames = tablesResult.length > 0
-      ? tablesResult[0].values.map((r) => String(r[0]))
-      : [];
+    const tablesResult = db.exec(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
+    );
+    const tableNames =
+      tablesResult.length > 0 ? tablesResult[0].values.map((r) => String(r[0])) : [];
 
     if (input.target.id === "json") {
       const data: Record<string, unknown[]> = {};
@@ -80,7 +87,9 @@ export const sqliteHandler: ConversionHandler = {
       }
       const { encodeCsv } = await import("@/lib/convert/encoders/serializers");
       return {
-        blob: new Blob([encodeCsv({ kind: "tabular", rows: csvRows })], { type: input.target.mime }),
+        blob: new Blob([encodeCsv({ kind: "tabular", rows: csvRows })], {
+          type: input.target.mime,
+        }),
         filename: `${base}.csv`,
         format: lookupFormat("csv")!,
       };

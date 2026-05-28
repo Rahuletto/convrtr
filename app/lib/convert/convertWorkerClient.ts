@@ -15,10 +15,12 @@ function getWorker(): Worker | null {
   if (worker) return worker;
 
   try {
-    worker = new Worker(
-      new URL("./workers/convertWorker.ts", import.meta.url),
-      { type: "module", name: "convrtr-convert" },
-    );
+    let workerUrl = new URL("./workers/convertWorker.ts", import.meta.url);
+    if (workerUrl.protocol === "file:") {
+      workerUrl = new URL("/app/lib/convert/workers/convertWorker.ts", self.location.origin);
+    }
+
+    worker = new Worker(workerUrl, { type: "module", name: "convrtr-convert" });
 
     worker.addEventListener("message", (event: MessageEvent) => {
       const data = event.data;
@@ -26,13 +28,13 @@ function getWorker(): Worker | null {
       if (!job) return;
       pending.delete(data.id);
 
-      if (data.ok) {
+      if (data.ok && data.bytes?.byteLength > 0) {
         job.resolve({
           blob: new Blob([data.bytes], { type: data.mime }),
           filename: data.filename,
         });
       } else {
-        job.reject(new Error(data.error));
+        job.reject(new Error(data.error || "convert worker returned empty result"));
       }
     });
 
@@ -49,9 +51,47 @@ function getWorker(): Worker | null {
 
     return worker;
   } catch (err) {
-    console.error("[convert-worker] failed to create:", err);
-    workerBroken = true;
-    return null;
+    try {
+      const fallbackUrl = new URL(
+        "/app/lib/convert/workers/convertWorker.ts",
+        self.location.origin,
+      );
+      worker = new Worker(fallbackUrl, { type: "module", name: "convrtr-convert" });
+
+      worker.addEventListener("message", (event: MessageEvent) => {
+        const data = event.data;
+        const job = pending.get(data.id);
+        if (!job) return;
+        pending.delete(data.id);
+
+        if (data.ok && data.bytes?.byteLength > 0) {
+          job.resolve({
+            blob: new Blob([data.bytes], { type: data.mime }),
+            filename: data.filename,
+          });
+        } else {
+          job.reject(new Error(data.error || "convert worker returned empty result"));
+        }
+      });
+
+      worker.addEventListener("error", (event) => {
+        console.error("[convert-worker] error:", event.message);
+        for (const job of pending.values()) {
+          job.reject(new Error(event.message || "Convert worker failed"));
+        }
+        pending.clear();
+        worker?.terminate();
+        worker = null;
+        workerBroken = true;
+      });
+
+      return worker;
+    } catch (fallbackErr) {
+      console.error("[convert-worker] failed to create:", err);
+      console.error("[convert-worker] fallback failed:", fallbackErr);
+      workerBroken = true;
+      return null;
+    }
   }
 }
 
@@ -74,22 +114,25 @@ export function convertInWorker(
     pending.set(id, { resolve, reject });
 
     file.arrayBuffer().then((bytes) => {
-      w.postMessage({
-        id,
-        handlerId,
-        sourceId,
-        sourceMime,
-        targetId,
-        targetMime,
-        filename: file.name,
-        bytes,
-        options,
-      }, [bytes]);
+      w.postMessage(
+        {
+          id,
+          handlerId,
+          sourceId,
+          sourceMime,
+          targetId,
+          targetMime,
+          filename: file.name,
+          bytes,
+          options,
+        },
+        [bytes],
+      );
     }, reject);
   });
 }
 
-const OFFHANDLER_IDS = new Set([
+const _OFFHANDLER_IDS = new Set([
   // RAW-heavy and WASM-heavy handlers that are safe off-main-thread.
   "raw-decoder",
   "imagemagick",
@@ -102,5 +145,10 @@ const OFFHANDLER_IDS = new Set([
 ]);
 
 export function shouldUseWorker(handlerId: string): boolean {
-  return OFFHANDLER_IDS.has(handlerId);
+  // Disabled until Manic dev serves module worker entries as JS (currently
+  // returns HTML for /app/lib/... worker source paths, causing MIME failures).
+  // Keep allowlist above for quick re-enable once worker asset routing is fixed.
+  void handlerId;
+  void _OFFHANDLER_IDS;
+  return false;
 }

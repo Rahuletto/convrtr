@@ -42,11 +42,12 @@ function registerAllHandlerEdges(): void {
   registerHandler(builtinMediaHandler);
   registerHandler(configHandler);
   registerHandler(imageMagickHandler);
-  registerHandler(rawDecoderHandler);  // must come after imageMagick; wins by lower edge cost
+  registerHandler(rawDecoderHandler); // must come after imageMagick; wins by lower edge cost
   registerHandler(archiveHandler);
   registerHandler(fontHandler);
   registerHandler(sqliteHandler);
   registerHandler(pandocHandler);
+  registerHandler(epub2everythingHandler);
 }
 
 import { builtinDataHandler } from "@/lib/convert/handlers/builtinData";
@@ -62,3 +63,4 @@ import { archiveHandler } from "@/lib/convert/handlers/archive";
 import { fontHandler } from "@/lib/convert/handlers/font";
 import { sqliteHandler } from "@/lib/convert/handlers/sqlite";
 import { pandocHandler } from "@/lib/convert/handlers/pandoc";
+import { epub2everythingHandler } from "@/lib/convert/handlers/epub2everything";

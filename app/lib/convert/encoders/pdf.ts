@@ -10,17 +10,7 @@ const DPI = 96;
 const PT_PER_INCH = 72;
 const SCALE = 2;
 
-const PAGE_WIDTH_PX = Math.round((PAGE_WIDTH_PT / PT_PER_INCH) * DPI * SCALE);
 const PAGE_HEIGHT_PX = Math.round((PAGE_HEIGHT_PT / PT_PER_INCH) * DPI * SCALE);
-
-function escapeXml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
 
 function buildFullDocument(html: string, contentWidthPx: number): string {
   const marginPx = Math.round((56.69 / PT_PER_INCH) * DPI);
@@ -50,13 +40,20 @@ ul,ol{margin:4pt 0;padding-left:20pt}
 </style></head><body>${html}</body></html>`;
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
+function canvasHasMeaningfulContent(canvas: HTMLCanvasElement): boolean {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return false;
+  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const stride = 16 * 4;
+  for (let i = 0; i < data.length; i += stride) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const a = data[i + 3];
+    if (a === 0) continue;
+    if (r < 250 || g < 250 || b < 250) return true;
+  }
+  return false;
 }
 
 function sanitizeHtmlForCanvas(html: string): string {
@@ -89,100 +86,208 @@ function isCanvasSecurityError(error: unknown): boolean {
   return error.name === "SecurityError" || /tainted canvases/i.test(error.message);
 }
 
-async function renderHtmlToPdf(fullHtml: string): Promise<Uint8Array> {
-  const contentWidthPx = Math.round((PAGE_WIDTH_PT - 56.69 * 2) / PT_PER_INCH * DPI);
+function htmlToPlainText(html: string): string {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const extracted = (doc.body.textContent ?? "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  if (extracted.length > 0) return extracted;
+  const coarse = html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return coarse.length > 0 ? coarse : "Unable to render HTML content. Showing fallback output.";
+}
 
-  // Measure content height by rendering in a hidden div
-  const measureDiv = document.createElement("div");
-  measureDiv.style.cssText = `position:fixed;left:-9999px;top:0;width:${contentWidthPx}px;visibility:hidden;pointer-events:none`;
-  measureDiv.innerHTML = fullHtml;
-  document.body.appendChild(measureDiv);
-  const contentHeightPx = measureDiv.scrollHeight;
-  document.body.removeChild(measureDiv);
+async function renderPlainTextPdf(text: string): Promise<Uint8Array> {
+  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+  const pdfDoc = await PDFDocument.create();
+  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const fontSize = 11;
+  const lineHeight = 15;
+  const margin = 48;
+  const usableWidth = PAGE_WIDTH_PT - margin * 2;
+  const maxLines = Math.floor((PAGE_HEIGHT_PT - margin * 2) / lineHeight);
 
-  const totalHeightPx = Math.max(contentHeightPx, PAGE_HEIGHT_PX);
-  const pageCount = Math.ceil(totalHeightPx / PAGE_HEIGHT_PX);
+  const lines: string[] = [];
+  for (const rawLine of text.split("\n")) {
+    if (rawLine.length === 0) {
+      lines.push("");
+      continue;
+    }
 
-  // Render full content as SVG foreignObject image
-  const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${PAGE_WIDTH_PX}" height="${Math.max(totalHeightPx * SCALE, PAGE_HEIGHT_PX)}">
-    <foreignObject width="100%" height="100%">
-      ${escapeXml(fullHtml)}
-    </foreignObject>
-  </svg>`;
-
-  const svgBlob = new Blob([svgContent], { type: "image/svg+xml;charset=utf-8" });
-  const url = URL.createObjectURL(svgBlob);
-
-  let img: HTMLImageElement;
-  try {
-    img = await loadImage(url);
-  } finally {
-    URL.revokeObjectURL(url);
+    const words = rawLine.split(/\s+/);
+    let line = "";
+    for (const word of words) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (font.widthOfTextAtSize(candidate, fontSize) <= usableWidth) {
+        line = candidate;
+      } else {
+        if (line) lines.push(line);
+        line = word;
+      }
+    }
+    if (line) lines.push(line);
   }
 
-  // Draw to full-height canvas
-  const fullCanvas = document.createElement("canvas");
-  fullCanvas.width = PAGE_WIDTH_PX;
-  fullCanvas.height = Math.max(img.naturalHeight, PAGE_HEIGHT_PX);
-  const ctx = fullCanvas.getContext("2d")!;
-  ctx.scale(SCALE, SCALE);
-  ctx.drawImage(img, 0, 0);
-
-  // Build PDF page by page
-  const { PDFDocument } = await import("pdf-lib");
-  const pdfDoc = await PDFDocument.create();
-
-  const pageWidthPt = PAGE_WIDTH_PT;
-  const pageHeightPt = PAGE_HEIGHT_PT;
-
-  for (let p = 0; p < pageCount; p++) {
-    const srcY = p * PAGE_HEIGHT_PX;
-    const srcH = Math.min(PAGE_HEIGHT_PX, fullCanvas.height - srcY);
-
-    const pageCanvas = document.createElement("canvas");
-    pageCanvas.width = PAGE_WIDTH_PX;
-    pageCanvas.height = srcH;
-    const pageCtx = pageCanvas.getContext("2d")!;
-    pageCtx.drawImage(fullCanvas, 0, srcY, PAGE_WIDTH_PX, srcH, 0, 0, PAGE_WIDTH_PX, srcH);
-
-    const pageBlob = await new Promise<Blob>((resolve, reject) => {
-      try {
-        pageCanvas.toBlob((b) => {
-          if (!b) {
-            reject(new Error("Failed to render page PNG blob"));
-            return;
-          }
-          resolve(b);
-        }, "image/png");
-      } catch (error) {
-        reject(error);
-      }
-    });
-    const pageBytes = new Uint8Array(await pageBlob.arrayBuffer());
-    const pngImage = await pdfDoc.embedPng(pageBytes);
-
-    const pdfPage = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
-    pdfPage.drawImage(pngImage, {
-      x: 0,
-      y: pageHeightPt - (srcH / SCALE / PT_PER_INCH * PT_PER_INCH),
-      width: pageWidthPt,
-      height: srcH / SCALE,
-    });
+  const pageCount = Math.max(1, Math.ceil(lines.length / Math.max(1, maxLines)));
+  for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+    const page = pdfDoc.addPage([PAGE_WIDTH_PT, PAGE_HEIGHT_PT]);
+    const start = pageIndex * maxLines;
+    const end = Math.min(lines.length, start + maxLines);
+    for (let i = start; i < end; i++) {
+      const y = PAGE_HEIGHT_PT - margin - (i - start) * lineHeight;
+      page.drawText(lines[i] ?? "", {
+        x: margin,
+        y,
+        size: fontSize,
+        font,
+      });
+    }
   }
 
   return await pdfDoc.save();
 }
 
+async function renderHtmlToPdf(fullHtml: string): Promise<Uint8Array> {
+  const contentWidthPx = Math.round(((PAGE_WIDTH_PT - 56.69 * 2) / PT_PER_INCH) * DPI);
+  const iframe = document.createElement("iframe");
+  iframe.style.cssText = [
+    "position:fixed",
+    "left:-100000px",
+    "top:0",
+    `width:${contentWidthPx}px`,
+    "height:10000px",
+    "border:0",
+    "background:#fff",
+    "pointer-events:none",
+    "z-index:-1",
+  ].join(";");
+  document.body.appendChild(iframe);
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      iframe.onload = () => resolve();
+      iframe.onerror = () => reject(new Error("Failed to initialize PDF render iframe"));
+      iframe.srcdoc = fullHtml;
+    });
+
+    const frameWindow = iframe.contentWindow;
+    const frameDocument = iframe.contentDocument;
+    if (!frameWindow || !frameDocument || !frameDocument.body) {
+      throw new Error("Failed to access PDF render iframe document");
+    }
+    if (frameDocument.fonts?.ready) {
+      await frameDocument.fonts.ready;
+    }
+    await new Promise((resolve) => frameWindow.requestAnimationFrame(() => resolve(undefined)));
+    await new Promise((resolve) => frameWindow.requestAnimationFrame(() => resolve(undefined)));
+
+    const html2canvas = (await import("html2canvas")).default;
+    const width = Math.max(
+      1,
+      Math.ceil(
+        frameDocument.documentElement.scrollWidth ||
+          frameDocument.body.scrollWidth ||
+          contentWidthPx,
+      ),
+    );
+    const height = Math.max(
+      1,
+      Math.ceil(
+        frameDocument.documentElement.scrollHeight ||
+          frameDocument.body.scrollHeight ||
+          PAGE_HEIGHT_PX,
+      ),
+    );
+
+    const fullCanvas = await html2canvas(frameDocument.body, {
+      backgroundColor: "#ffffff",
+      scale: SCALE,
+      useCORS: true,
+      logging: false,
+      width,
+      height,
+      windowWidth: width,
+      windowHeight: height,
+    });
+    if (!canvasHasMeaningfulContent(fullCanvas)) {
+      throw new Error("HTML rendered to a blank canvas");
+    }
+
+    // Build PDF page by page
+    const { PDFDocument } = await import("pdf-lib");
+    const pdfDoc = await PDFDocument.create();
+
+    const pageWidthPt = PAGE_WIDTH_PT;
+    const pageHeightPt = PAGE_HEIGHT_PT;
+    const pageCount = Math.ceil(fullCanvas.height / PAGE_HEIGHT_PX);
+
+    for (let p = 0; p < pageCount; p++) {
+      const srcY = p * PAGE_HEIGHT_PX;
+      const srcH = Math.min(PAGE_HEIGHT_PX, fullCanvas.height - srcY);
+
+      const pageCanvas = document.createElement("canvas");
+      pageCanvas.width = fullCanvas.width;
+      pageCanvas.height = srcH;
+      const pageCtx = pageCanvas.getContext("2d")!;
+      pageCtx.drawImage(fullCanvas, 0, srcY, fullCanvas.width, srcH, 0, 0, fullCanvas.width, srcH);
+
+      const pageBlob = await new Promise<Blob>((resolve, reject) => {
+        try {
+          pageCanvas.toBlob((b) => {
+            if (!b) {
+              reject(new Error("Failed to render page PNG blob"));
+              return;
+            }
+            resolve(b);
+          }, "image/png");
+        } catch (error) {
+          reject(error);
+        }
+      });
+      const pageBytes = new Uint8Array(await pageBlob.arrayBuffer());
+      const pngImage = await pdfDoc.embedPng(pageBytes);
+
+      const pdfPage = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
+      const drawHeightPt = (srcH / fullCanvas.width) * pageWidthPt;
+      pdfPage.drawImage(pngImage, {
+        x: 0,
+        y: pageHeightPt - drawHeightPt,
+        width: pageWidthPt,
+        height: drawHeightPt,
+      });
+    }
+
+    return await pdfDoc.save();
+  } finally {
+    iframe.remove();
+  }
+}
+
 export async function htmlToPdf(html: string): Promise<Uint8Array> {
-  const contentWidthPx = Math.round((PAGE_WIDTH_PT - 56.69 * 2) / PT_PER_INCH * DPI);
+  const contentWidthPx = Math.round(((PAGE_WIDTH_PT - 56.69 * 2) / PT_PER_INCH) * DPI);
   const fullHtml = buildFullDocument(html, contentWidthPx);
   try {
     return await renderHtmlToPdf(fullHtml);
   } catch (error) {
-    if (!isCanvasSecurityError(error)) throw error;
-    console.warn("[htmlToPdf] canvas tainted; retrying with sanitized HTML.");
+    console.warn("[htmlToPdf] primary renderer failed; retrying with sanitized HTML.", error);
     const safeHtml = sanitizeHtmlForCanvas(html);
     const safeDocument = buildFullDocument(safeHtml, contentWidthPx);
-    return await renderHtmlToPdf(safeDocument);
+    try {
+      return await renderHtmlToPdf(safeDocument);
+    } catch (secondError) {
+      if (isCanvasSecurityError(secondError)) {
+        console.warn("[htmlToPdf] canvas tainted after sanitize; falling back to text-only PDF.");
+      } else {
+        console.warn(
+          "[htmlToPdf] sanitized renderer failed; falling back to text-only PDF.",
+          secondError,
+        );
+      }
+      const fallbackText = htmlToPlainText(safeHtml) || htmlToPlainText(html);
+      return await renderPlainTextPdf(fallbackText);
+    }
   }
 }

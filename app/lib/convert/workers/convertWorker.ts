@@ -28,16 +28,28 @@ interface ConvertFailure {
   error: string;
 }
 
-const HANDLER_MAP: Record<string, () => Promise<{ default: { convert: (input: { file: File; source: FormatSpec; target: FormatSpec; options?: ConvertOptions }) => Promise<HandlerOutput> } }>> = {
+const HANDLER_MAP: Record<
+  string,
+  () => Promise<{
+    default: {
+      convert: (input: {
+        file: File;
+        source: FormatSpec;
+        target: FormatSpec;
+        options?: ConvertOptions;
+      }) => Promise<HandlerOutput>;
+    };
+  }>
+> = {
   "raw-decoder": () => import("../handlers/rawDecoder"),
   "builtin-image": () => import("../handlers/builtinImage"),
   "builtin-media": () => import("../handlers/builtinMedia"),
   "builtin-pdf": () => import("../handlers/builtinPdf"),
-  "imagemagick": () => import("../handlers/imageMagick"),
-  "pandoc": () => import("../handlers/pandoc"),
-  "sqlite": () => import("../handlers/sqlite"),
-  "font": () => import("../handlers/font"),
-  "config": () => import("../handlers/config"),
+  imagemagick: () => import("../handlers/imageMagick"),
+  pandoc: () => import("../handlers/pandoc"),
+  sqlite: () => import("../handlers/sqlite"),
+  font: () => import("../handlers/font"),
+  config: () => import("../handlers/config"),
   "builtin-data": () => import("../handlers/builtinData"),
   "builtin-document": () => import("../handlers/builtinDocument"),
   "office-envelope": () => import("../handlers/officeEnvelope"),

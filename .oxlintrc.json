@@ -34,6 +34,7 @@
     ".manic",
     "dist",
     "assets",
-    "app/lib/convert/vendor/**"
+    "app/lib/convert/vendor/**",
+    "tests/fixtures/**"
   ]
 }

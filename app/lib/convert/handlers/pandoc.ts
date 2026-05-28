@@ -8,14 +8,43 @@ import { lookupFormat } from "@/lib/convert/formats";
 import { stripExtension } from "@/lib/convert/dataConvert";
 
 const PANDOC_FROM = [
-  "md", "html", "docx", "odt", "epub", "rst", "latex", "tex",
-  "asciidoc", "adoc", "org", "fb2", "ipynb", "csv", "tsv",
-  "json", "xml", "textile", "mediawiki", "dokuwiki", "jira",
+  "md",
+  "html",
+  "docx",
+  "odt",
+  "epub",
+  "rst",
+  "latex",
+  "tex",
+  "asciidoc",
+  "adoc",
+  "org",
+  "fb2",
+  "ipynb",
+  "csv",
+  "tsv",
+  "textile",
+  "mediawiki",
+  "dokuwiki",
+  "jira",
 ];
 
 const PANDOC_TO = [
-  "html", "md", "docx", "odt", "epub", "rtf", "txt", "pptx",
-  "latex", "tex", "rst", "asciidoc", "adoc", "org", "mediawiki",
+  "html",
+  "md",
+  "docx",
+  "odt",
+  "epub",
+  "rtf",
+  "txt",
+  "pptx",
+  "latex",
+  "tex",
+  "rst",
+  "asciidoc",
+  "adoc",
+  "org",
+  "mediawiki",
 ];
 
 const edges: ConversionEdge[] = [];
@@ -78,30 +107,67 @@ export const pandocHandler: ConversionHandler = {
       to: toFormat,
     };
 
-    // Binary container formats (e.g. EPUB/DOCX/ODT) must be passed as files,
-    // not UTF-8 stdin text.
-    const isBinaryInput =
-      input.source.id === "epub" ||
-      input.source.id === "docx" ||
-      input.source.id === "odt";
+    // Binary container formats (e.g. EPUB/DOCX/ODT/PPTX) must be passed as files,
+    // and their outputs must be retrieved as files, not UTF-8 stdin/stdout text.
+    const BINARY_FORMATS = new Set(["epub", "docx", "odt", "pptx"]);
+    const isBinaryInput = BINARY_FORMATS.has(input.source.id);
+    const isBinaryOutput = BINARY_FORMATS.has(input.target.id);
+    const useFiles = isBinaryInput || isBinaryOutput;
 
     let blob: Blob;
 
-    if (isBinaryInput) {
+    if (useFiles) {
       options["output-file"] = outputName;
       options["input-files"] = [input.file.name];
-      const result = await convert(options, null, { [input.file.name]: input.file });
-      const outFile = (result as { files?: Record<string, string | Blob> }).files?.[outputName];
-      if (typeof outFile === "string") {
-        blob = new Blob([outFile], { type: input.target.mime });
-      } else if (outFile instanceof Blob) {
+      const fileBytes = new Uint8Array(await input.file.arrayBuffer());
+      const blobInput = new Blob([fileBytes]);
+      const result = await convert(options, null, { [input.file.name]: blobInput });
+
+      // Log stderr for debugging conversion issues
+      const stderr = (result as { stderr?: string }).stderr;
+      if (stderr) {
+        console.warn(`[pandoc] stderr for ${input.source.id} → ${input.target.id}:`, stderr);
+      }
+
+      // Try to get the output file from the files dictionary
+      const files = (result as { files?: Record<string, unknown> }).files;
+      const outFile = files?.[outputName];
+
+      if (outFile instanceof Blob) {
         blob = outFile;
+      } else if (typeof outFile === "string" && outFile.length > 0) {
+        blob = new Blob([outFile], { type: input.target.mime });
+      } else if (outFile instanceof Uint8Array || outFile instanceof ArrayBuffer) {
+        blob = new Blob([outFile], { type: input.target.mime });
       } else {
-        const stdout = (result as { stdout?: unknown }).stdout;
-        if (typeof stdout === "string" && stdout.length > 0) {
-          blob = new Blob([stdout], { type: input.target.mime });
+        // Output file not found by expected name — check all files for any new output
+        let foundOutput: Blob | null = null;
+        if (files) {
+          for (const [name, value] of Object.entries(files)) {
+            // Skip the input file
+            if (name === input.file.name) continue;
+            if (value instanceof Blob && value.size > 0) {
+              foundOutput = value;
+              break;
+            }
+          }
+        }
+
+        if (foundOutput) {
+          blob = foundOutput;
         } else {
-          throw new Error(`Pandoc did not produce expected output file: ${outputName}`);
+          // Fall back to stdout
+          const stdout = (result as { stdout?: unknown }).stdout;
+          if (typeof stdout === "string" && stdout.length > 0) {
+            blob = new Blob([stdout], { type: input.target.mime });
+          } else if (stdout instanceof Uint8Array || stdout instanceof ArrayBuffer) {
+            blob = new Blob([stdout], { type: input.target.mime });
+          } else {
+            const errMsg = stderr
+              ? `Pandoc error: ${stderr.slice(0, 200)}`
+              : `Pandoc did not produce expected output file: ${outputName}`;
+            throw new Error(errMsg);
+          }
         }
       }
     } else {
@@ -113,7 +179,6 @@ export const pandocHandler: ConversionHandler = {
       }
       blob = new Blob([stdout], { type: input.target.mime });
     }
-
 
     return {
       blob,

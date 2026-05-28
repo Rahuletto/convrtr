@@ -31,8 +31,8 @@ function attachWorker(w: Worker): void {
     const job = pending.get(data.id);
     if (!job) return;
     pending.delete(data.id);
-    if (data.error || !data.bytes || !data.ext) {
-      job.reject(new Error(data.error ?? "compress worker failed"));
+    if (data.error || !data.bytes || !data.ext || data.bytes.byteLength === 0) {
+      job.reject(new Error(data.error ?? "compress worker returned empty result"));
     } else {
       job.resolve({
         blob: new Blob([data.bytes]),

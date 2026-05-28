@@ -25,9 +25,7 @@ export default function ConvertReady() {
   const reachableTargets = useMemo(() => {
     if (files.length === 0) return [];
 
-    const sources = files
-      .map((f) => formatFromFile(f))
-      .filter((s): s is FormatSpec => !!s);
+    const sources = files.map((f) => formatFromFile(f)).filter((s): s is FormatSpec => !!s);
 
     const seen = new Set<string>();
     const merged: FormatSpec[] = [];

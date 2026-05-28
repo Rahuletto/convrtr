@@ -5,46 +5,111 @@ import { getGraph, getAllHandlers } from "@/lib/convert/core/registry";
 import { FORMATS, type FormatSpec, type Matter } from "@/lib/convert/formats";
 
 const KIND_LABELS: Record<Matter, string> = {
-  image:    "Image",
-  video:    "Video",
-  audio:    "Audio",
+  image: "Image",
+  video: "Video",
+  audio: "Audio",
   document: "Document",
-  tabular:  "Tabular",
-  text:     "Text",
-  data:     "Data",
-  archive:  "Archive",
-  font:     "Font",
+  tabular: "Tabular",
+  text: "Text",
+  data: "Data",
+  archive: "Archive",
+  font: "Font",
 };
 
 const KIND_ORDER: Matter[] = [
-  "image", "video", "audio", "document", "tabular", "text", "data", "archive", "font",
+  "image",
+  "video",
+  "audio",
+  "document",
+  "tabular",
+  "text",
+  "data",
+  "archive",
+  "font",
 ];
 
-const KIND_COLORS: Record<Matter, { bg: string; text: string; border: string; edge: string; band: string }> = {
-  image:    { bg: "#ff9e48", text: "#0e0e0e", border: "#c96500", edge: "#ff9e48", band: "rgba(255,158,72,0.08)" },
-  video:    { bg: "#ffb3ef", text: "#0e0e0e", border: "#b83fa0", edge: "#ffb3ef", band: "rgba(255,179,239,0.10)" },
-  audio:    { bg: "#9fa0d4", text: "#0e0e0e", border: "#4040a0", edge: "#9fa0d4", band: "rgba(159,160,212,0.10)" },
-  document: { bg: "#9ddef1", text: "#0e0e0e", border: "#2080a8", edge: "#9ddef1", band: "rgba(157,222,241,0.10)" },
-  tabular:  { bg: "#4fbf6b", text: "#0e0e0e", border: "#206040", edge: "#4fbf6b", band: "rgba(79,191,107,0.10)" },
-  text:     { bg: "#def471", text: "#0e0e0e", border: "#708000", edge: "#def471", band: "rgba(222,244,113,0.12)" },
-  data:     { bg: "#def471", text: "#0e0e0e", border: "#708000", edge: "#def471", band: "rgba(222,244,113,0.12)" },
-  archive:  { bg: "#ff9e48", text: "#0e0e0e", border: "#c96500", edge: "#ff9e48", band: "rgba(255,158,72,0.08)" },
-  font:     { bg: "#9fa0d4", text: "#0e0e0e", border: "#4040a0", edge: "#9fa0d4", band: "rgba(159,160,212,0.10)" },
+const KIND_COLORS: Record<
+  Matter,
+  { bg: string; text: string; border: string; edge: string; band: string }
+> = {
+  image: {
+    bg: "#ff9e48",
+    text: "#0e0e0e",
+    border: "#c96500",
+    edge: "#ff9e48",
+    band: "rgba(255,158,72,0.08)",
+  },
+  video: {
+    bg: "#ffb3ef",
+    text: "#0e0e0e",
+    border: "#b83fa0",
+    edge: "#ffb3ef",
+    band: "rgba(255,179,239,0.10)",
+  },
+  audio: {
+    bg: "#9fa0d4",
+    text: "#0e0e0e",
+    border: "#4040a0",
+    edge: "#9fa0d4",
+    band: "rgba(159,160,212,0.10)",
+  },
+  document: {
+    bg: "#9ddef1",
+    text: "#0e0e0e",
+    border: "#2080a8",
+    edge: "#9ddef1",
+    band: "rgba(157,222,241,0.10)",
+  },
+  tabular: {
+    bg: "#4fbf6b",
+    text: "#0e0e0e",
+    border: "#206040",
+    edge: "#4fbf6b",
+    band: "rgba(79,191,107,0.10)",
+  },
+  text: {
+    bg: "#def471",
+    text: "#0e0e0e",
+    border: "#708000",
+    edge: "#def471",
+    band: "rgba(222,244,113,0.12)",
+  },
+  data: {
+    bg: "#def471",
+    text: "#0e0e0e",
+    border: "#708000",
+    edge: "#def471",
+    band: "rgba(222,244,113,0.12)",
+  },
+  archive: {
+    bg: "#ff9e48",
+    text: "#0e0e0e",
+    border: "#c96500",
+    edge: "#ff9e48",
+    band: "rgba(255,158,72,0.08)",
+  },
+  font: {
+    bg: "#9fa0d4",
+    text: "#0e0e0e",
+    border: "#4040a0",
+    edge: "#9fa0d4",
+    band: "rgba(159,160,212,0.10)",
+  },
 };
 
-const graph      = getGraph();
+const graph = getGraph();
 const allHandlers = getAllHandlers();
-const allEdges   = graph.getAllEdges();
+const allEdges = graph.getAllEdges();
 
 // ── Layout constants ────────────────────────────────────────────────────────
-const NW          = 64;   // node width
-const NH          = 26;   // node height
-const COL_GAP     = 82;   // gap between sub-columns (tight within a group)
-const GROUP_GAP   = 50;   // extra gap between different kind-groups
-const ROW_GAP     = 38;   // vertical row pitch
-const MAX_ROWS    = 15;   // max nodes per sub-column before wrapping
-const PAD_X       = 32;
-const PAD_Y       = 44;   // room for header label
+const NW = 64; // node width
+const NH = 26; // node height
+const COL_GAP = 82; // gap between sub-columns (tight within a group)
+const GROUP_GAP = 50; // extra gap between different kind-groups
+const ROW_GAP = 38; // vertical row pitch
+const MAX_ROWS = 15; // max nodes per sub-column before wrapping
+const PAD_X = 32;
+const PAD_Y = 44; // room for header label
 
 interface NodeLayout {
   id: string;
@@ -56,8 +121,8 @@ interface NodeLayout {
 
 interface KindBand {
   kind: Matter;
-  x: number;      // left edge of band
-  width: number;  // total width spanning all sub-cols
+  x: number; // left edge of band
+  width: number; // total width spanning all sub-cols
   labelX: number; // center x for label
 }
 
@@ -85,8 +150,8 @@ function buildLayout(): {
   }
 
   const nodes: NodeLayout[] = [];
-  const bands: KindBand[]   = [];
-  let cursorX = PAD_X;        // left x of current sub-column
+  const bands: KindBand[] = [];
+  let cursorX = PAD_X; // left x of current sub-column
   let maxSvgH = 0;
 
   for (const [kind, fmts] of grouped.entries()) {
@@ -97,7 +162,7 @@ function buildLayout(): {
       const slice = fmts.slice(sc * MAX_ROWS, (sc + 1) * MAX_ROWS);
       slice.forEach((fmt, row) => {
         nodes.push({
-          id:    fmt.id,
+          id: fmt.id,
           label: fmt.label,
           kind,
           x: cursorX,
@@ -116,9 +181,9 @@ function buildLayout(): {
     const bandWidth = cursorX - bandStartX - COL_GAP; // trim trailing gap
     bands.push({
       kind,
-      x:      bandStartX - 6,
-      width:  bandWidth  + 12,
-      labelX: bandStartX + (bandWidth) / 2,
+      x: bandStartX - 6,
+      width: bandWidth + 12,
+      labelX: bandStartX + bandWidth / 2,
     });
 
     // extra space between groups
@@ -155,7 +220,7 @@ const nodeMap = new Map<string, NodeLayout>(nodes.map((n) => [n.id, n]));
 // ── Component ──────────────────────────────────────────────────────────────
 export default function FormatsPage() {
   const [selected, setSelected] = useState<string | null>(null);
-  const [hovered,  setHovered]  = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
 
   const active = selected ?? hovered;
 
@@ -180,7 +245,11 @@ export default function FormatsPage() {
 
   const stats = useMemo(() => {
     const u = new Set(allEdges.flatMap((e) => [e.from, e.to]));
-    return { formats: u.size, connections: allEdges.length, handlers: allHandlers.length };
+    return {
+      formats: u.size,
+      connections: allEdges.length,
+      handlers: allHandlers.length,
+    };
   }, []);
 
   const activeFormat = active ? FORMATS.find((f) => f.id === active) : null;
@@ -203,7 +272,14 @@ export default function FormatsPage() {
         }}
       >
         {/* ── Header ── */}
-        <div style={{ display: "flex", alignItems: "baseline", gap: "1.2rem", flexShrink: 0 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "baseline",
+            gap: "1.2rem",
+            flexShrink: 0,
+          }}
+        >
           <ViewTransitions.h1
             name="logo"
             className="headfont"
@@ -211,8 +287,15 @@ export default function FormatsPage() {
           >
             formats
           </ViewTransitions.h1>
-          <p style={{ fontSize: "0.9rem", fontWeight: 700, opacity: 0.55, margin: 0 }}>
-            {stats.formats} formats · {stats.connections} connections · {stats.handlers} engines
+          <p
+            style={{
+              fontSize: "0.9rem",
+              fontWeight: 700,
+              opacity: 0.55,
+              margin: 0,
+            }}
+          >
+            {stats.formats} formats · {stats.connections} connections
           </p>
         </div>
 
@@ -257,29 +340,35 @@ export default function FormatsPage() {
         >
           {active && activeFormat ? (
             <>
-              <span style={{
-                padding: "0.2rem 0.65rem",
-                borderRadius: "9999px",
-                fontWeight: 900,
-                fontSize: "0.72rem",
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                background: KIND_COLORS[activeFormat.kind].bg,
-                border: `2px solid ${KIND_COLORS[activeFormat.kind].border}`,
-              }}>
+              <span
+                style={{
+                  padding: "0.2rem 0.65rem",
+                  borderRadius: "9999px",
+                  fontWeight: 900,
+                  fontSize: "0.72rem",
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  background: KIND_COLORS[activeFormat.kind].bg,
+                  border: `2px solid ${KIND_COLORS[activeFormat.kind].border}`,
+                }}
+              >
                 {KIND_LABELS[activeFormat.kind]}
               </span>
               <span style={{ fontWeight: 900, fontSize: "1rem" }}>{activeFormat.label}</span>
               <span style={{ opacity: 0.5, fontSize: "0.82rem", fontWeight: 700 }}>
-                → <strong>{reachableFrom.size}</strong> formats&nbsp;&nbsp;
-                ← <strong>{reachableTo.size}</strong> formats
+                → <strong>{reachableFrom.size}</strong> formats&nbsp;&nbsp; ←{" "}
+                <strong>{reachableTo.size}</strong> formats
               </span>
               <button
                 style={{
-                  marginLeft: "auto", background: "none",
-                  border: "2px solid #0e0e0e", borderRadius: "9999px",
-                  padding: "0.1rem 0.65rem", cursor: "pointer",
-                  fontSize: "0.75rem", fontWeight: 800,
+                  marginLeft: "auto",
+                  background: "none",
+                  border: "2px solid #0e0e0e",
+                  borderRadius: "9999px",
+                  padding: "0.1rem 0.65rem",
+                  cursor: "pointer",
+                  fontSize: "0.75rem",
+                  fontWeight: 800,
                 }}
                 onClick={() => setSelected(null)}
               >
@@ -353,10 +442,10 @@ export default function FormatsPage() {
                 const tn = nodeMap.get(edge.to);
                 if (!fn || !tn) return null;
 
-                const key      = `${edge.from}->${edge.to}`;
+                const key = `${edge.from}->${edge.to}`;
                 const isActive = activeEdgeKeys.has(key);
-                const isFaded  = !!active && !isActive;
-                const color    = KIND_COLORS[fn.kind].edge;
+                const isFaded = !!active && !isActive;
+                const color = KIND_COLORS[fn.kind].edge;
 
                 return (
                   <path
@@ -366,7 +455,9 @@ export default function FormatsPage() {
                     stroke={isActive ? color : "#0e0e0e"}
                     strokeWidth={isActive ? 2 : 0.7}
                     strokeOpacity={isActive ? 0.88 : isFaded ? 0.035 : 0.1}
-                    style={{ transition: "stroke 0.15s, stroke-width 0.15s, stroke-opacity 0.15s" }}
+                    style={{
+                      transition: "stroke 0.15s, stroke-width 0.15s, stroke-opacity 0.15s",
+                    }}
                   />
                 );
               })}
@@ -375,20 +466,20 @@ export default function FormatsPage() {
             {/* ── Nodes ── */}
             <g>
               {nodes.map((node) => {
-                const isActive    = active === node.id;
+                const isActive = active === node.id;
                 const isReachFrom = reachableFrom.has(node.id);
-                const isReachTo   = reachableTo.has(node.id);
+                const isReachTo = reachableTo.has(node.id);
                 const isConnected = isReachFrom || isReachTo;
-                const isDimmed    = !!active && !isActive && !isConnected;
-                const c           = KIND_COLORS[node.kind];
+                const isDimmed = !!active && !isActive && !isConnected;
+                const c = KIND_COLORS[node.kind];
 
-                const bg     = isActive ? "#0e0e0e" : isDimmed ? "#c8c8bc" : c.bg;
-                const fg     = isActive ? c.bg      : isDimmed ? "rgba(14,14,14,0.28)" : c.text;
+                const bg = isActive ? "#0e0e0e" : isDimmed ? "#c8c8bc" : c.bg;
+                const fg = isActive ? c.bg : isDimmed ? "rgba(14,14,14,0.28)" : c.text;
                 const stroke = isActive ? "#0e0e0e" : isDimmed ? "rgba(14,14,14,0.12)" : c.border;
-                const sw     = isActive || isConnected ? 2.5 : 1.5;
-                const cx     = node.x + NW / 2;
-                const cy     = node.y + NH / 2;
-                const scale  = isActive ? 1.12 : isConnected ? 1.07 : 1;
+                const sw = isActive || isConnected ? 2.5 : 1.5;
+                const cx = node.x + NW / 2;
+                const cy = node.y + NH / 2;
+                const scale = isActive ? 1.12 : isConnected ? 1.07 : 1;
 
                 return (
                   <g
@@ -404,21 +495,33 @@ export default function FormatsPage() {
                   >
                     {isActive && (
                       <rect
-                        x={node.x + 2} y={node.y + 2}
-                        width={NW} height={NH} rx={NH / 2}
-                        fill="#0e0e0e" opacity={0.18}
+                        x={node.x + 2}
+                        y={node.y + 2}
+                        width={NW}
+                        height={NH}
+                        rx={NH / 2}
+                        fill="#0e0e0e"
+                        opacity={0.18}
                       />
                     )}
                     <rect
-                      x={node.x} y={node.y}
-                      width={NW} height={NH} rx={NH / 2}
-                      fill={bg} stroke={stroke} strokeWidth={sw}
+                      x={node.x}
+                      y={node.y}
+                      width={NW}
+                      height={NH}
+                      rx={NH / 2}
+                      fill={bg}
+                      stroke={stroke}
+                      strokeWidth={sw}
                       style={{ transition: "fill 0.13s, stroke 0.13s" }}
                     />
                     <text
-                      x={cx} y={cy}
-                      textAnchor="middle" dominantBaseline="central"
-                      fontSize={10} fontWeight={900}
+                      x={cx}
+                      y={cy}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontSize={10}
+                      fontWeight={900}
                       fill={fg}
                       fontFamily="'Bitroad', system-ui, sans-serif"
                       style={{ userSelect: "none", transition: "fill 0.13s" }}
@@ -433,7 +536,14 @@ export default function FormatsPage() {
         </div>
 
         {/* ── Legend ── */}
-        <div style={{ flexShrink: 0, display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+        <div
+          style={{
+            flexShrink: 0,
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0.4rem",
+          }}
+        >
           {KIND_ORDER.map((kind) => {
             if (!bands.some((b) => b.kind === kind)) return null;
             const c = KIND_COLORS[kind];

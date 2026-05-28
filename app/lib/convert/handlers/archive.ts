@@ -7,10 +7,7 @@ import type {
 import { lookupFormat } from "@/lib/convert/formats";
 import { stripExtension } from "@/lib/convert/dataConvert";
 
-const ARCHIVE_FORMATS = [
-  "zip", "tar", "gz", "bz2", "xz", "lzma",
-  "7z", "rar", "iso", "cab", "zst",
-];
+const ARCHIVE_FORMATS = ["zip", "tar", "gz", "bz2", "xz", "lzma", "7z", "rar", "iso", "cab", "zst"];
 
 const WRITE_TARGETS = new Set(["zip", "tar", "gz", "zst"]);
 
@@ -91,7 +88,12 @@ function parseTar(buf: Uint8Array): { name: string; data: Uint8Array }[] {
     if (nameEnd === 0) break;
     const name = new TextDecoder().decode(nameBytes.slice(0, nameEnd));
 
-    const sizeOctal = new TextDecoder().decode(header.slice(124, 136)).trim().split("").filter((c) => c !== String.fromCharCode(0)).join("");
+    const sizeOctal = new TextDecoder()
+      .decode(header.slice(124, 136))
+      .trim()
+      .split("")
+      .filter((c) => c !== String.fromCharCode(0))
+      .join("");
     const size = parseInt(sizeOctal, 8) || 0;
     pos += 512;
 
@@ -108,7 +110,8 @@ async function extractWithLibarchive(file: File): Promise<{ name: string; data: 
   const { Archive } = await import("libarchive.js");
 
   Archive.init({
-    getWorker: () => new Worker(new URL("/assets/libarchive-worker.js", self.location.origin), { type: "module" }),
+    getWorker: () =>
+      new Worker(new URL("/assets/libarchive-worker.js", self.location.origin), { type: "module" }),
   });
 
   const arc = await Archive.open(file);
@@ -120,7 +123,11 @@ async function extractWithLibarchive(file: File): Promise<{ name: string; data: 
       for (const [key, value] of Object.entries(node)) {
         if (value === null) continue;
         if (value instanceof File) {
-          result.push({ name: `${prefix}${key}`, _file: value } as { name: string; data: Uint8Array; _file: File });
+          result.push({ name: `${prefix}${key}`, _file: value } as {
+            name: string;
+            data: Uint8Array;
+            _file: File;
+          });
         } else if (typeof value === "object" && value !== null) {
           walk(value as Record<string, unknown>, `${prefix}${key}/`);
         }
@@ -141,7 +148,11 @@ async function extractWithLibarchive(file: File): Promise<{ name: string; data: 
   }
 }
 
-async function extractEntries(sourceId: string, bytes: Uint8Array): Promise<{ name: string; data: Uint8Array }[]> {
+async function extractEntries(
+  sourceId: string,
+  bytes: Uint8Array,
+  baseName: string,
+): Promise<{ name: string; data: Uint8Array }[]> {
   if (sourceId === "zip") {
     const { unzipSync } = await import("fflate");
     const unzipped = unzipSync(bytes);
@@ -153,16 +164,29 @@ async function extractEntries(sourceId: string, bytes: Uint8Array): Promise<{ na
   if (sourceId === "gz") {
     const { gunzipSync } = await import("fflate");
     const decompressed = gunzipSync(bytes);
-    return parseTar(decompressed);
+    const tarEntries = parseTar(decompressed);
+    if (tarEntries.length > 0) {
+      return tarEntries;
+    }
+    return [{ name: baseName || "data", data: decompressed }];
   }
 
   if (sourceId === "tar") {
     return parseTar(bytes);
   }
 
-  const blob = new Blob([toBlobPart(bytes)]);
-  const file = new File([blob], `archive.${sourceId}`, { type: "application/octet-stream" });
-  return extractWithLibarchive(file);
+  try {
+    const blob = new Blob([toBlobPart(bytes)]);
+    const file = new File([blob], `archive.${sourceId}`, { type: "application/octet-stream" });
+    const entries = await extractWithLibarchive(file);
+    if (entries.length > 0) {
+      return entries;
+    }
+  } catch (err) {
+    console.warn(`[archive] libarchive failed to extract ${sourceId}:`, err);
+  }
+
+  return [{ name: baseName || "data", data: bytes }];
 }
 
 async function encodeToTarget(
@@ -230,7 +254,7 @@ export const archiveHandler: ConversionHandler = {
       return fastPath(bytes, base);
     }
 
-    const entries = await extractEntries(input.source.id, bytes);
+    const entries = await extractEntries(input.source.id, bytes, base);
     if (entries.length === 0) {
       throw new Error("Archive is empty or could not be read");
     }

@@ -124,18 +124,32 @@ export function xlsxToJson(data: DataIR): DataIR | null {
 }
 
 export function jsonToCsv(data: DataIR): TabularIR | null {
-  const value = data.value;
-  if (!Array.isArray(value) || value.length === 0 || typeof value[0] !== "object") {
-    return null;
+  let value = data.value;
+
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    value = [value];
+  } else if (Array.isArray(value)) {
+    if (value.length === 0) {
+      value = [{ message: "Empty Array" }];
+    } else if (typeof value[0] !== "object") {
+      value = value.map((val) => ({ value: val }));
+    }
+  } else {
+    value = [{ value }];
   }
 
-  const headers = Object.keys(value[0]);
+  const arr = value as Array<Record<string, unknown>>;
+  if (arr.length === 0) {
+    return { kind: "tabular", rows: [["Empty"]] };
+  }
+
+  const headers = Object.keys(arr[0]);
   const rows: string[][] = [headers];
 
-  for (const item of value) {
+  for (const item of arr) {
     const row: string[] = [];
     for (const header of headers) {
-      row.push(String(item[header] ?? ""));
+      row.push(String(item?.[header] ?? ""));
     }
     rows.push(row);
   }

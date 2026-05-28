@@ -1,11 +1,8 @@
-
 import type { FormatSpec } from "@/lib/convert/formats";
-
 
 export type FormatId = string;
 
 export type HandlerId = string;
-
 
 export interface ConversionInput {
   file: File;
@@ -28,7 +25,6 @@ export interface ConvertOptions {
 
 export type ConvertProgressFn = (ratio: number) => void;
 
-
 export interface ConversionEdge {
   from: FormatId;
   to: FormatId;
@@ -36,7 +32,6 @@ export interface ConversionEdge {
   handlerId: HandlerId;
   lossless: boolean;
 }
-
 
 export interface HandlerInput {
   file: File;
@@ -58,7 +53,6 @@ export interface ConversionHandler {
   edges: readonly ConversionEdge[];
   convert(input: HandlerInput): Promise<HandlerOutput>;
 }
-
 
 export interface WorkerConvertRequest {
   id: string;
@@ -83,10 +77,7 @@ export interface WorkerConvertFailure {
   error: string;
 }
 
-export type WorkerConvertResponse =
-  | WorkerConvertSuccess
-  | WorkerConvertFailure;
-
+export type WorkerConvertResponse = WorkerConvertSuccess | WorkerConvertFailure;
 
 export interface ConversionRoute {
   edges: ConversionEdge[];

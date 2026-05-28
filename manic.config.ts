@@ -5,6 +5,8 @@ export default defineConfig({
     name: "convrtr",
   },
 
+  mode: "fullstack",
+
   server: {
     port: 6070,
   },
