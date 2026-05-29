@@ -23,6 +23,7 @@
     "@ffmpeg/util": "^0.12.2",
     "@imagemagick/magick-wasm": "^0.0.40",
     "@jsquash/oxipng": "^2.3.0",
+    "@manicjs/providers": "^1.1.1",
     "@neslinesli93/qpdf-wasm": "^0.3.0",
     "@sqlite.org/sqlite-wasm": "^3.53.0-build1",
     "confbox": "^0.2.4",

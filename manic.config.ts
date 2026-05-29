@@ -1,4 +1,5 @@
 import { defineConfig } from "manicjs/config";
+import { cloudflare } from "@manicjs/providers";
 
 export default defineConfig({
   app: {
@@ -6,6 +7,8 @@ export default defineConfig({
   },
 
   mode: "fullstack",
+
+  providers: [cloudflare()],
 
   // SVGO's package main points at Node; force the browser build everywhere.
   resolve: {
