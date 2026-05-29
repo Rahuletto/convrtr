@@ -67,10 +67,7 @@ export function warmupHeicWorker(): void {
  * Convert a HEIC file to JPEG in a worker. Falls back to main-thread
  * heic2any if the worker is unavailable.
  */
-export async function convertHeicInWorker(
-  file: File,
-  quality: number,
-): Promise<Blob> {
+export async function convertHeicInWorker(file: File, quality: number): Promise<Blob> {
   const w = getWorker();
   if (w) {
     const bytes = await file.arrayBuffer();

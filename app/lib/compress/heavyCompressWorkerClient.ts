@@ -48,10 +48,10 @@ function getWorker(): Worker | null {
   if (workerBroken || typeof Worker === "undefined") return null;
   if (worker) return worker;
   try {
-    const w = new Worker(
-      new URL("./workers/heavyCompress.worker.ts", import.meta.url),
-      { type: "module", name: "convrtr-heavy-compress" },
-    );
+    const w = new Worker(new URL("./workers/heavyCompress.worker.ts", import.meta.url), {
+      type: "module",
+      name: "convrtr-heavy-compress",
+    });
     attachWorker(w);
     worker = w;
     return w;
@@ -67,10 +67,7 @@ export function warmupHeavyCompressWorker(): void {
 
 // ── Shared send helper ──────────────────────────────────────────
 
-async function sendJob(
-  jobType: "pdf" | "office",
-  file: File,
-): Promise<Blob> {
+async function sendJob(jobType: "pdf" | "office", file: File): Promise<Blob> {
   const w = getWorker();
   if (!w) {
     if (jobType === "pdf") {

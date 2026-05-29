@@ -37,19 +37,13 @@ self.onmessage = async (ev: MessageEvent<FfmpegCompressRequest>) => {
 
   try {
     const file = new File([msg.bytes], msg.name, { type: msg.mime });
-    const result = await compressWithFfmpeg(
-      file,
-      msg.kind,
-      msg.scale,
-      msg.index,
-      (ratio) => {
-        self.postMessage({
-          type: "progress",
-          id: msg.id,
-          ratio,
-        } satisfies FfmpegProgressMessage);
-      },
-    );
+    const result = await compressWithFfmpeg(file, msg.kind, msg.scale, msg.index, (ratio) => {
+      self.postMessage({
+        type: "progress",
+        id: msg.id,
+        ratio,
+      } satisfies FfmpegProgressMessage);
+    });
     const out = await result.blob.arrayBuffer();
     self.postMessage(
       {

@@ -236,7 +236,10 @@ export default memo(FileRow, (prev, next) => {
   ) {
     return false;
   }
-  if (dropdownVisible(prev.processing, prev.result) || dropdownVisible(next.processing, next.result)) {
+  if (
+    dropdownVisible(prev.processing, prev.result) ||
+    dropdownVisible(next.processing, next.result)
+  ) {
     return prev.dropdownSlot === next.dropdownSlot;
   }
   return true;

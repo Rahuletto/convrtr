@@ -31,9 +31,14 @@ export async function runCompress(
     const level = defaultLevelForIndex(formats, i);
     await yieldToMain();
     try {
-      const { blob, filename } = await compressOneInPipelineWorker(files[i], level, i, (fileProgress) => {
-        options?.onFileProgress?.({ fileIndex: i, fileProgress });
-      });
+      const { blob, filename } = await compressOneInPipelineWorker(
+        files[i],
+        level,
+        i,
+        (fileProgress) => {
+          options?.onFileProgress?.({ fileIndex: i, fileProgress });
+        },
+      );
       const item: CompressResultItem = {
         blob,
         filename,

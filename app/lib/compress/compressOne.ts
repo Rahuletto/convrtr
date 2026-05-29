@@ -5,7 +5,10 @@ import { compressWithFfmpegInWorker } from "@/lib/compress/ffmpegWorkerClient";
 import { convertHeicInWorker } from "@/lib/compress/heicWorkerClient";
 import { compressedPdfFilename } from "@/lib/compress/pdfCompress";
 import { compressedOfficeFilename } from "@/lib/compress/officeCompress";
-import { compressPdfInWorker, compressOfficeInWorker } from "@/lib/compress/heavyCompressWorkerClient";
+import {
+  compressPdfInWorker,
+  compressOfficeInWorker,
+} from "@/lib/compress/heavyCompressWorkerClient";
 import { parseCompressionScale } from "@/lib/compress/level";
 import { targetByteBudget } from "@/lib/compress/budget";
 import { inDedicatedWorker } from "@/lib/compress/workerEnv";

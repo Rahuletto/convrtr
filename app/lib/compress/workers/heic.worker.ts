@@ -32,10 +32,7 @@ self.onmessage = async (ev: MessageEvent<HeicJob>) => {
     });
     const resultBlob = Array.isArray(converted) ? converted[0] : converted;
     const out = await resultBlob.arrayBuffer();
-    self.postMessage(
-      { type: "done", id: msg.id, bytes: out } satisfies HeicDoneMessage,
-      [out],
-    );
+    self.postMessage({ type: "done", id: msg.id, bytes: out } satisfies HeicDoneMessage, [out]);
   } catch (err) {
     self.postMessage({
       type: "done",

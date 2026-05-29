@@ -217,8 +217,7 @@ export function ImageCompareModal({
 
   if (!open) return null;
 
-  const savedPct =
-    originalSize > 0 ? Math.round((1 - outputSize / originalSize) * 100) : 0;
+  const savedPct = originalSize > 0 ? Math.round((1 - outputSize / originalSize) * 100) : 0;
 
   return (
     <div
