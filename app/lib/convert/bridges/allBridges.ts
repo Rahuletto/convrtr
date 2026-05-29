@@ -123,6 +123,14 @@ export function xlsxToJson(data: DataIR): DataIR | null {
   return data;
 }
 
+function formatVal(val: unknown): string {
+  if (val === null || val === undefined) return "";
+  if (typeof val === "object") {
+    return JSON.stringify(val);
+  }
+  return String(val);
+}
+
 export function jsonToCsv(data: DataIR): TabularIR | null {
   let value = data.value;
 
@@ -149,7 +157,7 @@ export function jsonToCsv(data: DataIR): TabularIR | null {
   for (const item of arr) {
     const row: string[] = [];
     for (const header of headers) {
-      row.push(String(item?.[header] ?? ""));
+      row.push(formatVal(item?.[header]));
     }
     rows.push(row);
   }
@@ -172,7 +180,7 @@ export function jsonToHtml(data: DataIR): TextIR {
     for (const item of value) {
       html += "<tr>";
       for (const h of headers) {
-        html += `<td>${String(item[h] ?? "")}</td>`;
+        html += `<td>${formatVal(item[h])}</td>`;
       }
       html += "</tr>\n";
     }
@@ -194,7 +202,7 @@ export function jsonToMarkdown(data: DataIR): TextIR {
     md += "|" + headers.join("|") + "|\n";
     md += "|" + headers.map(() => "---").join("|") + "|\n";
     for (const item of value) {
-      md += "|" + headers.map((h) => String(item[h] ?? "")).join("|") + "|\n";
+      md += "|" + headers.map((h) => formatVal(item[h])).join("|") + "|\n";
     }
   } else {
     md += "```\n" + JSON.stringify(value, null, 2) + "\n```\n";

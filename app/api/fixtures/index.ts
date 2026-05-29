@@ -53,6 +53,7 @@ const FM: Record<string, string> = {
   tsv: "tabular/sample.tsv",
   ods: "tabular/sample.ods",
   json: "data/sample.json",
+  har: "data/sample.har",
   yaml: "data/sample.yaml",
   toml: "data/sample.toml",
   ini: "data/sample.ini",

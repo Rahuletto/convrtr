@@ -1,15 +1,4 @@
-export type FileKind =
-  | "image"
-  | "video"
-  | "audio"
-  | "pdf"
-  | "csv"
-  | "text"
-  | "office"
-  | "unsupported"
-  | "heic"
-  | "archive"
-  | "font";
+import type { FileKind } from "./fileKind";
 
 function officeColor(filename: string): string {
   const ext = filename.split(".").pop()?.toLowerCase() ?? "";
@@ -30,20 +19,27 @@ function officeColor(filename: string): string {
 
 export const getFileKindColor = (kind: FileKind, filename?: string): string => {
   switch (kind) {
+    case "image":
+    case "heic":
+      return "bg-orange";
+    case "video":
+      return "bg-pink";
     case "audio":
       return "bg-purple";
     case "pdf":
-      return "bg-red";
+      return "bg-blue";
     case "csv":
       return "bg-green";
     case "text":
-      return "bg-blue";
+      return "bg-accent";
     case "office":
       return officeColor(filename ?? "");
     case "archive":
       return "bg-orange";
     case "font":
       return "bg-purple";
+    case "database":
+      return "bg-accent";
     default:
       return "bg-orange";
   }

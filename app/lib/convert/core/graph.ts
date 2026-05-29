@@ -38,6 +38,19 @@ export class ConversionGraph {
     this.routeCache.clear();
   }
 
+  private isBridgeEdge(fromId: FormatId, toId: FormatId): boolean {
+    const fromSpec = lookupFormat(fromId);
+    const toSpec = lookupFormat(toId);
+    const isMedia = (kind: string) =>
+      kind === "image" || kind === "audio" || kind === "video";
+    return !!(
+      fromSpec &&
+      toSpec &&
+      isMedia(fromSpec.kind) &&
+      !isMedia(toSpec.kind)
+    );
+  }
+
   reachableFormatIds(sourceId: FormatId): FormatId[] {
     const visited = new Set<FormatId>();
     const queue: FormatId[] = [sourceId];
@@ -50,18 +63,7 @@ export class ConversionGraph {
         if (!visited.has(target)) {
           visited.add(target);
 
-          const fromSpec = lookupFormat(current);
-          const toSpec = lookupFormat(target);
-          const isMedia = (kind: string) =>
-            kind === "image" || kind === "audio" || kind === "video";
-          const isBridgeEdge = !!(
-            fromSpec &&
-            toSpec &&
-            isMedia(fromSpec.kind) &&
-            !isMedia(toSpec.kind)
-          );
-
-          if (!isBridgeEdge) {
+          if (!this.isBridgeEdge(current, target)) {
             queue.push(target);
           }
         }
@@ -133,8 +135,21 @@ export class ConversionGraph {
 
     const pq: Array<{ id: FormatId; cost: number }> = [{ id: sourceId, cost: 0 }];
 
+    const insertSorted = (item: { id: FormatId; cost: number }) => {
+      let low = 0;
+      let high = pq.length;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (pq[mid].cost < item.cost) {
+          low = mid + 1;
+        } else {
+          high = mid;
+        }
+      }
+      pq.splice(low, 0, item);
+    };
+
     while (pq.length > 0) {
-      pq.sort((a, b) => a.cost - b.cost);
       const { id: current, cost: currentCost } = pq.shift()!;
 
       if (visited.has(current)) continue;
@@ -148,17 +163,7 @@ export class ConversionGraph {
       for (const { edge, target } of neighbors) {
         if (visited.has(target)) continue;
 
-        const fromSpec = lookupFormat(current);
-        const toSpec = lookupFormat(target);
-        const isMedia = (kind: string) => kind === "image" || kind === "audio" || kind === "video";
-        const isBridgeEdge = !!(
-          fromSpec &&
-          toSpec &&
-          isMedia(fromSpec.kind) &&
-          !isMedia(toSpec.kind)
-        );
-
-        if (isBridgeEdge && target !== targetId) {
+        if (this.isBridgeEdge(current, target) && target !== targetId) {
           continue;
         }
 
@@ -168,7 +173,7 @@ export class ConversionGraph {
         if (existing === undefined || newCost < existing) {
           dist.set(target, newCost);
           prev.set(target, { edge, from: current });
-          pq.push({ id: target, cost: newCost });
+          insertSorted({ id: target, cost: newCost });
         }
       }
     }

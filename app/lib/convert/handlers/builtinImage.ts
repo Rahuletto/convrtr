@@ -205,12 +205,44 @@ export const builtinImageHandler: ConversionHandler = {
       const { convertImageToPdf } = await import("@/lib/convert/bridges/pdfBridges");
       let bytes: Uint8Array;
       let type: "jpg" | "png";
+      let logicalWidth: number | undefined;
+      let logicalHeight: number | undefined;
 
       if (raster.kind === "raster" && (source.id === "jpg" || source.id === "jpeg")) {
         bytes = new Uint8Array(await input.file.arrayBuffer());
         type = "jpg";
       } else if (raster.kind === "raster" && source.id === "png") {
         bytes = new Uint8Array(await input.file.arrayBuffer());
+        type = "png";
+      } else if (decoded.kind === "vector") {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(decoded.svg, "image/svg+xml");
+        const hasOtherElements = doc.querySelector("rect, circle, ellipse, polyline, polygon, text, image");
+
+        if (!hasOtherElements) {
+          const { convertSvgToPdfVector } = await import("@/lib/convert/bridges/pdfBridges");
+          const pdfBytes = await convertSvgToPdfVector(decoded.svg);
+          return {
+            blob: new Blob([pdfBytes], { type: target.mime }),
+            filename: `${base}.pdf`,
+            format: lookupFormat("pdf")!,
+          };
+        }
+
+        logicalWidth = decoded.width || 800;
+        logicalHeight = decoded.height || 400;
+        const renderScale = 4; // Render at 4x scale (288 DPI) for print quality crispness
+        const { rasterizeSvgToRaster } = await import("@/lib/wasm/resvg");
+        const highResRaster = await rasterizeSvgToRaster(decoded.svg, {
+          width: logicalWidth * renderScale,
+          height: logicalHeight * renderScale,
+        });
+        const pngRes = await encodeImage(
+          highResRaster,
+          { id: "png", mime: "image/png" } as never,
+          options,
+        );
+        bytes = pngRes.bytes;
         type = "png";
       } else {
         const pngRes = await encodeImage(
@@ -222,7 +254,7 @@ export const builtinImageHandler: ConversionHandler = {
         type = "png";
       }
 
-      const pdfBytes = await convertImageToPdf(bytes, type);
+      const pdfBytes = await convertImageToPdf(bytes, type, logicalWidth, logicalHeight);
       return {
         blob: new Blob([pdfBytes], { type: target.mime }),
         filename: `${base}.pdf`,

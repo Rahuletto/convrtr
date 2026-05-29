@@ -12,7 +12,10 @@ export function ensureResvg(): Promise<void> {
   resvgInit ??= (async () => {
     const { initWasm } = await import("@resvg/resvg-wasm");
     await initWasm(await fetchWasmModule("resvg_bg.wasm"));
-  })();
+  })().catch((err) => {
+    resvgInit = null;
+    throw err;
+  });
   return resvgInit;
 }
 

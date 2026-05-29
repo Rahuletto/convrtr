@@ -9,10 +9,15 @@ if [[ -f assets/wasm ]]; then
   rm -f assets/wasm
 fi
 
-mkdir -p assets/ffmpeg assets/qpdf assets/pdfjs assets/wasm
+mkdir -p assets/ffmpeg assets/qpdf assets/pdfjs assets/wasm assets/magick assets/sql-js
 
 cp node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js \
   node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm \
+  assets/ffmpeg/
+
+cp node_modules/@ffmpeg/ffmpeg/dist/esm/worker.js \
+  node_modules/@ffmpeg/ffmpeg/dist/esm/const.js \
+  node_modules/@ffmpeg/ffmpeg/dist/esm/errors.js \
   assets/ffmpeg/
 
 cp node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.wasm assets/qpdf/
@@ -39,5 +44,14 @@ cp \
   assets/wasm/
 
 cp node_modules/@resvg/resvg-wasm/index_bg.wasm assets/wasm/resvg_bg.wasm
+
+cp node_modules/@imagemagick/magick-wasm/dist/magick.wasm assets/magick/
+
+cp node_modules/libarchive.js/dist/worker-bundle.js assets/libarchive-worker.js
+cp node_modules/libarchive.js/dist/libarchive.wasm assets/libarchive.wasm
+
+cp node_modules/sql.js/dist/sql-wasm.wasm \
+  node_modules/sql.js/dist/sql-wasm-browser.wasm \
+  assets/sql-js/
 
 echo "WASM assets copied to assets/"

@@ -78,7 +78,7 @@ export const builtinDocumentHandler: ConversionHandler = {
         htmlContent = await markdownToHtml(content);
       } else {
         const { textToHtml } = await import("@/lib/convert/encoders/html");
-        htmlContent = textToHtml(content);
+        htmlContent = await textToHtml(content);
       }
       const pdfBytes = await htmlToPdf(htmlContent);
       return {

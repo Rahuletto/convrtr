@@ -144,9 +144,9 @@ export default function CompressReady() {
         backTo="/compress"
         backLabel={backLabel}
         backButtonVariant={backButtonVariant}
-        compressDone={compressDone}
-        onCompressDownloadItem={handleDownloadItem}
-        onCompressDownloadAll={handleDownloadAll}
+        results={compressDone}
+        onDownloadItem={handleDownloadItem}
+        onDownloadAll={handleDownloadAll}
         actionLabel={busy ? "" : "Compress"}
         actionDisabled={busy}
         processing={busy}

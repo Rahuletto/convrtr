@@ -421,7 +421,7 @@ export async function decodeImage(file: File, source: FormatSpec): Promise<Raste
 
 export async function rasterizeVector(vec: VectorIR, fallbackSize = 1024): Promise<RasterIR> {
   const { rasterizeSvgToRaster } = await import("@/lib/wasm/resvg");
-  const maxDim = 2048;
+  const maxDim = 8192;
   let width = vec.width;
   let height = vec.height;
   if (width && height && (width > maxDim || height > maxDim)) {

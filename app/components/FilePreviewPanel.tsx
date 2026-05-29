@@ -304,7 +304,7 @@ export default function FilePreviewPanel({
           <div className="grid grid-cols-3 z-10 gap-4 overflow-y-auto max-h-[80vh]">
             {previews.map((f, i) => (
               <div
-                key={i}
+                key={f.id}
                 onClick={() => {
                   onChangeIndex(i);
                   onChangeMode("preview");

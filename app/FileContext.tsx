@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 
 interface FilePreview {
+  id: string;
   file: File;
   url: string;
 }
@@ -16,20 +17,55 @@ interface FileContextType {
 const FileContext = createContext<FileContextType | undefined>(undefined);
 
 export function FileProvider({ children }: { children: ReactNode }) {
-  const [files, setFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<FilePreview[]>([]);
 
-  const previews = files.map((file) => ({
-    file,
-    url: URL.createObjectURL(file),
-  }));
+  const files = previews.map((p) => p.file);
+
+  const setFiles = (newFiles: File[]) => {
+    setPreviews((prev) => {
+      for (const p of prev) {
+        URL.revokeObjectURL(p.url);
+      }
+      return newFiles.map((file) => ({
+        id: crypto.randomUUID(),
+        file,
+        url: URL.createObjectURL(file),
+      }));
+    });
+  };
 
   const addFiles = (newFiles: File[]) => {
-    setFiles((prev) => [...prev, ...newFiles]);
+    setPreviews((prev) => [
+      ...prev,
+      ...newFiles.map((file) => ({
+        id: crypto.randomUUID(),
+        file,
+        url: URL.createObjectURL(file),
+      })),
+    ]);
   };
 
   const removeFile = (index: number) => {
-    setFiles((prev) => prev.filter((_, i) => i !== index));
+    setPreviews((prev) => {
+      const target = prev[index];
+      if (target) {
+        URL.revokeObjectURL(target.url);
+      }
+      return prev.filter((_, i) => i !== index);
+    });
   };
+
+  // Revoke all remaining URLs on unmount
+  useEffect(() => {
+    return () => {
+      setPreviews((prev) => {
+        for (const p of prev) {
+          URL.revokeObjectURL(p.url);
+        }
+        return [];
+      });
+    };
+  }, []);
 
   return (
     <FileContext.Provider

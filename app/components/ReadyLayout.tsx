@@ -20,15 +20,15 @@ interface ReadyLayoutProps {
   backTo: string;
   backLabel?: string;
   backButtonVariant?: "outline" | "primary";
-  compressDone?: Record<number, ReadyResultItem>;
-  onCompressDownloadItem?: (index: number) => void;
-  onCompressDownloadAll?: () => void;
+  results?: Record<number, ReadyResultItem>;
+  onDownloadItem?: (index: number) => void;
+  onDownloadAll?: () => void;
   actionLabel: string;
   onAction: (files: File[], formats: Record<number, string>) => void | Promise<void>;
   actionDisabled?: boolean;
   processing?: boolean;
   fileProgress?: Record<number, number>;
-  renderItemDropdown: (props: { value: string; onChange: (v: string) => void }) => ReactNode;
+  renderItemDropdown: (props: { value: string; onChange: (v: string) => void; index: number; file: File }) => ReactNode;
   renderGlobalDropdown: (props: { value: string; onChange: (v: string) => void }) => ReactNode;
   defaultSelection?: string;
   resultMode?: "compress" | "convert";
@@ -45,9 +45,9 @@ export default function ReadyLayout({
   backTo,
   backLabel = "Back",
   backButtonVariant = "outline",
-  compressDone,
-  onCompressDownloadItem,
-  onCompressDownloadAll,
+  results,
+  onDownloadItem,
+  onDownloadAll,
   actionLabel,
   onAction,
   actionDisabled = false,
@@ -62,16 +62,16 @@ export default function ReadyLayout({
   onImageCompare,
 }: ReadyLayoutProps) {
   const { files, previews, removeFile } = useFiles();
-  const hasAnyCompressDone = compressDone !== undefined && Object.keys(compressDone).length > 0;
-  const allCompressDone =
-    compressDone !== undefined &&
+  const hasAnyDone = results !== undefined && Object.keys(results).length > 0;
+  const allDone =
+    results !== undefined &&
     files.length > 0 &&
-    files.every((_, i) => compressDone[i] !== undefined);
+    files.every((_, i) => results[i] !== undefined);
 
   const mainProgressPercent = (() => {
     if (!fileProgress || files.length === 0) return 0;
     const total = files.reduce((sum, _, i) => {
-      const done = compressDone?.[i];
+      const done = results?.[i];
       const p = done ? 1 : (fileProgress[i] ?? 0);
       return sum + p;
     }, 0);
@@ -93,12 +93,12 @@ export default function ReadyLayout({
   }, [files.length, backTo]);
 
   useEffect(() => {
-    if (!compressDone || Object.keys(compressDone).length === 0) {
+    if (!results || Object.keys(results).length === 0) {
       Object.values(downloadCooldownTimers.current).forEach(clearTimeout);
       downloadCooldownTimers.current = {};
       setDownloadBtnState({});
     }
-  }, [compressDone]);
+  }, [results]);
 
   useEffect(() => {
     return () => {
@@ -106,8 +106,8 @@ export default function ReadyLayout({
     };
   }, []);
 
-  const handleCompressDownloadClick = (index: number) => {
-    onCompressDownloadItem?.(index);
+  const handleDownloadClick = (index: number) => {
+    onDownloadItem?.(index);
     setDownloadBtnState((prev) => ({ ...prev, [index]: "cooldown" }));
     const prevTimer = downloadCooldownTimers.current[index];
     if (prevTimer) clearTimeout(prevTimer);
@@ -171,7 +171,7 @@ export default function ReadyLayout({
         <div className="flex-1 overflow-y-auto overflow-x-visible min-h-0">
           <div className="flex flex-col gap-3">
             {files.map((file, i) => {
-              const rowDone = compressDone?.[i];
+              const rowDone = results?.[i];
               return (
                 <FileRow
                   key={i}
@@ -203,12 +203,14 @@ export default function ReadyLayout({
                       renderItemDropdown({
                         value: formats[i] || defaultSelection,
                         onChange: (fmt) => setFormat(i, fmt),
+                        index: i,
+                        file: file,
                       })
                     ) : (
                       <button
                         type="button"
                         disabled={downloadBtnState[i] === "cooldown"}
-                        onClick={() => handleCompressDownloadClick(i)}
+                        onClick={() => handleDownloadClick(i)}
                         className="shrink-0 rounded-full border-4 border-black bg-offwhite px-6 py-2 text-sm font-bold text-black transition-all duration-150 ease-out enabled:cursor-pointer enabled:hover:scale-[1.02] enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {downloadBtnState[i] === "again" ? "Download Again" : "Download"}
@@ -225,7 +227,7 @@ export default function ReadyLayout({
       <div className="mt-6 flex min-h-[48px] items-center justify-center">
         {showGlobalDropdown && files.length > 1 && (
           <div
-            className={`transition-all duration-500 ease-out ${processing || hasAnyCompressDone ? "hidden opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"}`}
+            className={`transition-all duration-500 ease-out ${processing || hasAnyDone ? "hidden opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"}`}
           >
             {renderGlobalDropdown({
               value: globalValue,
@@ -234,11 +236,11 @@ export default function ReadyLayout({
           </div>
         )}
 
-        {allCompressDone && (
+        {allDone && (
           <div className="transition-all duration-500 ease-out opacity-100 scale-100">
             <button
               type="button"
-              onClick={() => onCompressDownloadAll?.()}
+              onClick={() => onDownloadAll?.()}
               className="cursor-pointer rounded-full border-4 border-black bg-offwhite px-10 py-4 text-lg font-bold text-black transition-all duration-150 ease-out hover:scale-[1.02] active:scale-[0.97]"
             >
               Download All
@@ -263,7 +265,7 @@ export default function ReadyLayout({
           </Link>
         </div>
 
-        {!allCompressDone && (
+        {!allDone && (
           <div
             className={`ml-3 min-w-0 ${
               minimalProcessingChrome

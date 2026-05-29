@@ -84,15 +84,46 @@ export const fontHandler: ConversionHandler = {
     }
 
     if (targetId === "svg") {
-      const glyphs = font.glyphs;
-      let svgContent = `<svg xmlns="http://www.w3.org/2000/svg">\n`;
-      for (let i = 0; i < glyphs.length; i++) {
-        const glyph = glyphs.get(i);
-        if (!glyph) continue;
-        const path = glyph.getPath(0, 0, 1000);
-        svgContent += `  <glyph id="${glyph.unicode?.[0] ? String.fromCharCode(glyph.unicode[0]) : i}" d="${path.toPathData()}" />\n`;
-      }
-      svgContent += `</svg>`;
+      // Create a specimen preview of the font using opentype.js paths
+      const fontName = font.names.fontFamily?.en || font.names.postScriptName?.en || base;
+      
+      let paths = "";
+      
+      // Draw Title
+      try {
+        const titlePath = font.getPath(fontName, 40, 335, 36);
+        paths += `  <path d="${titlePath.toPathData()}" fill="#1e293b" />\n`;
+      } catch {}
+
+      // Draw Separator Line
+      paths += `  <line x1="40" y1="310" x2="760" y2="310" stroke="#cbd5e1" stroke-width="2" />\n`;
+
+      // Draw Uppercase
+      try {
+        const upperPath = font.getPath("A B C D E F G H I J K L M N O P Q R S T U V W X Y Z", 40, 260, 24);
+        paths += `  <path d="${upperPath.toPathData()}" fill="#334155" />\n`;
+      } catch {}
+
+      // Draw Lowercase
+      try {
+        const lowerPath = font.getPath("a b c d e f g h i j k l m n o p q r s t u v w x y z", 40, 210, 24);
+        paths += `  <path d="${lowerPath.toPathData()}" fill="#334155" />\n`;
+      } catch {}
+
+      // Draw Numbers & Punctuation
+      try {
+        const numPath = font.getPath("0 1 2 3 4 5 6 7 8 9  ! @ # $ % ^ & * ( ) _ + - =", 40, 160, 24);
+        paths += `  <path d="${numPath.toPathData()}" fill="#334155" />\n`;
+      } catch {}
+
+      // Draw Specimen Text
+      try {
+        const sentencePath = font.getPath("The quick brown fox jumps over the lazy dog.", 40, 90, 20);
+        paths += `  <path d="${sentencePath.toPathData()}" fill="#475569" />\n`;
+      } catch {}
+
+      const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400" style="background:#ffffff;">\n  <g transform="scale(1, -1) translate(0, -400)">\n  ${paths}  </g>\n</svg>`;
+
       return {
         blob: new Blob([svgContent], { type: "image/svg+xml" }),
         filename: `${base}.svg`,

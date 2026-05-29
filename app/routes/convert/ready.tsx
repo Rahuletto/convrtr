@@ -121,6 +121,13 @@ export default function ConvertReady() {
     return DEFAULT_TARGET;
   }, [firstFileSource]);
 
+  const allSameSourceFormat = useMemo(() => {
+    if (files.length <= 1) return true;
+    const firstSource = formatFromFile(files[0])?.id;
+    if (!firstSource) return false;
+    return files.every((f) => formatFromFile(f)?.id === firstSource);
+  }, [files]);
+
   return (
     <>
       <ConvertBodyTheme />
@@ -133,19 +140,23 @@ export default function ConvertReady() {
         backButtonVariant={backButtonVariant}
         defaultSelection={files.length === 1 ? firstFileDefault : DEFAULT_TARGET}
         resultMode="convert"
-        compressDone={convertDone}
-        onCompressDownloadItem={handleDownloadItem}
-        onCompressDownloadAll={handleDownloadAll}
+        results={convertDone}
+        onDownloadItem={handleDownloadItem}
+        onDownloadAll={handleDownloadAll}
         actionLabel={busy ? "" : "Convert"}
         actionDisabled={busy}
         processing={busy}
         fileProgress={fileProgress}
         minimalProcessingChrome
-        showGlobalDropdown={files.length > 1}
+        showGlobalDropdown={files.length > 1 && allSameSourceFormat}
         onAction={handleConvert}
-        renderItemDropdown={({ value, onChange }) => (
-          <FormatDropdown value={value} onChange={onChange} targets={reachableTargets} />
-        )}
+        renderItemDropdown={({ value, onChange, file }) => {
+          const source = formatFromFile(file);
+          const targets = source ? targetsFor(source) : [];
+          return (
+            <FormatDropdown value={value} onChange={onChange} targets={targets} />
+          );
+        }}
         renderGlobalDropdown={({ value, onChange }) => (
           <FormatDropdown
             value={value}

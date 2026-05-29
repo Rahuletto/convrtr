@@ -139,7 +139,7 @@ export default function FormatDropdown({
   const grouped = groupTargetsByKind(targets);
   const visibleKinds = KIND_ORDER.filter((k) => grouped.has(k));
 
-  const selectedLabel = targets.find((t) => t.id === value)?.label ?? value ?? label;
+  const selectedLabel = targets.find((t) => t.id === value)?.label || value || label;
 
   return (
     <div className={className || ""}>

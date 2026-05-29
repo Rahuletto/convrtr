@@ -234,7 +234,7 @@ describe("Reachability per source kind", () => {
   });
 
   test("data formats reach other data formats", () => {
-    const dataSources = ["json", "yaml", "toml", "csv"];
+    const dataSources = ["json", "har", "yaml", "toml", "csv"];
     for (const src of dataSources) {
       const targets = graph.reachableFormatIds(src);
       expect(

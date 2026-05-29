@@ -9,6 +9,7 @@ export type FileKind =
   | "office"
   | "archive"
   | "font"
+  | "database"
   | "unsupported";
 
 export function getFileKind(file: File): FileKind {
@@ -56,6 +57,11 @@ export function getFileKind(file: File): FileKind {
     return "archive";
   }
 
+  const databaseExts = ["sqlite", "sqlite3", "db", "db3", "sql"];
+  if (databaseExts.includes(ext) || mime.includes("sqlite") || mime.includes("database")) {
+    return "database";
+  }
+
   const fontExts = ["ttf", "otf", "woff", "woff2"];
   if (fontExts.includes(ext) || mime.startsWith("font/")) return "font";
 
@@ -68,6 +74,7 @@ export function getFileKind(file: File): FileKind {
     "markdown",
     "log",
     "json",
+    "har",
     "xml",
     "yaml",
     "yml",

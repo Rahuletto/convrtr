@@ -39,9 +39,32 @@ function dataIR(value: unknown): DataIR {
   return { kind: "data", value };
 }
 
-async function parseJson(file: File): Promise<DataIR> {
+async function parseJson(file: File, isHar = false): Promise<DataIR> {
   const text = await file.text();
-  return dataIR(JSON.parse(text));
+  const parsed = JSON.parse(text);
+  if (isHar && parsed && typeof parsed === "object" && parsed.log && Array.isArray(parsed.log.entries)) {
+    const entries = parsed.log.entries.map((entry: unknown) => {
+      const e = entry as {
+        time?: number;
+        startedDateTime?: string;
+        request?: { method?: string; url?: string };
+        response?: { status?: number; bodySize?: number; content?: { mimeType?: string } };
+      };
+      const req = e.request || {};
+      const res = e.response || {};
+      return {
+        time: e.time,
+        startedDateTime: e.startedDateTime,
+        method: req.method,
+        url: req.url,
+        status: res.status,
+        mimeType: res.content?.mimeType,
+        size: res.bodySize,
+      };
+    });
+    return dataIR(entries);
+  }
+  return dataIR(parsed);
 }
 
 async function parseXml(file: File): Promise<DataIR> {
@@ -202,7 +225,8 @@ export async function convertData(
   let parsed: DataIR | TabularIR;
   switch (source.id) {
     case "json":
-      parsed = await parseJson(file);
+    case "har":
+      parsed = await parseJson(file, source.id === "har");
       break;
     case "xml":
       parsed = await parseXml(file);
@@ -232,9 +256,9 @@ export async function convertData(
   const bytes = await encoder(parsed, target);
   if (!bytes) throw new Error(`Cannot convert ${source.label} to ${target.label}`);
 
-  const ext = target.id === "yaml" || target.id === "yml" ? target.id : target.id;
+  const ext = target.id;
   return {
-    blob: new Blob([bytes as unknown as ArrayBuffer], { type: target.mime }),
+    blob: new Blob([bytes], { type: target.mime }),
     filename: `${stripExtension(file.name)}.${ext}`,
   };
 }

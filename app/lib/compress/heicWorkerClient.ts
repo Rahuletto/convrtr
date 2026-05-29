@@ -79,11 +79,6 @@ export async function convertHeicInWorker(file: File, quality: number): Promise<
   }
 
   // Fallback: main thread
-  const heic2any = (await import("heic2any")).default;
-  const converted = await heic2any({
-    blob: file,
-    toType: "image/jpeg",
-    quality,
-  });
-  return Array.isArray(converted) ? converted[0] : converted;
+  const { convertHeicToJpeg } = await import("./heicDecode");
+  return await convertHeicToJpeg(file, quality);
 }

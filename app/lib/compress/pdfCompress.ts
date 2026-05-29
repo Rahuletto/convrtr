@@ -1,10 +1,10 @@
 import { PDFDocument } from "pdf-lib";
 import type { QpdfInstance } from "@neslinesli93/qpdf-wasm";
 
-async function compressPdfWithPdfLib(bytes: ArrayBuffer): Promise<Blob> {
+async function compressPdfWithPdfLib(bytes: ArrayBuffer): Promise<ArrayBuffer> {
   const doc = await PDFDocument.load(bytes, { ignoreEncryption: false });
   const out = await doc.save({ useObjectStreams: true });
-  return new Blob([out], { type: "application/pdf" });
+  return out.buffer;
 }
 
 let qpdfInstance: Promise<QpdfInstance> | null = null;
@@ -20,8 +20,7 @@ function loadQpdf(): Promise<QpdfInstance> {
   return qpdfInstance;
 }
 
-export async function compressPdf(file: File): Promise<Blob> {
-  const bytes = await file.arrayBuffer();
+export async function compressPdfBytes(bytes: ArrayBuffer): Promise<ArrayBuffer> {
   try {
     const qpdf = await loadQpdf();
     qpdf.FS.writeFile("/in.pdf", new Uint8Array(bytes));
@@ -33,10 +32,16 @@ export async function compressPdf(file: File): Promise<Blob> {
     ]);
     if (code !== 0) throw new Error(`qpdf exit ${code}`);
     const out = qpdf.FS.readFile("/out.pdf");
-    return new Blob([out], { type: "application/pdf" });
+    return (out as Uint8Array).buffer;
   } catch {
     return compressPdfWithPdfLib(bytes);
   }
+}
+
+export async function compressPdf(file: File): Promise<Blob> {
+  const bytes = await file.arrayBuffer();
+  const compressed = await compressPdfBytes(bytes);
+  return new Blob([compressed], { type: "application/pdf" });
 }
 
 export function compressedPdfFilename(originalName: string): string {
