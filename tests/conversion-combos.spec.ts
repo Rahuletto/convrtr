@@ -56,7 +56,16 @@ async function ensureHarness(page: import("@playwright/test").Page) {
       console.log(`[browser:${type}] ${msg.text()}`);
     }
   });
-  await page.goto("/test-harness", { waitUntil: "networkidle" });
+  try {
+    await page.goto("/test-harness", { waitUntil: "networkidle" });
+  } catch (err: unknown) {
+    const error = err as { message?: string } | null | undefined;
+    if (error?.message?.includes("Cannot navigate to invalid URL") || error?.message?.includes("Relative URL")) {
+      await page.goto("http://localhost:6070/test-harness", { waitUntil: "networkidle" });
+    } else {
+      throw err;
+    }
+  }
   await page.waitForFunction(() => !!(window as unknown as { __harness?: unknown }).__harness, { timeout: 60_000 });
 }
 
