@@ -49,18 +49,7 @@ export async function executeRoute(
       throw new Error(`Route error: handler "${edge.handlerId}" not registered`);
     }
 
-    console.log(
-      "[executeRoute] hop",
-      i + 1,
-      "/",
-      hopCount,
-      "handler:",
-      handler.id,
-      "from:",
-      currentFormat.id,
-      "to:",
-      hopTarget.id,
-    );
+
 
     const hopStart = 0.05 + i * progressPerHop;
     const hopEnd = hopStart + progressPerHop;

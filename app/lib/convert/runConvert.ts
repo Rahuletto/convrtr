@@ -32,7 +32,7 @@ export async function convertOne(
   const graph = getGraph();
   const route = graph.bestRoute(source.id, target.id);
 
-  console.log("[convertOne]", source.id, "->", target.id, "route:", route);
+
 
   if (route) {
     const output = await executeRoute(file, route, source, target, options, onProgress);
