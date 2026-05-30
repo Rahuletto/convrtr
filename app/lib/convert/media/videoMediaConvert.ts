@@ -10,7 +10,13 @@ export async function runVideoMediaConvert(input: HandlerInput): Promise<Handler
 
   if (source.kind === "video" && target.kind === "video") {
     const { convertVideoToVideoDirect } = await import("@/lib/convert/encoders/video");
-    const encoded = await convertVideoToVideoDirect(file, target, options, onProgress);
+    const encoded = await convertVideoToVideoDirect(
+      file,
+      source.id,
+      target,
+      options,
+      onProgress,
+    );
     return {
       blob: new Blob([encoded.bytes], { type: target.mime }),
       filename: `${base}.${target.id}`,

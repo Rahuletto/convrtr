@@ -34,6 +34,8 @@
     "js-yaml": "^4.1.1",
     "libarchive.js": "^2.0.2",
     "manicjs": "^1.0.9",
+    "mp4-muxer": "^5.2.2",
+    "mp4box": "^2.3.0",
     "opentype.js": "^2.0.0",
     "pandoc-wasm": "^1.0.1",
     "pdf-lib": "^1.17.1",
