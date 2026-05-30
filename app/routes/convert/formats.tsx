@@ -542,16 +542,17 @@ export default function FormatsPage() {
             style={{ display: "block" }}
           >
             {/* ── Kind group background bands ── */}
-            {bands.map((band: any) => {
+            {bands.map((band: KindBand | MobileBand) => {
               const c = KIND_COLORS[band.kind];
               if (isMobile) {
+                const mobBand = band as MobileBand;
                 return (
-                  <g key={`band-${band.kind}`}>
+                  <g key={`band-${mobBand.kind}`}>
                     <rect
-                      x={band.x}
-                      y={band.y}
-                      width={band.width}
-                      height={band.height}
+                      x={mobBand.x}
+                      y={mobBand.y}
+                      width={mobBand.width}
+                      height={mobBand.height}
                       rx={8}
                       fill={c.band}
                       stroke={c.border}
@@ -559,8 +560,8 @@ export default function FormatsPage() {
                       strokeOpacity={0.3}
                     />
                     <text
-                      x={band.labelX}
-                      y={band.labelY}
+                      x={mobBand.labelX}
+                      y={mobBand.labelY}
                       textAnchor="middle"
                       dominantBaseline="central"
                       fontSize={8}
@@ -570,17 +571,18 @@ export default function FormatsPage() {
                       fontFamily="'Bitroad', system-ui, sans-serif"
                       style={{ userSelect: "none" }}
                     >
-                      {KIND_LABELS[band.kind].toUpperCase()}
+                      {KIND_LABELS[mobBand.kind].toUpperCase()}
                     </text>
                   </g>
                 );
               } else {
+                const deskBand = band as KindBand;
                 return (
-                  <g key={`band-${band.kind}`}>
+                  <g key={`band-${deskBand.kind}`}>
                     <rect
-                      x={band.x}
+                      x={deskBand.x}
                       y={PAD_Y - 28}
-                      width={band.width}
+                      width={deskBand.width}
                       height={svgH - PAD_Y + 28 - PAD_Y / 2}
                       rx={10}
                       fill={c.band}
@@ -589,7 +591,7 @@ export default function FormatsPage() {
                       strokeOpacity={0.3}
                     />
                     <text
-                      x={band.labelX}
+                      x={deskBand.labelX}
                       y={PAD_Y - 14}
                       textAnchor="middle"
                       dominantBaseline="central"
@@ -600,7 +602,7 @@ export default function FormatsPage() {
                       fontFamily="'Bitroad', system-ui, sans-serif"
                       style={{ userSelect: "none" }}
                     >
-                      {KIND_LABELS[band.kind].toUpperCase()}
+                      {KIND_LABELS[deskBand.kind].toUpperCase()}
                     </text>
                   </g>
                 );
