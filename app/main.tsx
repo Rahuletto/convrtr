@@ -20,13 +20,9 @@ root.render(
 // Register service worker for offline/PWA capabilities
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    // In production, we copy sw.js to the root folder. In development, we load from /assets/pwa/sw.js.
-    const isDev = import.meta.env.DEV;
-    const swPath = isDev ? "/assets/pwa/sw.js" : "/sw.js";
-    const options = isDev ? { scope: "/assets/pwa/" } : { scope: "/" };
-
+    // Service worker is served from public/sw.js at the root /sw.js in all environments.
     navigator.serviceWorker
-      .register(swPath, options)
+      .register("/sw.js", { scope: "/" })
       .then((registration) => {
         console.log(`[PWA] Service Worker registered with scope: ${registration.scope}`);
       })

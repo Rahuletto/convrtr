@@ -17,19 +17,26 @@ import { copyFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const clientOutDir = join(import.meta.dirname, "..", ".manic", "client");
-if (existsSync(clientOutDir)) {
-  try {
-    copyFileSync(
-      join(import.meta.dirname, "..", "assets", "pwa", "sw.js"),
-      join(clientOutDir, "sw.js")
-    );
-    copyFileSync(
-      join(import.meta.dirname, "..", "assets", "pwa", "manifest.json"),
-      join(clientOutDir, "manifest.json")
-    );
-    console.log("Successfully copied PWA sw.js and manifest.json to production build root.");
-  } catch (err) {
-    console.error("Error copying PWA files to build root:", err);
+const distOutDir = join(import.meta.dirname, "..", "dist");
+
+function copyPwaFiles(targetDir: string) {
+  if (existsSync(targetDir)) {
+    try {
+      copyFileSync(
+        join(import.meta.dirname, "..", "public", "sw.js"),
+        join(targetDir, "sw.js")
+      );
+      copyFileSync(
+        join(import.meta.dirname, "..", "public", "manifest.json"),
+        join(targetDir, "manifest.json")
+      );
+      console.log(`Successfully copied PWA files to: ${targetDir}`);
+    } catch (err) {
+      console.error(`Error copying PWA files to ${targetDir}:`, err);
+    }
   }
 }
+
+copyPwaFiles(clientOutDir);
+copyPwaFiles(distOutDir);
 
