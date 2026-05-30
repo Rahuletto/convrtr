@@ -217,6 +217,8 @@ const renderEdges = (() => {
 
 const nodeMap = new Map<string, NodeLayout>(nodes.map((n) => [n.id, n]));
 
+import { Metadata } from "@manicjs/seo/metadata";
+
 // ── Component ──────────────────────────────────────────────────────────────
 export default function FormatsPage() {
   const [selected, setSelected] = useState<string | null>(null);
@@ -256,6 +258,10 @@ export default function FormatsPage() {
 
   return (
     <>
+      <Metadata
+        title="convrtr | supported formats & conversion graph"
+        description={`Explore all supported conversion paths on convrtr. Currently supporting ${stats.formats} formats and ${stats.connections} interactive conversion routes.`}
+      />
       <ConvertBodyTheme />
       <main
         style={{

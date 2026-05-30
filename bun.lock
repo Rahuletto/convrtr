@@ -11,6 +11,8 @@
         "@imagemagick/magick-wasm": "^0.0.40",
         "@jsquash/oxipng": "^2.3.0",
         "@manicjs/providers": "^1.1.1",
+        "@manicjs/seo": "^1.0.6",
+        "@manicjs/sitemap": "^1.0.5",
         "@neslinesli93/qpdf-wasm": "^0.3.0",
         "@sqlite.org/sqlite-wasm": "^3.53.0-build1",
         "confbox": "^0.2.4",
@@ -71,6 +73,10 @@
     "@manicjs/bundler": ["@manicjs/bundler@0.0.1", "", { "dependencies": { "oxc-minify": "^0.129.0", "oxc-resolver": "^11.19.1" }, "bin": { "manic-bundler": "src/cli.ts" } }, "sha512-f7kf+H9cJ5lS3fMCkFKRdVNrNXYaJ92oO8CErH1u/8/ha7TpnHJvGtHSgrXPf+ulqKa/8sQxtC8/uJnLjbFJIA=="],
 
     "@manicjs/providers": ["@manicjs/providers@1.1.1", "", { "dependencies": { "@manicjs/tui": "^1.0.3" } }, "sha512-oVDTfSrbOelfjwDsGCZCJt6mO8/GPix7sRfg8qZyaop/fW7pju0M14SlxURUlAgALNytwI3yXoX49OSyVcCAgw=="],
+
+    "@manicjs/seo": ["@manicjs/seo@1.0.6", "", { "peerDependencies": { "manicjs": ">=1.0.0", "react": ">=18.0.0" } }, "sha512-t4BV5bbn1TA8K4luWgA3FZX3fTgLSp8Tevizrq4mn0wnGxesxpTJrwZrG8e0UB3Jnx2KioSE6VGQT1KAl91aUw=="],
+
+    "@manicjs/sitemap": ["@manicjs/sitemap@1.0.5", "", { "peerDependencies": { "manicjs": ">=1.0.0" } }, "sha512-je/UMazkJmysyeZXCLsA8CPkT+kErpFqwGJJ4MFO9XfWhoef2M60Mu+/ce2JFefun73rje5tH4KQZ83aCL+e3g=="],
 
     "@manicjs/tui": ["@manicjs/tui@1.0.4", "", {}, "sha512-Ih4hanufy8ix3Eagr3R6BdkSNrPf+nd58GNyrmDF87ilm5mddZt6tuuFfcU9mxvpzHy2eraozGMF0nG9nrJHzg=="],
 

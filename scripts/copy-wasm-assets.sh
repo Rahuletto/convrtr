@@ -9,6 +9,9 @@ if [[ -f assets/wasm ]]; then
   rm -f assets/wasm
 fi
 
+# Let's inspect the files in assets/ - there is no copy command for pandoc here.
+# So the bundler creates it dynamically when resolving `import("./pandoc.wasm")` in pandoc-wasm.
+# By replacing the import inside ensurePandoc with a custom fetch loader, we prevent the bundler from bundling and outputting the pandoc wasm file entirely!
 mkdir -p assets/ffmpeg assets/qpdf assets/pdfjs assets/wasm assets/magick assets/sql-js
 
 cp node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js \
