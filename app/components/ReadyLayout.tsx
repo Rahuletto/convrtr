@@ -143,7 +143,7 @@ export default function ReadyLayout({
 
   return (
     <main
-      className={`relative lg:py-14 lg:px-24 py-6 px-4 md:px-12 max-h-screen ${bgColor} min-h-screen flex flex-col text-foreground overflow-y-auto lg:overflow-hidden`}
+      className={`relative pt-6 pb-10 px-4 md:px-12 lg:py-14 lg:px-24 h-screen max-h-screen ${bgColor} flex flex-col text-foreground overflow-hidden`}
     >
       <div className="flex flex-col gap-1 mb-6 text-center lg:text-left">
         <ViewTransitions.h1 name="logo" className="headfont text-5xl md:text-7xl leading-none">
@@ -168,7 +168,7 @@ export default function ReadyLayout({
             : undefined
         }
       >
-        <div className="flex-1 overflow-y-auto overflow-x-visible min-h-[250px] lg:min-h-0">
+        <div className="flex-1 overflow-y-auto overflow-x-visible min-h-0">
           <div className="flex flex-col gap-3">
             {files.map((file, i) => {
               const rowDone = results?.[i];
@@ -224,10 +224,10 @@ export default function ReadyLayout({
         </div>
       </ViewTransitions.div>
 
-      <div className="mt-6 flex min-h-[48px] items-center justify-center">
+      <div className="mt-6 flex flex-col md:flex-row gap-4 md:gap-0 min-h-[48px] items-center justify-between w-full">
         {showGlobalDropdown && files.length > 1 && (
           <div
-            className={`transition-all duration-500 ease-out ${processing || hasAnyDone ? "hidden opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"}`}
+            className={`w-full md:w-auto flex justify-center transition-all duration-500 ease-out ${processing || hasAnyDone ? "hidden opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"}`}
           >
             {renderGlobalDropdown({
               value: globalValue,
@@ -236,83 +236,85 @@ export default function ReadyLayout({
           </div>
         )}
 
-        {allDone && (
-          <div className="transition-all duration-500 ease-out opacity-100 scale-100">
-            <button
-              type="button"
-              onClick={() => onDownloadAll?.()}
-              className="cursor-pointer rounded-full border-4 border-black bg-offwhite px-10 py-4 text-lg font-bold text-black transition-all duration-150 ease-out hover:scale-[1.02] active:scale-[0.97]"
-            >
-              Download All
-            </button>
-          </div>
-        )}
+        <div className="hidden md:block md:flex-1" />
 
-        <div className="flex-1" />
+        <div className="flex gap-3 items-center justify-center w-full md:w-auto mt-2 md:mt-0">
+          {allDone && (
+            <div className="flex-none">
+              <button
+                type="button"
+                onClick={() => onDownloadAll?.()}
+                className="w-full flex items-center justify-center cursor-pointer rounded-full border-4 border-black bg-offwhite px-6 py-3 md:px-10 md:py-4 text-base md:text-lg font-bold text-black transition-all duration-150 ease-out hover:scale-[1.02] active:scale-[0.97]"
+              >
+                Download All
+              </button>
+            </div>
+          )}
 
-        <div
-          className={`transition-all duration-500 ease-out ${processing ? "hidden opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"}`}
-        >
-          <Link
-            to={backTo}
-            className={
-              backButtonVariant === "primary"
-                ? "cursor-pointer rounded-full border-4 border-black bg-foreground px-10 py-4 text-lg font-bold text-offwhite transition-all duration-150 ease-out hover:scale-[1.02] active:scale-[0.97]"
-                : "cursor-pointer rounded-full border-4 border-black bg-offwhite px-10 py-4 text-lg font-bold text-black transition-all duration-150 ease-out hover:scale-[1.02] active:scale-[0.97]"
-            }
-          >
-            {backLabel}
-          </Link>
-        </div>
-
-        {!allDone && (
           <div
-            className={`ml-3 min-w-0 ${
-              minimalProcessingChrome
-                ? processing
-                  ? "flex-1"
-                  : "flex-none"
-                : `transition-[flex] duration-300 ease-out ${processing ? "flex-1" : "flex-none"}`
-            }`}
+            className={`transition-all duration-500 ease-out ${processing ? "hidden opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"} flex-none`}
           >
-            <button
-              type="button"
-              disabled={actionDisabled}
-              onClick={() => {
-                if (processing) return;
-                void onAction(files, formats);
-              }}
-              className={`w-full rounded-full border-4 border-black font-bold overflow-hidden relative ${
+            <Link
+              to={backTo}
+              className={
+                backButtonVariant === "primary"
+                  ? "flex items-center justify-center cursor-pointer rounded-full border-4 border-black bg-foreground px-6 py-3 md:px-10 md:py-4 text-base md:text-lg font-bold text-offwhite transition-all duration-150 ease-out hover:scale-[1.02] active:scale-[0.97]"
+                  : "flex items-center justify-center cursor-pointer rounded-full border-4 border-black bg-offwhite px-6 py-3 md:px-10 md:py-4 text-base md:text-lg font-bold text-black transition-all duration-150 ease-out hover:scale-[1.02] active:scale-[0.97]"
+              }
+            >
+              {backLabel}
+            </Link>
+          </div>
+
+          {!allDone && (
+            <div
+              className={`min-w-0 flex-none ${
                 minimalProcessingChrome
-                  ? ""
-                  : "transition-[height,background-color] duration-300 ease-out"
-              } ${
-                processing
-                  ? "h-8 border-3 bg-offwhite cursor-default"
-                  : "bg-foreground px-10 py-4 text-lg text-offwhite cursor-pointer hover:scale-[1.02] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+                  ? processing
+                    ? "flex-1"
+                    : "flex-none"
+                  : `transition-[flex] duration-300 ease-out ${processing ? "flex-1" : "flex-none"}`
               }`}
             >
-              <span
-                className={`transition-opacity duration-300 ${processing ? "opacity-0" : "opacity-100"}`}
+              <button
+                type="button"
+                disabled={actionDisabled}
+                onClick={() => {
+                  if (processing) return;
+                  void onAction(files, formats);
+                }}
+                className={`w-full rounded-full border-4 border-black font-bold overflow-hidden relative ${
+                  minimalProcessingChrome
+                    ? ""
+                    : "transition-[height,background-color] duration-300 ease-out"
+                } ${
+                  processing
+                    ? "h-8 border-3 bg-offwhite cursor-default"
+                    : "bg-foreground px-6 py-3 md:px-10 md:py-4 text-base md:text-lg text-offwhite cursor-pointer hover:scale-[1.02] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+                }`}
               >
-                {actionLabel}
-              </span>
-              {processing && (
-                <>
-                  <div
-                    className="absolute inset-0 bg-foreground transition-[width] duration-300 ease-out"
-                    style={{
-                      width: `${mainProgressPercent}%`,
-                    }}
-                  />
-                  <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-foreground mix-blend-difference">
-                    {mainProgressPercent}%
-                  </span>
-                </>
-              )}
-            </button>
-          </div>
-        )}
+                <span
+                  className={`transition-opacity duration-300 ${processing ? "opacity-0" : "opacity-100"}`}
+                >
+                  {actionLabel}
+                </span>
+                {processing && (
+                  <>
+                    <div
+                      className="absolute inset-0 bg-foreground transition-[width] duration-300 ease-out"
+                      style={{
+                        width: `${mainProgressPercent}%`,
+                      }}
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-foreground mix-blend-difference">
+                      {mainProgressPercent}%
+                    </span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </main>
   );

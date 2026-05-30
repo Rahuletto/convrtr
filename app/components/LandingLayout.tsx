@@ -50,7 +50,7 @@ export default function LandingLayout({
     <>
       {themeComponent}
       <main
-        className={`md:py-14 relative md:px-24 py-6 px-12 ${bgColorClass} min-h-screen flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-0 text-foreground`}
+        className={`md:py-14 relative md:px-24 py-6 px-4 ${bgColorClass} min-h-screen flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-0 text-foreground`}
       >
         <div className="flex flex-col gap-0 items-center text-center lg:text-left lg:items-start w-full lg:w-auto lg:absolute lg:bottom-20 lg:left-20">
           <ViewTransitions.h1 name="logo" className="headfont text-5xl sm:text-7xl md:text-8xl lg:text-9xl">

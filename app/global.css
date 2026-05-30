@@ -152,6 +152,13 @@ code {
   backdrop-filter: blur(2px);
 }
 
+.dotted-noise-green {
+  background-image: radial-gradient(var(--theme-foreground) 1px, transparent 1px);
+  background-size: 6px 6px;
+  background-color: color-mix(in srgb, var(--theme-green) 85%, transparent);
+  backdrop-filter: blur(2px);
+}
+
 .dotted-noise-orange {
   background-image: radial-gradient(var(--theme-foreground) 1px, transparent 1px);
   background-size: 6px 6px;

@@ -126,11 +126,25 @@ interface KindBand {
   labelX: number; // center x for label
 }
 
-function buildLayout(): {
+interface MobileBand {
+  kind: Matter;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  labelX: number;
+  labelY: number;
+}
+
+function buildDesktopLayout(): {
   nodes: NodeLayout[];
   svgW: number;
   svgH: number;
   bands: KindBand[];
+  renderEdges: typeof allEdges;
+  nodeMap: Map<string, NodeLayout>;
+  NW: number;
+  NH: number;
 } {
   const connectedIds = new Set(allEdges.flatMap((e) => [e.from, e.to]));
 
@@ -193,36 +207,156 @@ function buildLayout(): {
   const svgW = cursorX - GROUP_GAP + COL_GAP + PAD_X;
   const svgH = maxSvgH + PAD_Y;
 
-  return { nodes, svgW, svgH, bands };
+  const nodeMap = new Map<string, NodeLayout>(nodes.map((n) => [n.id, n]));
+  const renderEdges = (() => {
+    const seen = new Set<string>();
+    const nodeSet = new Set(nodes.map((n) => n.id));
+    return allEdges.filter((e) => {
+      const k = `${e.from}->${e.to}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return nodeSet.has(e.from) && nodeSet.has(e.to);
+    });
+  })();
+
+  return { nodes, svgW, svgH, bands, renderEdges, nodeMap, NW, NH };
 }
 
-function bezier(x1: number, y1: number, x2: number, y2: number): string {
+function buildMobileLayout(): {
+  nodes: NodeLayout[];
+  svgW: number;
+  svgH: number;
+  bands: MobileBand[];
+  renderEdges: typeof allEdges;
+  nodeMap: Map<string, NodeLayout>;
+  NW: number;
+  NH: number;
+} {
+  const connectedIds = new Set(allEdges.flatMap((e) => [e.from, e.to]));
+  const seenId = new Set<string>();
+  const unique = FORMATS.filter((f) => {
+    if (seenId.has(f.id)) return false;
+    seenId.add(f.id);
+    return connectedIds.has(f.id);
+  });
+
+  const grouped = new Map<Matter, FormatSpec[]>();
+  for (const kind of KIND_ORDER) {
+    const grp = unique.filter((f) => f.kind === kind);
+    if (grp.length > 0) grouped.set(kind, grp);
+  }
+
+  const MOB_NW = 54;
+  const MOB_NH = 24;
+  const MOB_PAD_X = 12;
+  const MOB_COL_GAP = 10;
+  const MOB_ROW_GAP = 32;
+  const MOB_GROUP_GAP = 28;
+  const MOB_W = 350; // Total width for the mobile view
+
+  const nodes: NodeLayout[] = [];
+  const bands: MobileBand[] = [];
+  let cursorY = 24;
+
+  for (const [kind, fmts] of grouped.entries()) {
+    const bandStartY = cursorY - 14;
+    const labelY = cursorY - 4;
+    cursorY += 12; // space for category label
+
+    const maxNodesPerRow = 5;
+    const numRows = Math.ceil(fmts.length / maxNodesPerRow);
+
+    for (let r = 0; r < numRows; r++) {
+      const slice = fmts.slice(r * maxNodesPerRow, (r + 1) * maxNodesPerRow);
+      const rowWidth = slice.length * MOB_NW + (slice.length - 1) * MOB_COL_GAP;
+      const startX = MOB_PAD_X + (MOB_W - 2 * MOB_PAD_X - rowWidth) / 2;
+
+      slice.forEach((fmt, col) => {
+        nodes.push({
+          id: fmt.id,
+          label: fmt.label,
+          kind,
+          x: startX + col * (MOB_NW + MOB_COL_GAP),
+          y: cursorY,
+        });
+      });
+
+      cursorY += MOB_NH + MOB_ROW_GAP;
+    }
+
+    const bandEndY = cursorY - MOB_ROW_GAP + 8;
+    bands.push({
+      kind,
+      x: MOB_PAD_X - 6,
+      y: bandStartY,
+      width: MOB_W - 2 * MOB_PAD_X + 12,
+      height: bandEndY - bandStartY,
+      labelX: MOB_W / 2,
+      labelY,
+    });
+
+    cursorY += MOB_GROUP_GAP;
+  }
+
+  const svgH = cursorY;
+
+  const nodeMap = new Map<string, NodeLayout>(nodes.map((n) => [n.id, n]));
+  const renderEdges = (() => {
+    const seen = new Set<string>();
+    const nodeSet = new Set(nodes.map((n) => n.id));
+    return allEdges.filter((e) => {
+      const k = `${e.from}->${e.to}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return nodeSet.has(e.from) && nodeSet.has(e.to);
+    });
+  })();
+
+  return {
+    nodes,
+    svgW: MOB_W,
+    svgH,
+    bands,
+    renderEdges,
+    nodeMap,
+    NW: MOB_NW,
+    NH: MOB_NH,
+  };
+}
+
+function horizontalBezier(x1: number, y1: number, x2: number, y2: number): string {
   const mx = (x1 + x2) / 2;
   return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
 }
 
-// ── Static layout (computed once at module load) ───────────────────────────
-const { nodes, svgW, svgH, bands } = buildLayout();
+function verticalBezier(x1: number, y1: number, x2: number, y2: number): string {
+  const my = (y1 + y2) / 2;
+  return `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`;
+}
 
-const renderEdges = (() => {
-  const seen = new Set<string>();
-  const nodeSet = new Set(nodes.map((n) => n.id));
-  return allEdges.filter((e) => {
-    const k = `${e.from}->${e.to}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return nodeSet.has(e.from) && nodeSet.has(e.to);
-  });
-})();
-
-const nodeMap = new Map<string, NodeLayout>(nodes.map((n) => [n.id, n]));
+// ── Static layouts (computed once at module load) ───────────────────────────
+const desktopLayout = buildDesktopLayout();
+const mobileLayout = buildMobileLayout();
 
 import { Metadata } from "@manicjs/seo/metadata";
+import { useEffect } from "react";
 
 // ── Component ──────────────────────────────────────────────────────────────
 export default function FormatsPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mql = window.matchMedia("(max-width: 1023px)");
+    setIsMobile(mql.matches);
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mql.addEventListener("change", handler);
+    return () => mql.removeEventListener("change", handler);
+  }, []);
+
+  const layout = isMobile ? mobileLayout : desktopLayout;
+  const { nodes, svgW, svgH, bands, renderEdges, nodeMap, NW, NH } = layout;
 
   const active = selected ?? hovered;
 
@@ -243,7 +377,7 @@ export default function FormatsPage() {
         .filter((e) => e.from === active || e.to === active)
         .map((e) => `${e.from}->${e.to}`),
     );
-  }, [active]);
+  }, [active, renderEdges]);
 
   const stats = useMemo(() => {
     const u = new Set(allEdges.flatMap((e) => [e.from, e.to]));
@@ -396,49 +530,81 @@ export default function FormatsPage() {
             background: "#e9e9de",
             border: "3px solid #0e0e0e",
             borderRadius: "1.25rem",
-            overflow: "hidden",
+            overflow: "auto",
             viewTransitionName: "formats-graph",
           }}
         >
           <svg
             viewBox={`0 0 ${svgW} ${svgH}`}
             width="100%"
-            height="100%"
-            preserveAspectRatio="xMidYMid meet"
+            height={isMobile ? svgH : "100%"}
+            preserveAspectRatio={isMobile ? undefined : "xMidYMid meet"}
             style={{ display: "block" }}
           >
             {/* ── Kind group background bands ── */}
-            {bands.map((band) => {
+            {bands.map((band: any) => {
               const c = KIND_COLORS[band.kind];
-              return (
-                <g key={`band-${band.kind}`}>
-                  <rect
-                    x={band.x}
-                    y={PAD_Y - 28}
-                    width={band.width}
-                    height={svgH - PAD_Y + 28 - PAD_Y / 2}
-                    rx={10}
-                    fill={c.band}
-                    stroke={c.border}
-                    strokeWidth={0.5}
-                    strokeOpacity={0.3}
-                  />
-                  <text
-                    x={band.labelX}
-                    y={PAD_Y - 14}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    fontSize={8.5}
-                    fontWeight={900}
-                    fill={c.border}
-                    letterSpacing="0.12em"
-                    fontFamily="'Bitroad', system-ui, sans-serif"
-                    style={{ userSelect: "none" }}
-                  >
-                    {KIND_LABELS[band.kind].toUpperCase()}
-                  </text>
-                </g>
-              );
+              if (isMobile) {
+                return (
+                  <g key={`band-${band.kind}`}>
+                    <rect
+                      x={band.x}
+                      y={band.y}
+                      width={band.width}
+                      height={band.height}
+                      rx={8}
+                      fill={c.band}
+                      stroke={c.border}
+                      strokeWidth={0.5}
+                      strokeOpacity={0.3}
+                    />
+                    <text
+                      x={band.labelX}
+                      y={band.labelY}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontSize={8}
+                      fontWeight={900}
+                      fill={c.border}
+                      letterSpacing="0.1em"
+                      fontFamily="'Bitroad', system-ui, sans-serif"
+                      style={{ userSelect: "none" }}
+                    >
+                      {KIND_LABELS[band.kind].toUpperCase()}
+                    </text>
+                  </g>
+                );
+              } else {
+                return (
+                  <g key={`band-${band.kind}`}>
+                    <rect
+                      x={band.x}
+                      y={PAD_Y - 28}
+                      width={band.width}
+                      height={svgH - PAD_Y + 28 - PAD_Y / 2}
+                      rx={10}
+                      fill={c.band}
+                      stroke={c.border}
+                      strokeWidth={0.5}
+                      strokeOpacity={0.3}
+                    />
+                    <text
+                      x={band.labelX}
+                      y={PAD_Y - 14}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontSize={8.5}
+                      fontWeight={900}
+                      fill={c.border}
+                      letterSpacing="0.12em"
+                      fontFamily="'Bitroad', system-ui, sans-serif"
+                      style={{ userSelect: "none" }}
+                    >
+                      {KIND_LABELS[band.kind].toUpperCase()}
+                    </text>
+                  </g>
+                );
+              }
             })}
 
             {/* ── Edges ── */}
@@ -453,10 +619,14 @@ export default function FormatsPage() {
                 const isFaded = !!active && !isActive;
                 const color = KIND_COLORS[fn.kind].edge;
 
+                const d = isMobile
+                  ? verticalBezier(fn.x + NW / 2, fn.y + NH, tn.x + NW / 2, tn.y)
+                  : horizontalBezier(fn.x + NW, fn.y + NH / 2, tn.x, tn.y + NH / 2);
+
                 return (
                   <path
                     key={key}
-                    d={bezier(fn.x + NW, fn.y + NH / 2, tn.x, tn.y + NH / 2)}
+                    d={d}
                     fill="none"
                     stroke={isActive ? color : "#0e0e0e"}
                     strokeWidth={isActive ? 2 : 0.7}
@@ -526,7 +696,7 @@ export default function FormatsPage() {
                       y={cy}
                       textAnchor="middle"
                       dominantBaseline="central"
-                      fontSize={10}
+                      fontSize={isMobile ? 8.5 : 10}
                       fontWeight={900}
                       fill={fg}
                       fontFamily="'Bitroad', system-ui, sans-serif"
