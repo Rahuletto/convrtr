@@ -20,7 +20,7 @@ export function ConvertLanding() {
       extraFooterSlot={
         <Link
           to="/convert/formats"
-          className="px-12 py-5 bg-offwhite border-4 border-black text-black font-bold rounded-full transition-all duration-150 ease-out text-xl cursor-pointer hover:scale-[1.02] active:scale-[0.97] lg:absolute lg:bottom-20 lg:right-20 mt-6 lg:mt-0 order-3 lg:order-none"
+          className="landing-formats-button px-12 py-5 bg-offwhite border-4 border-black text-black font-bold rounded-full transition-all duration-150 ease-out text-xl cursor-pointer hover:scale-[1.02] active:scale-[0.97]"
         >
           Formats
         </Link>

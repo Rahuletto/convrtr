@@ -66,7 +66,7 @@ export default function DropZone({
         onClick={files.length === 0 ? handleClick : undefined}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
-        className={`bg-offwhite border-black border-dashed flex items-center justify-center flex-col gap-4
+        className={`dropzone-root bg-offwhite border-black border-dashed flex items-center justify-center flex-col gap-4
           rounded-[32px] md:rounded-[48px] lg:rounded-full
           ${
             files.length > 0

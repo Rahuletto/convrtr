@@ -165,3 +165,208 @@ code {
   background-color: color-mix(in srgb, var(--theme-orange) 85%, transparent);
   backdrop-filter: blur(2px);
 }
+
+/* --- Display Height Responsiveness (e.g., short viewports / laptops) --- */
+
+@media (min-width: 1024px) {
+  .landing-title-container {
+    position: absolute !important;
+    bottom: 5rem !important; /* bottom-20 */
+    left: 5rem !important;   /* left-20 */
+    text-align: left !important;
+    align-items: flex-start !important;
+  }
+
+  /* Responsive fluid typography to prevent clipping on narrow desktop viewports */
+  .landing-title-container h1 {
+    font-size: clamp(4.5rem, 8vw, 8rem) !important;
+    line-height: 1 !important;
+  }
+
+  .landing-title-container p {
+    font-size: clamp(1.25rem, 2vw, 1.875rem) !important;
+    max-width: 450px !important;
+  }
+
+  .landing-dropzone-container {
+    position: absolute !important;
+    top: 5rem !important;    /* top-20 */
+    right: 5rem !important;  /* right-20 */
+    align-items: flex-end !important;
+    max-width: 48vw !important; /* Allow dropzone to shrink dynamically as viewport width decreases */
+    width: 100% !important;
+  }
+
+  .landing-dropzone-container .dropzone-root {
+    width: 100% !important; /* Ensure the dropzone fills the container and scales down fluidly */
+    min-width: 380px !important; /* Prevent shrinking into a circle */
+  }
+
+  .landing-dropzone-container .dropzone-root h2 {
+    white-space: nowrap !important; /* Prevent text wrapping into single-word lines */
+  }
+
+  .landing-formats-button {
+    position: absolute !important;
+    bottom: 5rem !important; /* bottom-20 */
+    right: 5rem !important;  /* right-20 */
+  }
+}
+
+/* Dynamic height scaling for medium viewports (height < 900px) */
+@media (min-width: 1024px) and (max-height: 899px) {
+  .landing-title-container {
+    bottom: 3rem !important;
+    left: 4rem !important;
+  }
+
+  .landing-dropzone-container {
+    top: 3rem !important;
+    right: 4rem !important;
+  }
+
+  .landing-formats-button {
+    bottom: 3rem !important;
+    right: 4rem !important;
+  }
+
+  /* Scale down vertical and horizontal padding on short displays to prevent text wrapping from exploding height */
+  .landing-dropzone-container .dropzone-root {
+    padding-top: 3.5rem !important;
+    padding-bottom: 3.5rem !important;
+    padding-left: 5rem !important;
+    padding-right: 5rem !important;
+  }
+}
+
+/* Dynamic height scaling for short viewports (height < 780px) */
+@media (min-width: 1024px) and (max-height: 779px) {
+  .landing-title-container {
+    bottom: 2rem !important;
+    left: 3rem !important;
+  }
+
+  .landing-title-container h1 {
+    font-size: 7.5rem !important; /* Gentle logo scale-down to avoid vertical crowding */
+  }
+
+  .landing-dropzone-container {
+    top: 2rem !important;
+    right: 3rem !important;
+  }
+
+  .landing-formats-button {
+    bottom: 2rem !important;
+    right: 3rem !important;
+  }
+
+  .landing-dropzone-container .dropzone-root {
+    padding-top: 2.5rem !important;
+    padding-bottom: 2.5rem !important;
+    padding-left: 4rem !important;
+    padding-right: 4rem !important;
+  }
+}
+
+/* Dynamic height scaling for very short viewports (height < 660px) */
+@media (min-width: 1024px) and (max-height: 659px) {
+  .landing-title-container {
+    bottom: 1.5rem !important;
+    left: 2rem !important;
+  }
+
+  .landing-title-container h1 {
+    font-size: 6rem !important;
+  }
+
+  .landing-title-container p {
+    font-size: 1.5rem !important;
+  }
+
+  .landing-dropzone-container {
+    top: 1.5rem !important;
+    right: 2rem !important;
+  }
+
+  .landing-formats-button {
+    bottom: 1.5rem !important;
+    right: 2rem !important;
+  }
+
+  .landing-dropzone-container .dropzone-root {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+    padding-left: 3rem !important;
+    padding-right: 3rem !important;
+  }
+}
+
+@media (max-height: 800px) {
+  /* Scale down the dropzone and thumbnails on short displays */
+  .landing-dropzone-container .dropzone-root,
+  main .dropzone-root {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+  
+  /* Target the circle files in DropZone */
+  .landing-dropzone-container .dropzone-root .w-28,
+  .landing-dropzone-container .dropzone-root .sm\:w-32,
+  .landing-dropzone-container .dropzone-root .lg\:w-64,
+  .dropzone-root .lg\:w-64 {
+    width: 11rem !important; /* lg:w-44 */
+    height: 11rem !important; /* lg:h-44 */
+    margin-left: -4rem !important;
+  }
+  .landing-dropzone-container .dropzone-root .w-28:first-child,
+  .landing-dropzone-container .dropzone-root .sm\:w-32:first-child,
+  .landing-dropzone-container .dropzone-root .lg\:w-64:first-child,
+  .dropzone-root .lg\:w-64:first-child {
+    margin-left: 0 !important;
+  }
+  .landing-dropzone-container .dropzone-root .lg\:w-64 span,
+  .dropzone-root .lg\:w-64 span {
+    font-size: 1.125rem !important;
+  }
+  
+  /* ReadyLayout adjustments to maximize space for file list */
+  .ready-layout-main {
+    padding-top: 1rem !important;
+    padding-bottom: 1.5rem !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+  }
+  
+  .ready-layout-main h1 {
+    font-size: 2.5rem !important; /* text-4xl/5xl equivalent */
+  }
+  
+  .ready-layout-main .mb-6 {
+    margin-bottom: 0.75rem !important;
+  }
+  
+  .ready-layout-main .mt-6 {
+    margin-top: 0.75rem !important;
+  }
+
+  .ready-layout-main .dropzone-root {
+    border-width: 4px !important;
+    border-radius: 24px !important;
+    padding: 1rem !important;
+  }
+}
+
+@media (max-height: 660px) {
+  /* Extra tight adjustments for very short viewports */
+  .landing-dropzone-container .dropzone-root .lg\:w-64,
+  .dropzone-root .lg\:w-64 {
+    width: 8rem !important; /* lg:w-32 */
+    height: 8rem !important; /* lg:h-32 */
+    margin-left: -2.5rem !important;
+  }
+  .landing-dropzone-container .dropzone-root .lg\:w-64:first-child,
+  .dropzone-root .lg\:w-64:first-child {
+    margin-left: 0 !important;
+  }
+}
+

@@ -143,7 +143,7 @@ export default function ReadyLayout({
 
   return (
     <main
-      className={`relative pt-6 pb-10 px-4 md:px-12 lg:py-14 lg:px-24 h-screen max-h-screen ${bgColor} flex flex-col text-foreground overflow-hidden`}
+      className={`ready-layout-main relative pt-6 pb-10 px-4 md:px-12 lg:py-14 lg:px-24 h-screen max-h-screen ${bgColor} flex flex-col text-foreground overflow-hidden`}
     >
       <div className="flex flex-col gap-1 mb-6 text-center lg:text-left">
         <ViewTransitions.h1 name="logo" className="headfont text-5xl md:text-7xl leading-none">
