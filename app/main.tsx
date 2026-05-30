@@ -17,18 +17,42 @@ root.render(
   </ThemeProvider>,
 );
 
-// Register service worker for offline/PWA capabilities
+// Register service worker for offline/PWA capabilities in production only
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    // Service worker is served from public/sw.js at the root /sw.js in all environments.
-    navigator.serviceWorker
-      .register("/sw.js", { scope: "/" })
-      .then((registration) => {
-        console.log(`[PWA] Service Worker registered with scope: ${registration.scope}`);
-      })
-      .catch((error) => {
-        console.error("[PWA] Service Worker registration failed:", error);
+    const isLocalhost =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1" ||
+      window.location.hostname.startsWith("192.168.");
+
+    if (isLocalhost) {
+      // Unregister any active service workers on localhost to avoid stale dev cache issues
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const registration of registrations) {
+          registration.unregister().then((success) => {
+            if (success) {
+              console.log("[PWA] Unregistered active Service Worker on localhost for development");
+              // Clear caches
+              caches.keys().then((keys) => {
+                Promise.all(keys.map((key) => caches.delete(key))).then(() => {
+                  window.location.reload();
+                });
+              });
+            }
+          });
+        }
       });
+    } else {
+      // Service worker is served from public/sw.js at the root /sw.js in all environments.
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/" })
+        .then((registration) => {
+          console.log(`[PWA] Service Worker registered with scope: ${registration.scope}`);
+        })
+        .catch((error) => {
+          console.error("[PWA] Service Worker registration failed:", error);
+        });
+    }
   });
 }
 

@@ -143,20 +143,20 @@ export default function ReadyLayout({
 
   return (
     <main
-      className={`md:py-14 relative md:px-24 py-6 px-12 max-h-screen ${bgColor} min-h-screen flex flex-col text-foreground`}
+      className={`relative lg:py-14 lg:px-24 py-6 px-4 md:px-12 max-h-screen ${bgColor} min-h-screen flex flex-col text-foreground overflow-y-auto lg:overflow-hidden`}
     >
-      <div className="flex flex-col gap-0 mb-8">
-        <ViewTransitions.h1 name="logo" className="headfont text-7xl">
+      <div className="flex flex-col gap-1 mb-6 text-center lg:text-left">
+        <ViewTransitions.h1 name="logo" className="headfont text-5xl md:text-7xl leading-none">
           {title}
         </ViewTransitions.h1>
-        <ViewTransitions.p name="description" className="text-xl max-w-130">
+        <ViewTransitions.p name="description" className="text-lg md:text-xl max-w-xl mx-auto lg:mx-0">
           {description}
         </ViewTransitions.p>
       </div>
 
       <ViewTransitions.div
         name="dropzone"
-        className={`flex-1 bg-offwhite border-8 border-black border-dashed rounded-[64px] p-6 flex flex-col min-h-0 ${
+        className={`flex-1 bg-offwhite border-4 md:border-8 border-black border-dashed rounded-[32px] md:rounded-[64px] p-4 md:p-6 flex flex-col min-h-0 ${
           minimalProcessingChrome ? "" : "transition-[transform,box-shadow] duration-500 ease-out"
         }`}
         style={
@@ -168,7 +168,7 @@ export default function ReadyLayout({
             : undefined
         }
       >
-        <div className="flex-1 overflow-y-auto overflow-x-visible min-h-0">
+        <div className="flex-1 overflow-y-auto overflow-x-visible min-h-[250px] lg:min-h-0">
           <div className="flex flex-col gap-3">
             {files.map((file, i) => {
               const rowDone = results?.[i];

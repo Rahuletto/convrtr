@@ -155,63 +155,67 @@ function FileRow({
 
   return (
     <div
-      className={`flex items-center gap-6 p-3 pr-5 rounded-full border-3 border-transparent transition-all duration-150 group ${!result ? "hover:border-black" : ""}`}
+      className={`flex flex-col sm:flex-row sm:items-center gap-4 p-4 sm:p-3 sm:pr-5 rounded-3xl sm:rounded-full border-3 border-transparent transition-all duration-150 group border border-black/5 bg-black/[0.02] sm:border-transparent sm:bg-transparent ${!result ? "hover:border-black" : ""}`}
     >
-      {renderThumbnail(
-        item.file,
-        preview?.url,
-        thumbProcessing,
-        prog,
-        compareClickable,
-        onCompareClick,
-      )}
+      <div className="flex items-center gap-4 sm:gap-6 flex-1 min-w-0 w-full">
+        {renderThumbnail(
+          item.file,
+          preview?.url,
+          thumbProcessing,
+          prog,
+          compareClickable,
+          onCompareClick,
+        )}
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <p className="font-bold text-base truncate max-w-80">
-            {item.file.name.split(".").slice(0, -1).join(".")}
-          </p>
-          {isConvert ? (
-            <span className="flex items-center gap-1.5 shrink-0">
-              <span className="px-2 py-1 bg-foreground/10 text-foreground text-xs font-semibold rounded-lg whitespace-nowrap">
-                {result!.sourceFormat}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <p className="font-bold text-base truncate max-w-xs md:max-w-md">
+              {item.file.name.split(".").slice(0, -1).join(".")}
+            </p>
+            {isConvert ? (
+              <span className="flex items-center gap-1.5 shrink-0">
+                <span className="px-2 py-1 bg-foreground/10 text-foreground text-xs font-semibold rounded-lg whitespace-nowrap">
+                  {result!.sourceFormat}
+                </span>
+                <span className="text-xs text-foreground/40">→</span>
+                <span className="px-2 py-1 bg-pink text-foreground text-xs font-semibold rounded-lg whitespace-nowrap">
+                  {result!.targetFormat}
+                </span>
               </span>
-              <span className="text-xs text-foreground/40">→</span>
+            ) : (
               <span className="px-2 py-1 bg-pink text-foreground text-xs font-semibold rounded-lg whitespace-nowrap">
-                {result!.targetFormat}
+                {extLabel(item.file.name)}
               </span>
-            </span>
-          ) : (
-            <span className="px-2 py-1 bg-pink text-foreground text-xs font-semibold rounded-lg whitespace-nowrap">
-              {extLabel(item.file.name)}
-            </span>
-          )}
+            )}
+          </div>
+          <p className="text-sm text-foreground/50">
+            {result
+              ? resultMode === "convert"
+                ? formatBytes(result.outputSize)
+                : `${formatBytes(result.originalSize!)} → ${formatBytes(result.outputSize)}`
+              : formatBytes(item.file.size)}
+          </p>
         </div>
-        <p className="text-sm text-foreground/50">
-          {result
-            ? resultMode === "convert"
-              ? formatBytes(result.outputSize)
-              : `${formatBytes(result.originalSize!)} → ${formatBytes(result.outputSize)}`
-            : formatBytes(item.file.size)}
-        </p>
       </div>
 
-      {!processing &&
-        (result ? (
-          dropdownSlot
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => onRemove(index)}
-              className="p-2 rounded-full opacity-0 group-hover:opacity-100 hover:bg-red cursor-pointer transition-all duration-150"
-              title="Remove"
-            >
-              <IoTrash size={20} />
-            </button>
-            {dropdownSlot}
-          </>
-        ))}
+      <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto shrink-0 border-t border-black/5 pt-3 sm:border-t-0 sm:pt-0">
+        {!processing &&
+          (result ? (
+            dropdownSlot
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => onRemove(index)}
+                className="p-2 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-red cursor-pointer transition-all duration-150"
+                title="Remove"
+              >
+                <IoTrash size={20} />
+              </button>
+              {dropdownSlot}
+            </>
+          ))}
+      </div>
     </div>
   );
 }

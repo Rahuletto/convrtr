@@ -66,13 +66,19 @@ export default function DropZone({
         onClick={files.length === 0 ? handleClick : undefined}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
-        className={`rounded-full ${files.length > 0 ? "p-10" : "px-48 py-20 cursor-pointer"} bg-offwhite border-8 border-black border-dashed flex items-center justify-center flex-col gap-4`}
+        className={`bg-offwhite border-black border-dashed flex items-center justify-center flex-col gap-4
+          rounded-[32px] md:rounded-[48px] lg:rounded-full
+          ${
+            files.length > 0
+              ? "p-6 md:p-10 border-4 md:border-8 rounded-[32px] md:rounded-[48px] lg:rounded-full"
+              : "border-4 md:border-8 cursor-pointer px-6 py-24 sm:px-12 sm:py-36 lg:px-48 lg:py-20 hover:border-foreground"
+          }`}
       >
         {files.length === 0 ? (
           <>
-            <GiFiles className="text-6xl" />
-            <h2 className="headfont text-4xl">drop it like its hot</h2>
-            <p className="text-xl max-w-150">or click and select your files</p>
+            <GiFiles className="text-5xl lg:text-6xl" />
+            <h2 className="headfont text-3xl lg:text-4xl text-center px-4">drop it like its hot</h2>
+            <p className="text-lg lg:text-xl text-center max-w-xs lg:max-w-150">or click and select your files</p>
           </>
         ) : (
           <div className="flex items-center">

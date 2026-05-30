@@ -281,53 +281,53 @@ export default function FormatsPage() {
         <div
           style={{
             display: "flex",
-            alignItems: "baseline",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
             gap: "1.2rem",
             flexShrink: 0,
           }}
         >
-          <ViewTransitions.h1
-            name="logo"
-            className="headfont"
-            style={{ fontSize: "3.2rem", lineHeight: 1, margin: 0 }}
-          >
-            formats
-          </ViewTransitions.h1>
-          <p
-            style={{
-              fontSize: "0.9rem",
-              fontWeight: 700,
-              opacity: 0.55,
-              margin: 0,
-            }}
-          >
-            {stats.formats} formats · {stats.connections} connections
-          </p>
-        </div>
+          <div style={{ display: "flex", alignItems: "baseline", gap: "1.2rem", flexWrap: "wrap" }}>
+            <ViewTransitions.h1
+              name="logo"
+              className="headfont"
+              style={{ fontSize: "3.2rem", lineHeight: 1, margin: 0 }}
+            >
+              formats
+            </ViewTransitions.h1>
+            <p
+              style={{
+                fontSize: "0.9rem",
+                fontWeight: 700,
+                opacity: 0.55,
+                margin: 0,
+              }}
+            >
+              {stats.formats} formats · {stats.connections} connections
+            </p>
+          </div>
 
-        {/* ── Back button — absolute bottom-right like Convert button ── */}
-        <Link
-          to="/convert"
-          style={{
-            position: "absolute",
-            bottom: "5rem",
-            right: "5rem",
-            padding: "1.25rem 3rem",
-            background: "#e9e9de",
-            border: "4px solid #0e0e0e",
-            borderRadius: "9999px",
-            fontWeight: 800,
-            fontSize: "1.25rem",
-            cursor: "pointer",
-            textDecoration: "none",
-            color: "#0e0e0e",
-            transition: "transform 0.15s ease-out",
-            zIndex: 10,
-          }}
-          className="hover:scale-[1.02] active:scale-[0.97]"
-        >
-          ← Back
-        </Link>
+          <Link
+            to="/convert"
+            style={{
+              padding: "0.75rem 2rem",
+              background: "#e9e9de",
+              border: "4px solid #0e0e0e",
+              borderRadius: "9999px",
+              fontWeight: 800,
+              fontSize: "1rem",
+              cursor: "pointer",
+              textDecoration: "none",
+              color: "#0e0e0e",
+              transition: "transform 0.15s ease-out",
+              textAlign: "center",
+            }}
+            className="hover:scale-[1.02] active:scale-[0.97]"
+          >
+            ← Back
+          </Link>
+        </div>
 
         {/* ── Info bar ── */}
         <div

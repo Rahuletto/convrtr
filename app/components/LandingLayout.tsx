@@ -50,18 +50,18 @@ export default function LandingLayout({
     <>
       {themeComponent}
       <main
-        className={`md:py-14 relative md:px-24 py-6 px-12 ${bgColorClass} min-h-screen flex items-center justify-center text-foreground`}
+        className={`md:py-14 relative md:px-24 py-6 px-12 ${bgColorClass} min-h-screen flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-0 text-foreground`}
       >
-        <div className="flex flex-col gap-0 absolute bottom-20 left-20">
-          <ViewTransitions.h1 name="logo" className="headfont text-9xl">
+        <div className="flex flex-col gap-0 items-center text-center lg:text-left lg:items-start w-full lg:w-auto lg:absolute lg:bottom-20 lg:left-20">
+          <ViewTransitions.h1 name="logo" className="headfont text-5xl sm:text-7xl md:text-8xl lg:text-9xl">
             {title}
           </ViewTransitions.h1>
-          <ViewTransitions.p name="description" className="text-3xl max-w-150">
+          <ViewTransitions.p name="description" className="text-lg sm:text-xl md:text-2xl lg:text-3xl max-w-md lg:max-w-150">
             {description}
           </ViewTransitions.p>
         </div>
 
-        <div className="absolute top-20 right-20 flex flex-col gap-4">
+        <div className="flex flex-col gap-4 items-center w-full lg:w-auto lg:absolute lg:top-20 lg:right-20 lg:items-end">
           <DropZone
             files={files}
             previews={previews}
@@ -76,7 +76,7 @@ export default function LandingLayout({
           />
 
           {files.length > 0 && (
-            <div className="flex gap-3 justify-end pr-4">
+            <div className="flex gap-3 justify-center lg:justify-end pr-0 lg:pr-4">
               {alternateLinkUrl && alternateLinkLabel && (
                 <Link
                   to={alternateLinkUrl}
