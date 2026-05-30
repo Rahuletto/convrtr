@@ -99,6 +99,8 @@ export default function ConvertReady() {
             console.error(`[convert] file ${fileIndex} failed:`, error);
           },
         });
+        const audio = new Audio("/assets/notify.mp3");
+        audio.play().catch((err) => console.log("Failed to play notify sound:", err));
       } catch (err) {
         console.error("[convert] batch conversion error:", err);
       } finally {

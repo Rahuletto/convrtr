@@ -19,6 +19,15 @@ root.render(
 
 // Register service worker for offline/PWA capabilities in production only
 if ("serviceWorker" in navigator) {
+  // Reload the page when a new service worker takes over
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
+
   window.addEventListener("load", () => {
     const isLocalhost =
       window.location.hostname === "localhost" ||
@@ -48,6 +57,8 @@ if ("serviceWorker" in navigator) {
         .register("/sw.js", { scope: "/" })
         .then((registration) => {
           console.log(`[PWA] Service Worker registered with scope: ${registration.scope}`);
+          // Force check for updates on page load
+          registration.update();
         })
         .catch((error) => {
           console.error("[PWA] Service Worker registration failed:", error);

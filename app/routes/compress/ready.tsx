@@ -127,6 +127,8 @@ export default function CompressReady() {
             });
           },
         });
+        const audio = new Audio("/assets/notify.mp3");
+        audio.play().catch((err) => console.log("Failed to play notify sound:", err));
       } finally {
         report.flush();
         startTransition(() => setBusy(false));

@@ -236,9 +236,9 @@ export default function ReadyLayout({
           </div>
         )}
 
-        <div className="hidden md:block md:flex-1" />
+        <div className={`hidden md:block md:flex-1 ${processing ? "md:hidden" : ""}`} />
 
-        <div className="flex gap-3 items-center justify-center w-full md:w-auto mt-2 md:mt-0">
+        <div className={`flex gap-3 items-center justify-center mt-2 md:mt-0 ${processing ? "w-full" : "w-full md:w-auto"}`}>
           {allDone && (
             <div className="flex-none">
               <button
@@ -268,12 +268,8 @@ export default function ReadyLayout({
 
           {!allDone && (
             <div
-              className={`min-w-0 flex-none ${
-                minimalProcessingChrome
-                  ? processing
-                    ? "flex-1"
-                    : "flex-none"
-                  : `transition-[flex] duration-300 ease-out ${processing ? "flex-1" : "flex-none"}`
+              className={`transition-all duration-300 ease-out ${
+                processing ? "w-full" : "min-w-0 flex-none"
               }`}
             >
               <button
@@ -289,7 +285,7 @@ export default function ReadyLayout({
                     : "transition-[height,background-color] duration-300 ease-out"
                 } ${
                   processing
-                    ? "h-8 border-3 bg-offwhite cursor-default"
+                    ? "h-8 bg-offwhite cursor-default"
                     : "bg-foreground px-6 py-3 md:px-10 md:py-4 text-base md:text-lg text-offwhite cursor-pointer hover:scale-[1.02] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
                 }`}
               >
@@ -299,17 +295,12 @@ export default function ReadyLayout({
                   {actionLabel}
                 </span>
                 {processing && (
-                  <>
-                    <div
-                      className="absolute inset-0 bg-foreground transition-[width] duration-300 ease-out"
-                      style={{
-                        width: `${mainProgressPercent}%`,
-                      }}
-                    />
-                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-foreground mix-blend-difference">
-                      {mainProgressPercent}%
-                    </span>
-                  </>
+                  <div
+                    className="absolute inset-0 bg-foreground transition-[width] duration-300 ease-out"
+                    style={{
+                      width: `${mainProgressPercent}%`,
+                    }}
+                  />
                 )}
               </button>
             </div>

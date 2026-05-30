@@ -1,4 +1,4 @@
-const CACHE_NAME = "convrtr-v1";
+const CACHE_NAME = "convrtr-v2";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -48,18 +48,30 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 1. Navigation requests (HTML pages) -> Always serve the cached root "/"
+  // 1. Navigation requests (HTML pages) -> Network-First (fallback to cached root "/" / "/index.html")
   if (event.request.mode === "navigate") {
     event.respondWith(
-      caches.match(event.request).then((cachedResponse) => {
-        if (cachedResponse) return cachedResponse;
-        return caches.match("/").then((rootResponse) => {
-          if (rootResponse) return rootResponse;
-          return caches.match("/index.html").then((htmlResponse) => {
-            return htmlResponse || fetch(event.request);
+      fetch(event.request)
+        .then((networkResponse) => {
+          // Cache the latest HTML
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put("/", responseToCache);
           });
-        });
-      })
+          return networkResponse;
+        })
+        .catch(() => {
+          // If network fails (offline), return cached version
+          return caches.match(event.request).then((cachedResponse) => {
+            if (cachedResponse) return cachedResponse;
+            return caches.match("/").then((rootResponse) => {
+              if (rootResponse) return rootResponse;
+              return caches.match("/index.html").then((htmlResponse) => {
+                return htmlResponse;
+              });
+            });
+          });
+        })
     );
     return;
   }
