@@ -7,6 +7,7 @@ import type {
 import { lookupFormat } from "@/lib/convert/formats";
 import { stripExtension } from "@/lib/convert/dataConvert";
 import { encodeText, encodeJson } from "@/lib/convert/encoders/serializers";
+import { mapProgressRange } from "@/lib/convert/progress";
 
 const PDF_IMAGE_TARGETS = ["png", "jpg", "webp", "avif"];
 
@@ -14,7 +15,7 @@ const edges: ConversionEdge[] = [
   ...PDF_IMAGE_TARGETS.map((to) => ({
     from: "pdf",
     to,
-    cost: 2.0, // WASM-heavy: pdf.js rendering
+    cost: 2.0,
     handlerId: "builtin-pdf",
     lossless: false,
   })),
@@ -30,7 +31,7 @@ export const builtinPdfHandler: ConversionHandler = {
   edges,
 
   async convert(input: HandlerInput): Promise<HandlerOutput> {
-    const { target } = input;
+    const { target, onProgress } = input;
     const base = stripExtension(input.file.name);
 
     if (target.kind === "image" && target.id !== "svg") {
@@ -38,7 +39,11 @@ export const builtinPdfHandler: ConversionHandler = {
       const { encodeImage } = await import("@/lib/convert/encoders/image");
       const { stitchPagesVertical } = await import("@/lib/convert/bridges/pdfBridges");
 
-      const pages = await decodePdfPages(input.file, 2);
+      const pages = await decodePdfPages(
+        input.file,
+        2,
+        mapProgressRange(onProgress, { start: 0, end: 1 }),
+      );
       const stitched = stitchPagesVertical(pages);
       const { bytes, mime } = await encodeImage(stitched, target);
 
@@ -51,7 +56,7 @@ export const builtinPdfHandler: ConversionHandler = {
 
     if (target.id === "txt") {
       const { extractPdfText } = await import("@/lib/convert/decoders/pdf");
-      const text = await extractPdfText(input.file);
+      const text = await extractPdfText(input.file, onProgress);
       return {
         blob: new Blob([encodeText(text)], { type: target.mime }),
         filename: `${base}.txt`,
@@ -62,7 +67,7 @@ export const builtinPdfHandler: ConversionHandler = {
     if (target.id === "md") {
       const { extractPdfText } = await import("@/lib/convert/decoders/pdf");
       const { pdfTextToMarkdown } = await import("@/lib/convert/bridges/pdfBridges");
-      const text = await extractPdfText(input.file);
+      const text = await extractPdfText(input.file, onProgress);
       const md = pdfTextToMarkdown(text, base);
       return {
         blob: new Blob([encodeText(md)], { type: target.mime }),
@@ -74,7 +79,7 @@ export const builtinPdfHandler: ConversionHandler = {
     if (target.id === "html") {
       const { extractPdfText } = await import("@/lib/convert/decoders/pdf");
       const { pdfTextToHtml } = await import("@/lib/convert/bridges/pdfBridges");
-      const text = await extractPdfText(input.file);
+      const text = await extractPdfText(input.file, onProgress);
       const html = pdfTextToHtml(text, base);
       return {
         blob: new Blob([encodeText(html)], { type: target.mime }),
@@ -85,7 +90,7 @@ export const builtinPdfHandler: ConversionHandler = {
 
     if (target.id === "json") {
       const { extractPdfStructured } = await import("@/lib/convert/decoders/pdf");
-      const data = await extractPdfStructured(input.file);
+      const data = await extractPdfStructured(input.file, onProgress);
       return {
         blob: new Blob([encodeJson(data)], { type: target.mime }),
         filename: `${base}.json`,

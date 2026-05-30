@@ -14,7 +14,6 @@ export async function executeRoute(
   onProgress?: (ratio: number) => void,
 ): Promise<HandlerOutput> {
   if (route.edges.length === 0) {
-    onProgress?.(0.05);
     const buf = await file.arrayBuffer();
     onProgress?.(1);
     return {
@@ -24,11 +23,10 @@ export async function executeRoute(
     };
   }
 
-  onProgress?.(0.02);
   await yieldToMain();
 
   const hopCount = route.edges.length;
-  const progressPerHop = 0.9 / hopCount;
+  const progressPerHop = 1 / hopCount;
 
   let currentFile = file;
   let currentFormat = source;
@@ -51,10 +49,10 @@ export async function executeRoute(
 
 
 
-    const hopStart = 0.05 + i * progressPerHop;
+    const hopStart = i * progressPerHop;
     const hopEnd = hopStart + progressPerHop;
     const hopProgress = (ratio: number) => {
-      onProgress?.(hopStart + ratio * (hopEnd - hopStart));
+      if (onProgress) onProgress(hopStart + ratio * (hopEnd - hopStart));
     };
 
     const input: HandlerInput = {
@@ -67,7 +65,6 @@ export async function executeRoute(
 
     if (shouldUseWorker(handler.id)) {
       try {
-        hopProgress(0.05);
         const workerResult = await convertInWorker(
           handler.id,
           currentFile,
@@ -82,7 +79,6 @@ export async function executeRoute(
           filename: workerResult.filename,
           format: hopTarget,
         };
-        hopProgress(1);
       } catch (error) {
         console.warn(
           `[executeRoute] worker failed for "${handler.id}", falling back to main thread:`,

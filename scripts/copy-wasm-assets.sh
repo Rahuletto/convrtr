@@ -12,7 +12,6 @@ fi
 mkdir -p assets/ffmpeg assets/qpdf assets/pdfjs assets/wasm assets/magick assets/sql-js
 
 cp node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js \
-  node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm \
   assets/ffmpeg/
 
 cp node_modules/@ffmpeg/ffmpeg/dist/esm/worker.js \

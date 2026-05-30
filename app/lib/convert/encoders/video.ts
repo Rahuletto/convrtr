@@ -1,5 +1,9 @@
 import { fetchFile } from "@ffmpeg/util";
-import { getEncoderFFmpeg, ffmpegExecRead } from "@/lib/convert/encoders/ffmpeg";
+import {
+  getEncoderFFmpeg,
+  ffmpegExecRead,
+  type FfmpegProgressFn,
+} from "@/lib/convert/encoders/ffmpeg";
 import type { BytesIR } from "@/lib/convert/ir";
 import type { FormatSpec } from "@/lib/convert/formats";
 
@@ -7,6 +11,7 @@ export async function convertVideoToVideoDirect(
   file: File,
   target: FormatSpec,
   options?: { resolution?: string },
+  onProgress?: FfmpegProgressFn,
 ): Promise<BytesIR> {
   const ffmpeg = await getEncoderFFmpeg();
   const ext = file.name.split(".").pop() || "video";
@@ -41,7 +46,7 @@ export async function convertVideoToVideoDirect(
   }
   args.push(outputName);
 
-  const bytes = await ffmpegExecRead(ffmpeg, args, outputName);
+  const bytes = await ffmpegExecRead(ffmpeg, args, outputName, onProgress);
   await ffmpeg.deleteFile(inputName);
   await ffmpeg.deleteFile(outputName);
 
@@ -52,7 +57,11 @@ export async function convertVideoToVideoDirect(
   };
 }
 
-export async function encodeVideo(input: BytesIR, target: FormatSpec): Promise<BytesIR> {
+export async function encodeVideo(
+  input: BytesIR,
+  target: FormatSpec,
+  onProgress?: FfmpegProgressFn,
+): Promise<BytesIR> {
   const ffmpeg = await getEncoderFFmpeg();
 
   const inputName = `input_${Date.now()}.wav`;
@@ -78,7 +87,7 @@ export async function encodeVideo(input: BytesIR, target: FormatSpec): Promise<B
 
   args.push(outputName);
 
-  const bytes = await ffmpegExecRead(ffmpeg, args, outputName);
+  const bytes = await ffmpegExecRead(ffmpeg, args, outputName, onProgress);
   await ffmpeg.deleteFile(inputName);
   await ffmpeg.deleteFile(outputName);
 

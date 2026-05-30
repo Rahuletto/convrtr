@@ -80,9 +80,13 @@ export class ConversionGraph {
 
     const ids = this.reachableFormatIds(sourceId);
     const specs: FormatSpec[] = [];
+    const seen = new Set<string>();
     for (const id of ids) {
       const spec = lookupFormat(id);
-      if (spec) specs.push(spec);
+      if (spec && !seen.has(spec.id)) {
+        seen.add(spec.id);
+        specs.push(spec);
+      }
     }
 
     this.reachableCache.set(sourceId, specs);

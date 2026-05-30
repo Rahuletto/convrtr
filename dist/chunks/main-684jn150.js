@@ -1,1 +1,0 @@
-function e(){return new Promise(e=>{let t=globalThis;if(t.scheduler?.yield){t.scheduler.yield().then(e).catch(()=>setTimeout(e,0));return}setTimeout(e,0)})}export{e as yieldToMain};

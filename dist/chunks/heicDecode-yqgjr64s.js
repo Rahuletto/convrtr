@@ -1,1 +1,0 @@
-import{__toESM as e}from"./main-k3vjccm0.js";async function t(t,n){let r=(await import(`./heic2any-kjce11fw.js`).then(t=>e(t.default,1))).default,i=await r({blob:t,toType:`image/jpeg`,quality:n});return Array.isArray(i)?i[0]:i}export{t as convertHeicToJpeg};

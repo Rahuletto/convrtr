@@ -1,1 +1,0 @@
-import{getGraph as e}from"./main-y2x0safq.js";function t(t){return e().reachableTargets(t.id)}function n(t){let n=e(),r=new Set;for(let e of t){let t=n.reachableTargets(e.id);for(let e of t)r.add(e.kind)}return Array.from(r)}export{t as targetsFor,n as targetMatters};

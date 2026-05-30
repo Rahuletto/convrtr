@@ -18,8 +18,6 @@ export async function convertOne(
   options?: ConvertOptions,
   onProgress?: ConvertProgressFn,
 ): Promise<ConvertResult> {
-  onProgress?.(0.02);
-
   if (source.id === target.id) {
     const buf = await file.arrayBuffer();
     onProgress?.(1);

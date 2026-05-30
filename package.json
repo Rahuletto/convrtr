@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "manic dev",
-    "build": "manic build",
+    "build": "manic build && bun scripts/ensure-wrangler-compat.ts",
     "start": "manic start",
     "lint": "oxlint -c .oxlintrc.json app/",
     "fmt": "oxfmt --write app/",

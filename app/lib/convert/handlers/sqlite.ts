@@ -7,6 +7,7 @@ import type {
 import { lookupFormat } from "@/lib/convert/formats";
 import { stripExtension } from "@/lib/convert/dataConvert";
 import { encodeJson } from "@/lib/convert/encoders/serializers";
+import { mapProgressRange, reportIndexProgress } from "@/lib/convert/progress";
 
 const edges: ConversionEdge[] = [
   { from: "sqlite", to: "json", cost: 2.0, handlerId: "sqlite", lossless: true },
@@ -41,7 +42,9 @@ export const sqliteHandler: ConversionHandler = {
 
     if (input.target.id === "json") {
       const data: Record<string, unknown[]> = {};
-      for (const table of tableNames) {
+      const tableProgress = mapProgressRange(input.onProgress, { start: 0, end: 1 });
+      for (let ti = 0; ti < tableNames.length; ti++) {
+        const table = tableNames[ti];
         const rows = db.exec(`SELECT * FROM "${table}"`);
         if (rows.length === 0) {
           data[table] = [];
@@ -55,6 +58,7 @@ export const sqliteHandler: ConversionHandler = {
           }
           return obj;
         });
+        reportIndexProgress(tableProgress, ti, tableNames.length);
       }
       return {
         blob: new Blob([encodeJson({ kind: "data", value: data })], { type: input.target.mime }),

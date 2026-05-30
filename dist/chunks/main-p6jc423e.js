@@ -1,1 +1,0 @@
-import{require_react as e}from"./main-yxjnv8kt.js";import{__toESM as t}from"./main-k3vjccm0.js";var n=t(e(),1);function r(){return n.useEffect(()=>{let e=document.body.style.backgroundColor;return document.body.style.backgroundColor=`var(--theme-green)`,()=>{document.body.style.backgroundColor=e}},[]),null}export{r as ConvertBodyTheme};

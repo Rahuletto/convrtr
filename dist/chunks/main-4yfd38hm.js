@@ -1,1 +1,0 @@
-function e(e){if(!e)return 1;let t=/^([\d.]+)x$/i.exec(e.trim());if(!t)return 1;let n=Number.parseFloat(t[1]);return!Number.isFinite(n)||n<=0?1:Math.min(1,n)}function t(e,t){return e[t]||`0.75x`}export{e as parseCompressionScale,t as defaultLevelForIndex};

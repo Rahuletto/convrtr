@@ -6,6 +6,7 @@ import type {
 } from "@/lib/convert/core/types";
 import { lookupFormat } from "@/lib/convert/formats";
 import { stripExtension } from "@/lib/convert/dataConvert";
+import { mapProgressRange, reportIndexProgress, type ProgressReporter } from "@/lib/convert/progress";
 
 const ARCHIVE_FORMATS = ["zip", "tar", "gz", "bz2", "xz", "lzma", "7z", "rar", "iso", "cab", "zst"];
 
@@ -106,7 +107,10 @@ function parseTar(buf: Uint8Array): { name: string; data: Uint8Array }[] {
   return entries;
 }
 
-async function extractWithLibarchive(file: File): Promise<{ name: string; data: Uint8Array }[]> {
+async function extractWithLibarchive(
+  file: File,
+  onProgress?: ProgressReporter,
+): Promise<{ name: string; data: Uint8Array }[]> {
   const { Archive } = await import("libarchive.js");
 
   Archive.init({
@@ -136,10 +140,12 @@ async function extractWithLibarchive(file: File): Promise<{ name: string; data: 
     walk(fileTree as Record<string, unknown>, "");
 
     const loaded: { name: string; data: Uint8Array }[] = [];
-    for (const entry of result) {
+    for (let i = 0; i < result.length; i++) {
+      const entry = result[i];
       const file = (entry as unknown as { _file: File })._file;
       const buf = new Uint8Array(await file.arrayBuffer());
       loaded.push({ name: entry.name, data: buf });
+      reportIndexProgress(onProgress, i, result.length);
     }
 
     return loaded;
@@ -152,13 +158,16 @@ async function extractEntries(
   sourceId: string,
   bytes: Uint8Array,
   baseName: string,
+  onProgress?: ProgressReporter,
 ): Promise<{ name: string; data: Uint8Array }[]> {
   if (sourceId === "zip") {
     const { unzipSync } = await import("fflate");
     const unzipped = unzipSync(bytes);
-    return Object.entries(unzipped)
+    const entries = Object.entries(unzipped)
       .filter(([name]) => !name.endsWith("/"))
       .map(([name, data]) => ({ name, data }));
+    reportIndexProgress(onProgress, entries.length - 1, entries.length || 1);
+    return entries;
   }
 
   if (sourceId === "gz") {
@@ -175,18 +184,9 @@ async function extractEntries(
     return parseTar(bytes);
   }
 
-  try {
-    const blob = new Blob([toBlobPart(bytes)]);
-    const file = new File([blob], `archive.${sourceId}`, { type: "application/octet-stream" });
-    const entries = await extractWithLibarchive(file);
-    if (entries.length > 0) {
-      return entries;
-    }
-  } catch (err) {
-    console.warn(`[archive] libarchive failed to extract ${sourceId}:`, err);
-  }
-
-  return [{ name: baseName || "data", data: bytes }];
+  const blob = new Blob([toBlobPart(bytes)]);
+  const file = new File([blob], `archive.${sourceId}`, { type: "application/octet-stream" });
+  return await extractWithLibarchive(file, onProgress);
 }
 
 async function encodeToTarget(
@@ -246,6 +246,7 @@ export const archiveHandler: ConversionHandler = {
   edges,
 
   async convert(input: HandlerInput): Promise<HandlerOutput> {
+    const { onProgress } = input;
     const bytes = new Uint8Array(await input.file.arrayBuffer());
     const base = stripExtension(input.file.name);
 
@@ -254,7 +255,12 @@ export const archiveHandler: ConversionHandler = {
       return fastPath(bytes, base);
     }
 
-    const entries = await extractEntries(input.source.id, bytes, base);
+    const entries = await extractEntries(
+      input.source.id,
+      bytes,
+      base,
+      mapProgressRange(onProgress, { start: 0, end: 1 }),
+    );
     if (entries.length === 0) {
       throw new Error("Archive is empty or could not be read");
     }

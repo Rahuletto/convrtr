@@ -1,4 +1,8 @@
-import { getEncoderFFmpeg, ffmpegExecRead } from "@/lib/convert/encoders/ffmpeg";
+import {
+  getEncoderFFmpeg,
+  ffmpegExecRead,
+  type FfmpegProgressFn,
+} from "@/lib/convert/encoders/ffmpeg";
 import type { BytesIR } from "@/lib/convert/ir";
 import type { FormatSpec } from "@/lib/convert/formats";
 
@@ -6,6 +10,7 @@ export async function encodeAudio(
   input: BytesIR,
   target: FormatSpec,
   options?: { bitrate?: string },
+  onProgress?: FfmpegProgressFn,
 ): Promise<BytesIR> {
   const ffmpeg = await getEncoderFFmpeg();
 
@@ -36,7 +41,7 @@ export async function encodeAudio(
 
   args.push(outputName);
 
-  const bytes = await ffmpegExecRead(ffmpeg, args, outputName);
+  const bytes = await ffmpegExecRead(ffmpeg, args, outputName, onProgress);
   await ffmpeg.deleteFile(inputName);
   await ffmpeg.deleteFile(outputName);
 

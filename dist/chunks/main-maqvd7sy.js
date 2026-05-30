@@ -1,1 +1,0 @@
-function e(e,t){let n=.06+Math.min(1,Math.max(.1,t))*.86;return Math.max(384,Math.floor(e*n))}function t(e){let t=e[0];for(let n of e.slice(1))n.size<t.size&&(t=n);return t}function n(e,n){if(e.length===0)return n;let r=t(e);return r.size<n.size?r:n}export{e as targetByteBudget,n as pickSmallestOrOriginal};

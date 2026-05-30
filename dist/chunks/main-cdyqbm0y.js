@@ -1,3 +1,0 @@
-var e=new TextEncoder;function t(e){return/[",\r\n]/.test(e)?`"${e.replace(/"/g,`""`)}"`:e}function n(n){let r=Array.from({length:n.rows.length});for(let e=0;e<n.rows.length;e++){let i=n.rows[e],a=Array.from({length:i.length});for(let e=0;e<i.length;e++)a[e]=t(i[e]);r[e]=a.join(`,`)}return e.encode(r.join(`\r
-`)+`\r
-`)}function r(t){return e.encode(t.content)}function i(t){return e.encode(JSON.stringify(t.value,null,2))}export{n as encodeCsv,r as encodeText,i as encodeJson};

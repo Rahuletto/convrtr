@@ -1,4 +1,5 @@
 node_modules
+dist
 .manic
 .env
 .env.local

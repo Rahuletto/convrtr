@@ -107,20 +107,14 @@ export const builtinImageHandler: ConversionHandler = {
   edges,
 
   async convert(input: HandlerInput): Promise<HandlerOutput> {
-    const { source, target, options, onProgress } = input;
+    const { source, target, options } = input;
     const base = stripExtension(input.file.name);
-
-    onProgress?.(0.1);
 
     const { decodeImage, rasterizeVector } = await import("@/lib/convert/decoders/image");
     const { encodeImage } = await import("@/lib/convert/encoders/image");
 
-    onProgress?.(0.2);
-
     const decoded = await decodeImage(input.file, source);
     const raster = decoded.kind === "raster" ? decoded : await rasterizeVector(decoded);
-
-    onProgress?.(0.5);
 
     if (target.kind === "image" || target.id === "svg") {
       if (target.id === "svg") {
@@ -138,7 +132,6 @@ export const builtinImageHandler: ConversionHandler = {
       }
 
       const { bytes, mime } = await encodeImage(raster, target, options);
-      onProgress?.(0.95);
       return {
         blob: new Blob([bytes as unknown as ArrayBuffer], { type: mime }),
         filename: `${base}.${target.id}`,

@@ -6,6 +6,7 @@ import type {
 } from "@/lib/convert/core/types";
 import { lookupFormat } from "@/lib/convert/formats";
 import { stripExtension } from "@/lib/convert/dataConvert";
+import { runVideoMediaConvert } from "@/lib/convert/media/videoMediaConvert";
 
 const AUDIO_IDS = [
   "mp3",
@@ -29,12 +30,10 @@ const VIDEO_IDS = [
   "mkv",
   "mov",
   "avi",
-  "mpg",
   "mpeg",
   "3gp",
   "flv",
   "wmv",
-  "m4v",
   "ts",
 ];
 
@@ -99,55 +98,24 @@ export const builtinMediaHandler: ConversionHandler = {
     const { source, target, options, onProgress } = input;
     const base = stripExtension(input.file.name);
 
-    onProgress?.(0.1);
-
-    if (source.kind === "video" && target.kind === "video") {
-      const { convertVideoToVideoDirect } = await import("@/lib/convert/encoders/video");
-      const encoded = await convertVideoToVideoDirect(input.file, target, options);
-      onProgress?.(0.9);
-      return {
-        blob: new Blob([encoded.bytes as unknown as ArrayBuffer], {
-          type: target.mime,
-        }),
-        filename: `${base}.${target.id}`,
-        format: lookupFormat(target.id) ?? target,
-      };
-    }
-
-    if (source.kind === "video" && target.kind === "audio") {
-      const { decodeVideoToAudio } = await import("@/lib/convert/decoders/video");
-      const { encodeAudio } = await import("@/lib/convert/encoders/audio");
-      const audioBytes = await decodeVideoToAudio(input.file);
-      const encoded = await encodeAudio(audioBytes, target, options);
-      onProgress?.(0.9);
-      return {
-        blob: new Blob([encoded.bytes as unknown as ArrayBuffer], {
-          type: target.mime,
-        }),
-        filename: `${base}.${target.id}`,
-        format: lookupFormat(target.id) ?? target,
-      };
-    }
-
-    if (source.kind === "video" && target.kind === "image") {
-      const { decodeVideoToFrame } = await import("@/lib/convert/decoders/video");
-      const { encodeImage } = await import("@/lib/convert/encoders/image");
-      const frame = await decodeVideoToFrame(input.file);
-      const { bytes, mime } = await encodeImage(frame, target);
-      onProgress?.(0.9);
-      return {
-        blob: new Blob([bytes as unknown as ArrayBuffer], { type: mime }),
-        filename: `${base}.${target.id}`,
-        format: lookupFormat(target.id) ?? target,
-      };
+    if (source.kind === "video" || target.kind === "video") {
+      return runVideoMediaConvert(input);
     }
 
     if (source.kind === "audio" && target.kind === "audio") {
       const { decodeAudio } = await import("@/lib/convert/decoders/audio");
       const { encodeAudio } = await import("@/lib/convert/encoders/audio");
-      const audioBytes = await decodeAudio(input.file);
-      const encoded = await encodeAudio(audioBytes, target, options);
-      onProgress?.(0.9);
+      const { mapProgressRange } = await import("@/lib/convert/progress");
+      const audioBytes = await decodeAudio(
+        input.file,
+        mapProgressRange(onProgress, { start: 0, end: 0.55 }),
+      );
+      const encoded = await encodeAudio(
+        audioBytes,
+        target,
+        options,
+        mapProgressRange(onProgress, { start: 0.55, end: 1 }),
+      );
       return {
         blob: new Blob([encoded.bytes as unknown as ArrayBuffer], {
           type: target.mime,

@@ -3,6 +3,7 @@
  */
 
 import type { RasterIR, TextIR, DataIR } from "@/lib/convert/ir";
+import { reportIndexProgress, type ProgressReporter } from "@/lib/convert/progress";
 
 let pdfjsModule: Promise<typeof import("pdfjs-dist")> | null = null;
 
@@ -25,7 +26,11 @@ async function loadDocument(file: File) {
   return pdfjs.getDocument({ data }).promise;
 }
 
-export async function decodePdfPages(file: File, scale = 2): Promise<RasterIR[]> {
+export async function decodePdfPages(
+  file: File,
+  scale = 2,
+  onProgress?: ProgressReporter,
+): Promise<RasterIR[]> {
   const doc = await loadDocument(file);
   const out: RasterIR[] = [];
   try {
@@ -45,6 +50,7 @@ export async function decodePdfPages(file: File, scale = 2): Promise<RasterIR[]>
       const data = ctx.getImageData(0, 0, w, h);
       out.push({ kind: "raster", width: w, height: h, data: data.data });
       page.cleanup();
+      reportIndexProgress(onProgress, p - 1, doc.numPages);
     }
   } finally {
     await doc.destroy();
@@ -52,7 +58,10 @@ export async function decodePdfPages(file: File, scale = 2): Promise<RasterIR[]>
   return out;
 }
 
-export async function extractPdfText(file: File): Promise<TextIR> {
+export async function extractPdfText(
+  file: File,
+  onProgress?: ProgressReporter,
+): Promise<TextIR> {
   const doc = await loadDocument(file);
   try {
     const pages: string[] = [];
@@ -68,6 +77,7 @@ export async function extractPdfText(file: File): Promise<TextIR> {
       }
       pages.push(pageText.replace(/[ \t]+/g, " ").trim());
       page.cleanup();
+      reportIndexProgress(onProgress, p - 1, doc.numPages);
     }
     return { kind: "text", content: pages.join("\n\n\f\n\n") };
   } finally {
@@ -75,7 +85,10 @@ export async function extractPdfText(file: File): Promise<TextIR> {
   }
 }
 
-export async function extractPdfStructured(file: File): Promise<DataIR> {
+export async function extractPdfStructured(
+  file: File,
+  onProgress?: ProgressReporter,
+): Promise<DataIR> {
   const doc = await loadDocument(file);
   try {
     const pages: Array<{ number: number; text: string }> = [];
@@ -89,6 +102,7 @@ export async function extractPdfStructured(file: File): Promise<DataIR> {
         .trim();
       pages.push({ number: p, text });
       page.cleanup();
+      reportIndexProgress(onProgress, p - 1, doc.numPages);
     }
     return {
       kind: "data",
